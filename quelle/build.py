@@ -1,0 +1,31 @@
+"""Baut aus index.html (Claude-Fassung) die Web-Fassung im Hauptordner."""
+import re,hashlib,json,pathlib
+R=pathlib.Path(__file__).parent;s=(R/'index.html').read_text()
+def r(a,b):
+    global s
+    assert s.count(a)==1,(s.count(a),a[:100]); s=s.replace(a,b)
+s=re.sub(r'<meta name="claude:search"[^>]*>\n','',s)
+r('<link href="https://fonts.googleapis','''<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#a51c2c">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Inventar">
+<link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link href="https://fonts.googleapis''')
+r('<script>\n{','<script src="firebase-app-compat.js"></script><script src="firebase-firestore-compat.js"></script><script src="config.js"></script><script src="adapter.js"></script>\n<script>\n{')
+r("e.code==='invalid_argument'?'Nicht gespeichert: Du darfst hier nur lesen. Die Spielleitung muss dich als Bearbeiter einladen.'","e.code==='permission-denied'?'Nicht gespeichert: Dein Link gilt nicht mehr. Frag die Spielleitung nach dem neuen.'")
+r("Der gemeinsame Speicher ist hier nicht verfügbar. Melde dich bei Claude an und öffne den Link noch einmal.","Dieser Link ist unvollständig. Öffne noch einmal den Link, den dir die Spielleitung geschickt hat.")
+r("Die Verbindung zum Speicher ist abgebrochen. Lade die Seite neu, um weiterzumachen.","Kein Zugriff. Prüfe, ob du den aktuellen Link der Spielleitung benutzt, und lade die Seite neu.")
+# Protokoll erst laden, wenn man es ansieht, und nur die gewählte Session
+r("if(c==='log')q=q.orderBy('at','desc').limit(1000);","if(c==='log')continue;")
+r("got.size===5","got.size===4")
+r("function logH(){const s=logS||S(),","""const logs=new Map;
+const loadLog=s=>{if(logs.has(s))return;logs.set(s,0);db.session(s,q=>{for(const[i,x]of base.log)if(x.s===s)base.log.delete(i);q.docs.forEach(d=>base.log.set(d.id,d.data()));if(!q.metadata.fromCache)logs.set(s,1);draw()},()=>logs.delete(s))};
+function logH(){const s=logS||S();loadLog(s);const """)
+r("'<li>In dieser Session wurde noch nichts eingetragen.</li>'","(logs.get(s)?'<li>In dieser Session wurde noch nichts eingetragen.</li>':'<li>Wird geladen …</li>')")
+# Persönliche Links verschicken
+r("""<button data-a="char" class="dash">Neuer Charakter</button>""","""${cs.length?'<button data-a="links" class="dash">Links für die Spieler</button>':''}<button data-a="char" class="dash">Neuer Charakter</button>""")
+r("const A={\n","""const linkD=()=>show('Links für die Spieler',`<p>Jeder Link öffnet direkt die Tasche des Charakters. Wer einen Link hat, kann alles sehen und ändern, also nur in der Runde verschicken.</p>${[['dm',{name:'Spielleitung'}],...chars()].map(([i,c])=>`<div class="hit"><div>${esc(c.name)}${c.player?`<small>${esc(c.player)}</small>`:''}</div><button data-a="send1" data-i="${esc(i)}">${navigator.share?'Senden':'Kopieren'}</button></div>`).join('')}`,{k:'links'});
+const A={
+ links:()=>linkD(),
+ send1:async d=>{const url=GI.link(d.i),n=d.i==='dm'?'Spielleitung':nm(d.i);try{if(navigator.share)return void await navigator.share({title:'Gruppeninventar',text:`Dein Inventar: ${n}`,url})}catch(e){if(e.name==='AbortError')return}try{await navigator.clipboard.writeText(url);toast(`Link für ${n} kopiert`)}catch{toast(url)}},
+""")
+W=R.parent;(W/'index.html').write_text(s);(W/'adapter.js').write_text((R/'adapter.js').read_text())
+h=hashlib.sha256(b''.join((W/f).read_bytes() for f in('index.html','adapter.js'))).hexdigest()[:12]
+(W/'version.json').write_text(json.dumps({'v':h}));print('gebaut',h)
