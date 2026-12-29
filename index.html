@@ -432,9 +432,14 @@ function aim(){const g=$('ghost'),{cx,cy}=drag,w=g.offsetWidth,h=g.offsetHeight;
  if(!drag.far&&Math.hypot(cx-drag.lx,cy-drag.ly)>(drag.touch?18:0))drag.far=1;
  let t=drag.far?document.elementFromPoint(cx,cy)?.closest('[data-drop]'):null;if(!okDrop(t))t=null;
  if(t!==drag.t){drag.t?.classList.remove('over');drag.t=t;t?.classList.add('over')}}
-/* Am Rand scrollt die Liste mit */
-function auto(){if(!drag?.on)return;const top=drag.nav().bottom,bot=$('dock').getBoundingClientRect().top,y=drag.cy;
- const v=!drag.far||drag.t?.dataset.drop.startsWith('_in:')?0:y>top&&y<top+56?-(top+56-y)/5:y<bot&&y>bot-56?(y-bot+56)/5:0;if(v){scrollBy(0,v);aim()}drag.raf=requestAnimationFrame(auto)}
+/* Am Rand scrollt die Liste mit, aber erst nach kurzem Verweilen und sanft: Wer nur zur Leiste unten durchzieht,
+   soll nichts verschieben. Im Kompendium gar nicht, dort sind alle Ziele fest. Tempo je Sekunde, nicht je Bild (120 Hz). */
+const WAITS=500,EDGE=48;
+function auto(now){if(!drag?.on)return;const top=drag.nav().bottom,bot=$('dock').getBoundingClientRect().top,y=drag.cy,dt=Math.min(50,now-(drag.tl||now));drag.tl=now;
+ const z=drag.k||!drag.far||drag.t?.dataset.drop.startsWith('_in:')?0:y>top&&y<top+EDGE?-(top+EDGE-y)/EDGE:y<bot&&y>bot-EDGE?(y-bot+EDGE)/EDGE:0;
+ if(Math.sign(z)!==drag.zs){drag.zs=Math.sign(z);drag.zt=now;drag.sy=0}
+ const on=now-drag.zt-WAITS;if(z&&on>0){drag.sy+=z*Math.min(1,on/900)*520*dt/1000;const n=Math.trunc(drag.sy);if(n){drag.sy-=n;scrollBy(0,n);aim()}}
+ drag.raf=requestAnimationFrame(auto)}
 function stop(){const d=drag;drag=null;if(!d)return null;clearTimeout(d.t0);cancelAnimationFrame(d.raf);d.row.classList.remove('press','lift');$('ghost')?.remove();$('dock').hidden=true;document.body.classList.remove('drag');d.t?.classList.remove('over');if(d.on)quiet=0;draw();return d}
 function finish(){const d=stop();if(!d?.on)return;noClick=true;setTimeout(()=>noClick=false,80);if(!d.t)return;
  if(!tipOff){tipOff=true;try{localStorage.setItem('gi-tip','1')}catch{}}d.k?dropK(d.k,d.t.dataset.drop):dropD(d.id,d.t.dataset.drop)}
