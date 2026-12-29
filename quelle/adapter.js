@@ -15,10 +15,12 @@ if(/^[A-Za-z0-9]{20,}$/.test(code)&&window.GI_CONFIG?.projectId){
   const root=fs.collection('runden').doc(code);
   const listen=(q,next,err)=>q.onSnapshot({includeMetadataChanges:true},next,err);
   db={doc:p=>{const[k,i]=p.split('/');return root.collection(k).doc(i)},
-    collection:k=>({onSnapshot:(n,e)=>listen(root.collection(k),n,e)}),
+    /* In meta liegen auch die großen Bilder, die werden erst beim Aufklappen geholt */
+    collection:k=>({onSnapshot:(n,e)=>k==='meta'?listen(root.collection(k).doc('runde'),d=>n({docs:d.exists?[d]:[],metadata:d.metadata}),e):listen(root.collection(k),n,e)}),
+    bild:k=>root.collection('meta').doc('bild-'+k).get().then(d=>d.data()?.d),
     session:(s,n,e)=>listen(root.collection('log').where('s','==',s),n,e)};
 }
-window.GI={code,link};
+window.GI={code,link,bild:k=>db?db.bild(k):Promise.reject()};
 window.claude={use:async()=>db};
 /* Neue Fassung der App holen, sobald sie wieder in den Vordergrund kommt */
 let ver=null;const check=async()=>{try{const v=(await(await fetch('version.json',{cache:'no-store'})).json()).v;if(ver&&v!==ver&&!document.querySelector('dialog[open]'))location.reload();ver=ver||v}catch{}};
