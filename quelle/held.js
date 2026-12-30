@@ -117,7 +117,7 @@ function grundD(neu){const d=bog();show(neu?'Charakterbogen anlegen':'Grunddaten
 function ukF(v){const k=$('bkl').value,L=Object.keys(DAT?.m[k]?.u||{}),frei=v&&!L.includes(v),f=x=>{$('bukl').parentElement.hidden=!x};$('buk_').innerHTML=`<label class="f">${UKN[k]||'Unterklasse'}<select id="buk"><option value="">Noch keine</option>${L.map(n=>`<option${n===v?' selected':''}>${n}</option>`).join('')}<option value="-"${frei?' selected':''}>Andere, selbst eintragen</option></select></label>${tf('bukl','Name',frei?v:'')}<p class="sub">Fertige Texte gibt es nur für die Auswahl hier. Merkmale von anderen könnt ihr selbst eintragen.</p>`;f(frei);$('buk').onchange=e=>f(e.target.value==='-')}
 const rast=(p,d,k)=>{for(const x of plaetze(d))if(!k||d.kl==='hexenmeister')p.slu={...p.slu,[x.g]:0};for(const x of auto_(d))if(!k||x.s)p.aru={...p.aru,[x.k]:0};if(d.res)p.res=d.res.map(r=>!k||r.k?{...r,u:0}:r);return p};
 Object.assign(A,{
- area:d=>{grp_(false);area=d.i;if(me!=='dm')held='';if(!['held','zaub'].includes(area))hEd='';try{localStorage.setItem('gi-ar',area)}catch{}render();scrollTo(0,0)},werd:()=>werD(),
+ area:d=>{grp_(false);const gl=area===d.i;if(!gl)BL[area]=me!=='dm'&&held&&held!==me?0:scrollY;area=d.i;if(me!=='dm')held='';if(!['held','zaub'].includes(area))hEd='';try{localStorage.setItem('gi-ar',area)}catch{}render();scrollTo(0,gl?0:BL[area]||0)},werd:()=>werD(),
  hedit:()=>{hEd=fremd()?wer():'';render()},
  hwahl:d=>{if(held!==d.i)hEd='';held=d.i;zk='';render()},
  bogneu:()=>{if(me==='dm')hEd=wer();grundD(true)},bgrund:()=>grundD(false),

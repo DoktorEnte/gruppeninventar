@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8">
 <title>Abenteuerbuch</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="fassung" content="c7e32e225d9f"><meta name="stand" content="30.12.2026, 20:41"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#a51c2c">
+<meta name="fassung" content="a2bd0cda496d"><meta name="stand" content="30.12.2026, 20:54"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#a51c2c">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Abenteuerbuch">
 <link rel="apple-touch-icon" href="icon.png?2"><link rel="icon" href="icon.png?2"><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="preload" href="schrift/alegreya-sans-400.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="schrift/grenze-gotisch-600.woff2" as="font" type="font/woff2" crossorigin><style>@font-face{font-family:"Alegreya Sans";font-weight:400;font-display:swap;src:url(schrift/alegreya-sans-400.woff2) format("woff2")}@font-face{font-family:"Alegreya Sans";font-weight:500;font-display:swap;src:url(schrift/alegreya-sans-500.woff2) format("woff2")}@font-face{font-family:"Alegreya Sans";font-weight:700;font-display:swap;src:url(schrift/alegreya-sans-700.woff2) format("woff2")}@font-face{font-family:"Grenze Gotisch";font-weight:600;font-display:swap;src:url(schrift/grenze-gotisch-600.woff2) format("woff2")}</style>
 <style>
@@ -171,7 +171,7 @@ main{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}body>#toast{bo
 <dialog id="tour" aria-labelledby="tt_"><div id="tl"></div><div id="tk_"><button id="tb" class="x" aria-label="Führung beenden">×</button><h2 id="tt_"></h2><div id="tx" aria-live="polite"></div><div class="tf"><span id="tn"></span><button id="tz"></button><button id="tw" class="go"></button></div></div></dialog>
 <dialog id="dlg"><div id="dc"></div></dialog>
 <div id="toast" role="status" hidden></div>
-<script src="firebase-app-compat.js"></script><script src="firebase-firestore-compat.js"></script><script src="config.js"></script><script src="adapter.js?v=c7e32e225d9f"></script>
+<script src="firebase-app-compat.js"></script><script src="firebase-firestore-compat.js"></script><script src="config.js"></script><script src="adapter.js?v=a2bd0cda496d"></script>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -342,7 +342,7 @@ function regH(){if(!rgOn&&db?.regeln){rgOn=true;db.regeln((t,c)=>{if(t||!c){RG=t
 const startH=`<div class="start"><svg viewBox="0 0 360 190" aria-hidden="true"><path fill="#e3b9bc" opacity=".45" d="M10 172h340v12H10z"/><path fill="#8d5429" d="M60 86c0-50 30-66 120-66s120 16 120 66z"/><path fill="#a96a38" d="M72 78c2-34 30-46 108-46v-6C96 26 66 40 66 78z"/><path fill="#5a3218" d="M60 86h240v88H60z"/><path fill="#46250f" d="M240 86h60v88h-60z"/><path fill="#f3cf63" d="M60 82h240v12H60zM84 32l16-7v149H84zM260 25l16 7v142h-16z"/><path fill="#d9a92f" d="M158 74h44v48l-22 12-22-12z"/><path fill="#46250f" d="M180 88a8 8 0 0 1 4 15v13h-8v-13a8 8 0 0 1 4-15z"/></svg><h2>Stell zuerst die Gruppe zusammen</h2><p>Leg für jeden Charakter eine Tasche an. Später findest du alle oben unter „Menü“. Danach kann jeder seine Sachen eintragen und mit den anderen tauschen.</p><button class="go" data-a="char">Charakter anlegen</button></div>`;
 /* Das Suchfeld steht außerhalb von #main, damit beim Neuzeichnen die Tastatur offen bleibt.
    Gesucht wird in Name, Art und Besitzer; nur wenn dort nichts passt, auch in den Beschreibungen. */
-function sift(){const f=$('kq'),K=[...document.querySelectorAll('.kom')];f.hidden=area!=='inv'||sel!=='kom'||!K.length;if(f.hidden){f.value='';return}
+function sift(){const f=$('kq'),K=[...document.querySelectorAll('.kom')];f.hidden=area!=='inv'||sel!=='kom'||!K.length;if(f.hidden){if(area==='inv')f.value='';return}
  const w=slug(f.value).split('-').filter(Boolean),T=(e,d)=>{const i=get('items/'+e.dataset.k)||{};return slug(d?i.desc||'':[i.name,TY[i.type],i.magic?'magisch':'',e.querySelector('.wh')?.textContent].join(' '))};
  const hit=d=>K.filter(e=>{const t=T(e,d);return w.every(x=>t.includes(x))});let l=w.length?hit(0):K;if(!l.length)l=hit(1);const ok=new Set(l);
  K.forEach(e=>e.hidden=!ok.has(e));document.querySelectorAll('.board>.bag,.geh').forEach(b=>b.hidden=!b.querySelector('.kom:not([hidden])')&&(!!w.length||!b.matches('.geh')));const kh=document.querySelector('.kh');if(kh)kh.hidden=!!w.length;if($('knix')){$('knix').hidden=!!l.length;$('knix').lastChild.textContent=`„${f.value.trim()}“ neu anlegen`}}
@@ -356,7 +356,13 @@ for(const x of['touchend','touchcancel'])document.addEventListener(x,e=>{if(!e.t
 document.addEventListener('click',()=>{down=false;quiet=0;clearTimeout(wait);if(wait){wait=0;queueMicrotask(draw)}},true);
 /* Zeile im Menü unter den Charakteren */
 const mzB=(a,t,p)=>`<button data-a="${a}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>${t}</button>`;
-function render(){if(drag||!(ready||vorab))return;
+/* Waagrechte Auswahlzeilen: Stelle behalten und den gewählten Knopf samt einem Stück vom Nachbarn zeigen */
+const ZA={};
+function zeile(z,alt,k){if(!z||!z.clientWidth)return;z.scrollLeft=alt;const b=z.querySelector('[aria-pressed=true]'),i=b&&(b.dataset.h||b.dataset.i);if(!b||ZA[k]===i)return;ZA[k]=i;
+ const r=b.getBoundingClientRect(),q=z.getBoundingClientRect(),L=r.left-q.left-56,R=r.right-q.right+56;if(L<0)z.scrollLeft+=L;else if(R>0)z.scrollLeft+=Math.min(R,L)}
+/* Merkt sich je Bereich der unteren Leiste, wie weit gescrollt war */
+let BL={};
+function render(){if(drag||!(ready||vorab))return;const wx=document.querySelector('.wahl')?.scrollLeft||0,tx=$('tabs').scrollLeft;
  if(sel!=='all'&&sel!=='log'&&sel!=='kom'&&!holders().includes(sel))sel='all';
  const cs=chars(),a=document.activeElement,key=a?.dataset?.a&&!dlg.contains(a)?[a.dataset.a,a.dataset.h,a.dataset.i]:null;
  const tab=(v,h,x='')=>`<button data-a="tab" data-h="${esc(v)}" aria-pressed="${sel===v}" ${x}>${h}</button>`;
@@ -366,7 +372,7 @@ function render(){if(drag||!(ready||vorab))return;
  const tip=tipOff||!all('inv').length?'':'<p class="sub tip">Gegenstand gedrückt halten und verschieben, zum Beispiel in den Beutel oder zu einem anderen Charakter.</p>';
  $('main').className=area!=='inv'?'':mini?'kurz mini':kurz?'kurz':'';document.querySelector('nav').hidden=area!=='inv';for(const b of $('fuss').children)b.setAttribute('aria-pressed',b.dataset.i===area);
  $('main').innerHTML=area==='held'?heldH():area==='zaub'?zaubH():area==='reg'?regH():area==='not'?notH():sel==='log'?logH():sel==='kom'?komH():sel==='all'?(cs.length?'':startH)+(cs.length||bag('truhe').length?sw+tip+(holders().length?'':'<p class="empty">Alle Inventare sind ausgeblendet. Oben unter „Menü“ blendest du sie wieder ein.</p>')+`<div class="board">${holders().map(bagH).join('')}</div>`:''):`<div class="one">${sw}${tip}${bagH(sel)}</div>`;
- sift();zlist();
+ sift();zlist();zeile($('tabs'),tx,'t');zeile(document.querySelector('.wahl'),wx,'w');if(!document.querySelector('.wahl'))delete ZA.w;
  if(key)[...document.querySelectorAll(`[data-a="${key[0]}"]`)].find(b=>b.dataset.h===key[1]&&b.dataset.i===key[2])?.focus({preventScroll:true})}
 
 /* Dialoge */
@@ -447,7 +453,10 @@ const A={
  hok:d=>sureD({h:mode.h,n:mode.n[d.i],i:{...cat(d.i),id:d.i},q:$('q').value,rest:mode.n}),
  ich:d=>{dlg.close();setMe(d.i)},leit:()=>{setMe('dm');toast('Du bist jetzt als Spielleitung unterwegs')},
  regall:()=>{const n=[...document.querySelectorAll('.reg [data-a=open]')].map(b=>b.dataset.i),a=n.every(i=>open.has(i));n.forEach(i=>a?open.delete(i):open.add(i));render()},
- open:d=>{open.has(d.i)?open.delete(d.i):open.add(d.i);render()},
+ open:d=>{const zu=open.has(d.i);zu?open.delete(d.i):open.add(d.i);render();if(zu)return;
+  /* Aufgeklapptes unter der unteren Leiste hervorholen, die Überschrift bleibt dabei sichtbar */
+  const b=[...document.querySelectorAll('main [aria-expanded=true]')].find(x=>x.dataset.i===d.i),e=b?.closest('.it,.kom,.za,section,article');if(!e)return;
+  const r=e.getBoundingClientRect(),n=document.querySelector('nav'),o=(n.hidden?0:n.offsetHeight)+8,y=Math.min(r.bottom-$('fuss').getBoundingClientRect().top+8,r.top-o);if(y>4)scrollBy({top:y,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})},
  tune:d=>{const v=get('inv/'+d.i);if(!v)return;const c=cat(v.item,v),on=!v.tuned,n=tunedN(v.h)+(on?1:-1);act(on?`${nm(v.h)} ist auf ${c.name} eingestimmt${n>3?`. Das sind ${n}, üblich sind höchstens 3.`:''}`:`Nicht mehr auf ${c.name} eingestimmt`,[['inv/'+d.i,{...v,tuned:on}]])},
  ask:d=>askD(d.i,mode.h,$('q').value),
  no:()=>{const{to,q}=mode;q===undefined?dlg.close():addD(to,q)},
@@ -496,7 +505,7 @@ let noClick=false;
 document.addEventListener('click',e=>{if(noClick)return;const b=e.target.closest('[data-a]');if(!b||!A[b.dataset.a])return;if(!ready&&!(vorab&&!dead&&SCHAU.has(b.dataset.a)))return toast(vorab&&!dead?'Einen Moment, die Verbindung wird noch aufgebaut.':'Der Speicher ist gerade nicht erreichbar.');A[b.dataset.a](b.dataset)});
 const grp_=on=>{$('grp').hidden=!on;$('gbtn').setAttribute('aria-expanded',on)};
 $('gbtn').onclick=()=>{if(ready)grp_($('grp').hidden)};
-const setMe=v=>{me=v;held='';hEd='';if(hid.has(me))setHid(me,false);try{localStorage.setItem(LS('gi-me'),me)}catch{}sel=me&&me!=='dm'?me:'all';grp_(false);render();scrollTo(0,0)};
+const setMe=v=>{BL={};me=v;held='';hEd='';if(hid.has(me))setHid(me,false);try{localStorage.setItem(LS('gi-me'),me)}catch{}sel=me&&me!=='dm'?me:'all';grp_(false);render();scrollTo(0,0)};
 /* Ohne persönlichen Link weiß die App nicht, wer davor sitzt, und fragt einmal */
 const werD=()=>show('Wer bist du?',`<p>Dann öffnet sich gleich deine Tasche. </p><div class="wer">${chars().map(([i,c])=>`<button data-a="ich" data-i="${esc(i)}">${crest(i,c)}<b>${esc(c.name)}</b></button>`).join('')}${dmOk()?'<button data-a="ich" data-i="dm"><b>Spielleitung</b></button>':''}</div>${dmOk()?'':'<p class="sub">Leitest du die Runde? Dann öffne deinen Link als Spielleitung.</p>'}`,{k:'wer'});
 $('main').addEventListener('change',e=>{if(e.target.id==='ls'){logS=+e.target.value;render()}});
@@ -665,7 +674,7 @@ function grundD(neu){const d=bog();show(neu?'Charakterbogen anlegen':'Grunddaten
 function ukF(v){const k=$('bkl').value,L=Object.keys(DAT?.m[k]?.u||{}),frei=v&&!L.includes(v),f=x=>{$('bukl').parentElement.hidden=!x};$('buk_').innerHTML=`<label class="f">${UKN[k]||'Unterklasse'}<select id="buk"><option value="">Noch keine</option>${L.map(n=>`<option${n===v?' selected':''}>${n}</option>`).join('')}<option value="-"${frei?' selected':''}>Andere, selbst eintragen</option></select></label>${tf('bukl','Name',frei?v:'')}<p class="sub">Fertige Texte gibt es nur für die Auswahl hier. Merkmale von anderen könnt ihr selbst eintragen.</p>`;f(frei);$('buk').onchange=e=>f(e.target.value==='-')}
 const rast=(p,d,k)=>{for(const x of plaetze(d))if(!k||d.kl==='hexenmeister')p.slu={...p.slu,[x.g]:0};for(const x of auto_(d))if(!k||x.s)p.aru={...p.aru,[x.k]:0};if(d.res)p.res=d.res.map(r=>!k||r.k?{...r,u:0}:r);return p};
 Object.assign(A,{
- area:d=>{grp_(false);area=d.i;if(me!=='dm')held='';if(!['held','zaub'].includes(area))hEd='';try{localStorage.setItem('gi-ar',area)}catch{}render();scrollTo(0,0)},werd:()=>werD(),
+ area:d=>{grp_(false);const gl=area===d.i;if(!gl)BL[area]=me!=='dm'&&held&&held!==me?0:scrollY;area=d.i;if(me!=='dm')held='';if(!['held','zaub'].includes(area))hEd='';try{localStorage.setItem('gi-ar',area)}catch{}render();scrollTo(0,gl?0:BL[area]||0)},werd:()=>werD(),
  hedit:()=>{hEd=fremd()?wer():'';render()},
  hwahl:d=>{if(held!==d.i)hEd='';held=d.i;zk='';render()},
  bogneu:()=>{if(me==='dm')hEd=wer();grundD(true)},bgrund:()=>grundD(false),
@@ -840,7 +849,7 @@ Object.assign(A,{ansm:()=>{miniM(!mini);kurz=false;try{localStorage.setItem('gi-
 /* Versionen, neueste zuerst: Nummer, Neuerungen. build.py liest die oberste Nummer aus und setzt Datum und Uhrzeit dazu.
    Zählweise: große Umbauten 2.0.0, neue Funktionen 1.3.0, kleine Korrekturen 1.2.1 */
 const NEU=[
- ['1.7.0',['Die App lädt sparsamer, damit das Tageslimit des Speichers auch für mehrere Gruppen reicht','Neues App-Symbol: aufgeschlagenes Buch mit Würfel','Private Notizen gehören jetzt zum Charakter: Wer die App mit deinem Link öffnet, sieht sie, auf jedem Gerät','Zauber vorbereiten: In deiner Zauberliste hakst du an, was du heute dabeihast']],
+ ['1.7.0',['Die App lädt sparsamer, damit das Tageslimit des Speichers auch für mehrere Gruppen reicht','Neues App-Symbol: aufgeschlagenes Buch mit Würfel','Private Notizen gehören jetzt zum Charakter: Wer die App mit deinem Link öffnet, sieht sie, auf jedem Gerät','Zauber vorbereiten: In deiner Zauberliste hakst du an, was du heute dabeihast','Viele Kleinigkeiten: Der gewählte Charakter bleibt oben in der Zeile sichtbar, und jeder Bereich merkt sich, wo du warst']],
  ['1.6.2',['Wer den Schlüssel der Spielleitung hat, kann im Menü jederzeit zur Spielleitung wechseln']],
  ['1.6.1',['„Links für die Spieler“ sieht nur noch die Spielleitung']],
  ['1.6.0',['Die Spielleitung ändert Bögen und Zauber erst nach einem Tipp auf „Bearbeiten“']],
