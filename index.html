@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8">
 <title>Abenteuerbuch</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="fassung" content="78ac773db5de"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#a51c2c">
+<meta name="fassung" content="3a036675f7d1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#a51c2c">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Abenteuerbuch">
 <link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="preload" href="schrift/alegreya-sans-400.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="schrift/grenze-gotisch-600.woff2" as="font" type="font/woff2" crossorigin><style>@font-face{font-family:"Alegreya Sans";font-weight:400;font-display:swap;src:url(schrift/alegreya-sans-400.woff2) format("woff2")}@font-face{font-family:"Alegreya Sans";font-weight:500;font-display:swap;src:url(schrift/alegreya-sans-500.woff2) format("woff2")}@font-face{font-family:"Alegreya Sans";font-weight:700;font-display:swap;src:url(schrift/alegreya-sans-700.woff2) format("woff2")}@font-face{font-family:"Grenze Gotisch";font-weight:600;font-display:swap;src:url(schrift/grenze-gotisch-600.woff2) format("woff2")}</style>
 <style>
@@ -163,7 +163,7 @@ main{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}body>#toast{bo
 <dialog id="zus"><div class="zd"><h2>Bild zuschneiden</h2><p class="sub">Verschieben mit einem Finger, vergrößern mit zwei Fingern oder dem Regler.</p><div class="zf"><canvas id="zc"></canvas></div><input id="zr_" type="range" min="0" max="100" step="0.1" aria-label="Größe"><div class="yn3"><button id="zab">Abbrechen</button><button id="zok" class="go">Übernehmen</button></div></div></dialog>
 <dialog id="dlg"><div id="dc"></div></dialog>
 <div id="toast" role="status" hidden></div>
-<script src="firebase-app-compat.js"></script><script src="firebase-firestore-compat.js"></script><script src="config.js"></script><script src="adapter.js?v=78ac773db5de"></script>
+<script src="firebase-app-compat.js"></script><script src="firebase-firestore-compat.js"></script><script src="config.js"></script><script src="adapter.js?v=3a036675f7d1"></script>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -532,7 +532,7 @@ document.addEventListener('touchend',e=>{if(!drag?.touch)return;if(drag.on){if(e
 document.addEventListener('touchcancel',()=>{if(drag?.touch)stop()});
 document.addEventListener('contextmenu',e=>{if(e.target.closest?.('.it,.kom'))e.preventDefault()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&drag)stop()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&drag)stop()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)return;if(drag)stop();if(window.GI?.code)standNeu()});addEventListener('pagehide',()=>{if(window.GI?.code)standNeu()});
 const vh=()=>document.documentElement.style.setProperty('--vh',(window.visualViewport?.height||innerHeight)+'px');vh();window.visualViewport?.addEventListener('resize',vh);
 
 /* Charakterbogen und Zauber (D&D 5e, Regeln von 2014).

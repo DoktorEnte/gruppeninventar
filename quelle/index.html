@@ -525,7 +525,7 @@ document.addEventListener('touchend',e=>{if(!drag?.touch)return;if(drag.on){if(e
 document.addEventListener('touchcancel',()=>{if(drag?.touch)stop()});
 document.addEventListener('contextmenu',e=>{if(e.target.closest?.('.it,.kom'))e.preventDefault()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&drag)stop()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&drag)stop()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)return;if(drag)stop();if(window.GI?.code)standNeu()});addEventListener('pagehide',()=>{if(window.GI?.code)standNeu()});
 const vh=()=>document.documentElement.style.setProperty('--vh',(window.visualViewport?.height||innerHeight)+'px');vh();window.visualViewport?.addEventListener('resize',vh);
 
 /*HELD*/
