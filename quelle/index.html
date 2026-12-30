@@ -438,7 +438,7 @@ const A={
  sno:()=>{const{h,q,rest}=mode;q===undefined?dlg.close():addD(h,q,rest)},
  hn:d=>{const n=Math.max(0,Math.min(999,(mode.n[d.i]||0)+ +d.d));n?mode.n[d.i]=n:delete mode.n[d.i];const y=$('hits').scrollTop;hits();$('hits').scrollTop=y;[...$('hits').querySelectorAll('[data-a=hn]')].find(b=>b.dataset.i===d.i&&b.dataset.d===d.d)?.focus({preventScroll:true})},
  hok:d=>sureD({h:mode.h,n:mode.n[d.i],i:{...cat(d.i),id:d.i},q:$('q').value,rest:mode.n}),
- ich:d=>{dlg.close();setMe(d.i)},
+ ich:d=>{dlg.close();setMe(d.i)},leit:()=>{setMe('dm');toast('Du bist jetzt als Spielleitung unterwegs')},
  regall:()=>{const n=[...document.querySelectorAll('.reg [data-a=open]')].map(b=>b.dataset.i),a=n.every(i=>open.has(i));n.forEach(i=>a?open.delete(i):open.add(i));render()},
  open:d=>{open.has(d.i)?open.delete(d.i):open.add(d.i);render()},
  tune:d=>{const v=get('inv/'+d.i);if(!v)return;const c=cat(v.item,v),on=!v.tuned,n=tunedN(v.h)+(on?1:-1);act(on?`${nm(v.h)} ist auf ${c.name} eingestimmt${n>3?`. Das sind ${n}, üblich sind höchstens 3.`:''}`:`Nicht mehr auf ${c.name} eingestimmt`,[['inv/'+d.i,{...v,tuned:on}]])},
