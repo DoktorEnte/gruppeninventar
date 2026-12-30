@@ -42,7 +42,7 @@ const kopf=(t,a,i='')=>`<div class="kt"><h3>${t}</h3>${a?`<button class="stift" 
 /* Wählt die Spielleitung einen Charakter, gilt das für Bogen und Zauber */
 const wahlH=()=>me==='dm'?`<div class="wahl" role="group" aria-label="Charakter">${chars().map(([i,c])=>`<button data-a="hwahl" data-i="${esc(i)}" aria-pressed="${i===wer()}">${crest(i,c)}<b>${esc(c.name)}</b></button>`).join('')}</div>`:'';
 function vorH(){const id=wer();
- if(!id)return chars().length?`<div class="one"><p class="empty">Sag der App zuerst, wer du bist.</p><button class="go" data-a="werd">Auswählen</button></div>`:'<p class="empty">Leg zuerst im Inventar unter „Gruppe“ einen Charakter an.</p>';
+ if(!id)return chars().length?`<div class="one"><p class="empty">Sag der App zuerst, wer du bist.</p><button class="go" data-a="werd">Auswählen</button></div>`:'<p class="empty">Leg zuerst im Inventar unter „Menü“ einen Charakter an.</p>';
  if(!db?.bogen)return'<p class="empty">Charakterbögen gibt es nur in der Web-Fassung.</p>';
  datLad();bgLad(id);return BG.has(id)?'':wahlH()+'<p class="empty">Charakterbogen wird geladen …</p>'}
 

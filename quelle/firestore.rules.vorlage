@@ -1,0 +1,18 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Eigene Gruppe immer, andere nur mit freigegebenem Platz
+    function frei(code) {
+      return code == '__CODE__'
+        || get(/databases/$(database)/documents/verwaltung/__ORT__/plaetze/$(code)).data.an == true;
+    }
+    match /runden/{code}/{collection}/{id} {
+      allow read, write: if collection in ['chars', 'items', 'inv', 'log', 'meta'] && frei(code);
+    }
+    // Plaetze freigeben und sperren: nur mit dem Schluessel der ersten Spielleitung
+    match /verwaltung/__ORT__/plaetze/{code} {
+      allow read: if true;
+      allow create, update: if code.matches('^[A-Za-z0-9]{28}$') && request.resource.data.an is bool;
+    }
+  }
+}

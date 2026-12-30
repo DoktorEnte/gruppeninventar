@@ -4,16 +4,20 @@
 const store=(k,v)=>{try{return v===undefined?localStorage.getItem(k)||'':localStorage.setItem(k,v)}catch{return''}};
 /* #CODE~KAMPAGNE.… öffnet eine weitere Kampagne, ohne ~ gilt die erste */
 const [ck,who='',k0='']=decodeURIComponent(location.hash.slice(1)).split('.'),[c,kl='']=ck.split('~');
-const code=c||store('gi-code'),frisch=c&&store('gi-link')!==location.hash;
-if(frisch)store('gi-kamp',/^[a-z0-9]{6,20}$/.test(kl)?kl:'');
-const kamp=store('gi-kamp'),je=k=>k+(kamp?'~'+kamp:'');
+const code=c||store('gi-code');
+/* Ein Gerät kann in mehreren Gruppen sein. Die erste behält ihre Namen im Speicher, jede weitere bekommt einen Zusatz */
+if(!store('gi-erst'))store('gi-erst',store('gi-code')||c);
+const gz=code&&code!==store('gi-erst')?'@'+code.slice(0,8):'';
+const frisch=c&&store('gi-link')!==location.hash;
+if(frisch)store('gi-kamp'+gz,/^[a-z0-9]{6,20}$/.test(kl)?kl:'');
+const kamp=store('gi-kamp'+gz),sfx=gz+(kamp?'~'+kamp:''),je=k=>k+sfx;
 const nkR=/^[\w-]{22}$/,nks=w=>w==='dm'?(dmk?[dmk]:[]):store(je('gi-nk-'+w)).split(' ').filter(k=>nkR.test(k)),nkDazu=(w,k)=>store(je('gi-nk-'+w),[k,...nks(w).filter(x=>x!==k)].join(' '));
 /* Der dritte Teil des Links ist bei der Spielleitung ihr Schlüssel, bei einem Charakter der für die privaten Notizen */
 if(nkR.test(k0)&&(frisch||kl===kamp)){if(who==='dm')store(je('gi-dm'),k0);else if(who&&frisch)nkDazu(who,k0)}
 const dmk=/^[\w-]{22}$/.test(store(je('gi-dm')))?store(je('gi-dm')):'';
 if(c){store('gi-code',c);
   /* Der Charakter aus dem Link gilt beim ersten Öffnen; wer danach oben umstellt, behält seine Wahl */
-  if(frisch){store('gi-link',location.hash);if(who)store(je('gi-me'),who)}}
+  if(frisch){store('gi-link',location.hash);if(who&&who!=='neu')store(je('gi-me'),who)}}
 addEventListener('hashchange',()=>location.reload());
 const link=id=>location.origin+location.pathname+'#'+code+(kamp?'~'+kamp:'')+(id?'.'+id:'');
 let db=null,fs0=null,da=false;const H=new Map,N=new Map;
@@ -87,13 +91,21 @@ if(/^[A-Za-z0-9]{20,}$/.test(code)&&window.GI_CONFIG?.projectId){
     privatTeil:(w,id,nid,d)=>{const b=fs.batch();b.delete(meta.doc('p-'+id));b.set(meta.doc('n-'+nid),{...d,nb:1});return b.commit()},
     stand:(n,e)=>listen(meta.doc('stand'),d=>n(d.data()?.l),e),standSet:l=>meta.doc('stand').set({l},{merge:true}),
     kamps:(n,e)=>listen(root.collection('meta').doc('kampagnen'),d=>n(d.data()?.l,d.metadata.fromCache),e),
+    belegt:async()=>!!(await root.collection('meta').doc('kampagnen').get({source:'server'})).data()?.l?.haupt,
+    vorlage:async()=>(await root.collection('meta').doc('vorlage').get()).data()?.t||'',
     kampSet:(i,d)=>root.collection('meta').doc('kampagnen').set({l:{[i]:d}},{merge:true})};
+  /* Verwaltung der Plätze: Der Ort leitet sich aus dem Schlüssel der Spielleitung ab, nur der richtige ist in den Regeln freigegeben */
+  if(dmk&&!kamp){const ort=crypto.subtle.digest('SHA-256',new TextEncoder().encode('verwaltung:'+dmk)).then(h=>fs.collection('verwaltung').doc([...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('')).collection('plaetze'));
+    Object.assign(db,{platze:(n,e)=>ort.then(o=>listen(o,s=>n(s.docs.map(d=>[d.id,d.data()]).sort((a,b)=>a[1].at-b[1].at)),e)),
+      platzNeu:async(n,t)=>{const c=zuf(28,'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789');await(await ort).doc(c).set({n,an:true,at:Date.now()});if(t)await fs.collection('runden').doc(c).collection('meta').doc('vorlage').set({t})},
+      platzSet:async(c,d)=>(await ort).doc(c).update(d),platzLink:c=>location.origin+location.pathname+'#'+c+'.neu'})}
 }
 const zuf=(n,z)=>Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>z[b%z.length]).join('');
 const nkGen=()=>zuf(22,'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_').slice(0,21)+'A';
-window.GI={code,kamp,nlink:w=>{if(!nks(w).length)nkDazu(w,nkGen());return link(w)+'.'+nks(w)[0]},nkNeu:(w,t)=>{const m=t.match(/#([^.]+)\.([^.]+)\.([\w-]{22})$/);if(!m||m[1]!==code+(kamp?'~'+kamp:'')||m[2]!==w||w==='dm')return false;nkDazu(w,m[3]);return true},kid:()=>zuf(10,'abcdefghijkmnpqrstuvwxyz23456789'),
+/* Neue Gruppe: Schlüssel der Spielleitung hier erzeugen, der Link damit ersetzt die Einladung */
+window.GI={code,kamp,sfx,neu:who==='neu',gruenden:()=>{const k=nkGen();store(je('gi-dm'),k);store(je('gi-me'),'dm');return link('dm')+'.'+k},nlink:w=>{if(!nks(w).length)nkDazu(w,nkGen());return link(w)+'.'+nks(w)[0]},nkNeu:(w,t)=>{const m=t.match(/#([^.]+)\.([^.]+)\.([\w-]{22})$/);if(!m||m[1]!==code+(kamp?'~'+kamp:'')||m[2]!==w||w==='dm')return false;nkDazu(w,m[3]);return true},kid:()=>zuf(10,'abcdefghijkmnpqrstuvwxyz23456789'),
   /* Beim Anlegen entsteht der Schlüssel der Spielleitung für die neue Kampagne, er steht nur auf diesem Gerät und in deren Link */
-  wechsel:async(i,neu)=>{if(neu){store('gi-dm~'+i,zuf(22,'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_').slice(0,21)+'A');store('gi-me~'+i,'dm');store('gi-ar','inv')}store('gi-kamp',i);if(da)await Promise.race([fs0.waitForPendingWrites(),new Promise(r=>setTimeout(r,3000))]);location.reload()},link:id=>link(id)+(id==='dm'&&dmk?'.'+dmk:''),dm:!!dmk,bildNeu:(k,d)=>{N.set(k,d)},bild:k=>db?db.bild(k):Promise.reject()};
+  wechsel:async(i,neu)=>{if(neu){store('gi-dm'+gz+'~'+i,zuf(22,'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_').slice(0,21)+'A');store('gi-me'+gz+'~'+i,'dm');store('gi-ar','inv')}store('gi-kamp'+gz,i);if(da)await Promise.race([fs0.waitForPendingWrites(),new Promise(r=>setTimeout(r,3000))]);location.reload()},link:id=>link(id)+(id==='dm'&&dmk?'.'+dmk:''),dm:!!dmk,bildNeu:(k,d)=>{N.set(k,d)},bild:k=>db?db.bild(k):Promise.reject()};
 window.claude={use:async()=>db};
 /* Verbindung: iPhones trennen sie im Hintergrund, ohne dass die App es merkt. Darum nach einer Pause frisch verbinden,
    und wenn beim Start nichts kommt, erst neu verbinden, dann einmal neu laden. */
