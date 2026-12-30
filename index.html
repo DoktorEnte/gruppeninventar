@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8">
 <title>Abenteuerbuch</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="fassung" content="4158a2a03551"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#a51c2c">
+<meta name="fassung" content="db069d8a2a7b"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#a51c2c">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Abenteuerbuch">
 <link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Grenze+Gotisch:wght@600&display=swap" rel="stylesheet">
 <style>
@@ -157,7 +157,7 @@ main{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}body>#toast{bo
 <div id="dock" hidden></div>
 <dialog id="dlg"><div id="dc"></div></dialog>
 <div id="toast" role="status" hidden></div>
-<script src="firebase-app-compat.js"></script><script src="firebase-firestore-compat.js"></script><script src="config.js"></script><script src="adapter.js?v=4158a2a03551"></script>
+<script src="firebase-app-compat.js"></script><script src="firebase-firestore-compat.js"></script><script src="config.js"></script><script src="adapter.js?v=db069d8a2a7b"></script>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -171,7 +171,7 @@ const kgOf=i=>typeof i.kg==='number'?i.kg:EST[i.type]??.1;
 const kgT=n=>n.toLocaleString('de-DE',{maximumFractionDigits:n<10?1:0})+' kg';
 const GR=[['Waffen',['waffe']],['Rüstung',['ruestung']],['Magische Gegenstände',['magie']],['Ausrüstung und Werkzeug',['ausruestung','werkzeug']],['Schätze',['schatz']],['Verbrauchsgegenstände',['trank','rolle','verbrauch']],['Krimskrams',['sonst']]];
 const grp=t=>{const g=GR.findIndex(x=>x[1].includes(t));return g<0?GR.length-1:g};
-const COIN=[['pm','Platin'],['gm','Gold'],['sm','Silber'],['km','Kupfer']];
+const COIN=[['pm','Platin'],['gm','Gold'],['em','Elektrum'],['sm','Silber'],['km','Kupfer']];
 const COL=['#0b6b75','#c2571a','#5b3a8c','#2f5fa8','#8a6a00','#b03a78','#3f6b2a','#5a4a42'];
 const crest=(h,c)=>h==='truhe'?`<svg class="crest" viewBox="0 0 28 33" aria-hidden="true"><path fill="#5a3218" d="M2 13C2 6 6 4 14 4s12 2 12 9v15H2z"/><path fill="#8d5429" d="M2 13C2 6 6 4 14 4s12 2 12 9z"/><path fill="#f3cf63" d="M2 13h24v3H2zM11 12h6v8h-6z"/></svg>`:`<svg class="crest" viewBox="0 0 28 33" aria-hidden="true"><path fill="${COL[c.color%8]||COL[0]}" stroke="#fff" stroke-width="2" d="M2 2h24v15c0 7-6 12-12 15C8 29 2 24 2 17z"/><text x="14" y="21" text-anchor="middle" font-size="15" font-weight="700" fill="#fff" font-family="Alegreya Sans,sans-serif">${esc([...String(c.name||'?')][0].toUpperCase())}</text></svg>`;
 
@@ -375,7 +375,7 @@ function dropD(id,to){const v=get('inv/'+id);if(!v)return;let force=false;
  if(to.startsWith('_in:')){to=to.slice(4);if(to===v.h)return setB(id,true);force=true}
  if(v.qty===1)return to==='_weg'?take(id,1):move(id,to,1,force);
  const c=cat(v.item,v);show(to==='_weg'?'Wie viele sind weg?':`Wie viele an ${nm(to)}?`,`<p>${esc(c.name)}, ${esc(v.qty)} vorhanden</p>${stepper(v.qty,1)}<div class="row"><button class="go" data-a="dropok">Übernehmen</button><button data-a="dropall">Alle ${esc(v.qty)}</button></div>`,{k:'drop',id,to,force,max:v.qty})}
-function coinD(h){const c=holder(h).coins||{};show('Münzen: '+nm(h),`<p>Trag nur ein, was dazukommt oder weggeht.</p><div class="row">${COIN.map(([k,n])=>`<label class="f">${n}<input id="c-${k}" type="number" inputmode="numeric" min="0" placeholder="0"><span class="sub">hat ${esc(c[k]||0)}</span></label>`).join('')}</div><div class="row"><button class="go" data-a="cin">Bekommen</button><button data-a="cout">Ausgegeben</button></div><div class="row"><label class="f" style="flex:1 1 180px">Weitergeben an<select id="to">${opts(h)}</select></label><button data-a="cgive">Weitergeben</button></div>`,{k:'coins',h})}
+function coinD(h){const c=holder(h).coins||{};show('Münzen: '+nm(h),`<p>Trag nur ein, was dazukommt oder weggeht.</p><div class="ab6">${COIN.map(([k,n])=>`<label class="f">${n}<input id="c-${k}" type="number" inputmode="numeric" min="0" placeholder="0"><span class="sub">hat ${esc(c[k]||0)}</span></label>`).join('')}</div><div class="row"><button class="go" data-a="cin">Bekommen</button><button data-a="cout">Ausgegeben</button></div><div class="row"><label class="f" style="flex:1 1 180px">Weitergeben an<select id="to">${opts(h)}</select></label><button data-a="cgive">Weitergeben</button></div>`,{k:'coins',h})}
 function coinGo(kind){const h=mode.h,to=kind==='cgive'?$('to').value:'',d=COIN.map(([k,n])=>[k,n,num('c-'+k,9999999)]).filter(x=>x[2]);if(!d.length)return toast('Trag erst einen Betrag ein.');if(kind==='cgive'&&!to)return toast('Es gibt noch keinen anderen Charakter.');
  const o=holder(h),mine={...o.coins},ops=[];
  for(const[k,n,q]of d){if(kind!=='cin'&&(mine[k]||0)<q)return toast(`So viel ${n} hat ${nm(h)} nicht.`);mine[k]=(mine[k]||0)+(kind==='cin'?q:-q);ops.push(L(n+'münzen',q,kind==='cin'?'':h,kind==='cin'?h:to))}
