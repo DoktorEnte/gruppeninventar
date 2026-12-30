@@ -8,7 +8,7 @@ Gemeinsames Inventar für eine D&D-Runde. Die Daten liegen in Firestore, nicht i
 - `quelle/held.js` enthält Charakterbogen und Zauber, `quelle/kampagne.js` den Wechsel zwischen Kampagnen. `build.py` setzt beide in die Seite ein.
 - Weitere Kampagnen liegen in denselben Sammlungen. Ihre Kennungen beginnen mit `~kampagne~`, die erste Kampagne hat keinen Vorsatz.
 - `quelle/bild.js` schneidet eigene Bilder zu und verkleinert sie im Browser. Die Schriften in `schrift/` stehen unter der SIL Open Font License.
-- `quelle/notiz.js` ist das Notizbuch, private Notizen sind mit einem Schlüssel verschlüsselt, der nur auf dem Gerät liegt. `quelle/mini.js` ist die Miniaturansicht (abschaltbar mit `MINI`). `quelle/tour.js` ist die Führung beim ersten Öffnen. `quelle/neu.js` enthält Versionsnummer und Neuerungen.
+- `quelle/notiz.js` ist das Notizbuch, private Notizen sind verschlüsselt, der Schlüssel eines Charakters liegt in `meta/nk-<Charakter>`. `quelle/mini.js` ist die Miniaturansicht (abschaltbar mit `MINI`). `quelle/tour.js` ist die Führung beim ersten Öffnen. `quelle/neu.js` enthält Versionsnummer und Neuerungen.
 - Charaktere, Gegenstände, Taschen und Protokoll liegen gebündelt in `meta/pk-…` und `meta/pl-…`, damit beim Öffnen wenige Dokumente gelesen werden. Die Sammlungen `chars`, `items`, `inv` und `log` sind der Stand von vor dem Umzug (Version 1.7.0), die App zieht beim ersten Öffnen selbst um.
 - `quelle/platz.js` vergibt eigene Bereiche an andere Spielleitungen. Freigegebene Codes stehen in `verwaltung/<Ort>/plaetze/<Code>`, der Ort ergibt sich aus dem Schlüssel der ersten Spielleitung. Vorlage der Regeln: `quelle/firestore.rules.vorlage`.
 

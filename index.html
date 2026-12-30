@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8">
 <title>Abenteuerbuch</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="fassung" content="f2c7955540d5"><meta name="stand" content="30.12.2026, 20:28"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#a51c2c">
+<meta name="fassung" content="f50d2ed66565"><meta name="stand" content="30.12.2026, 20:35"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#a51c2c">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Abenteuerbuch">
 <link rel="apple-touch-icon" href="icon.png?2"><link rel="icon" href="icon.png?2"><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="preload" href="schrift/alegreya-sans-400.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="schrift/grenze-gotisch-600.woff2" as="font" type="font/woff2" crossorigin><style>@font-face{font-family:"Alegreya Sans";font-weight:400;font-display:swap;src:url(schrift/alegreya-sans-400.woff2) format("woff2")}@font-face{font-family:"Alegreya Sans";font-weight:500;font-display:swap;src:url(schrift/alegreya-sans-500.woff2) format("woff2")}@font-face{font-family:"Alegreya Sans";font-weight:700;font-display:swap;src:url(schrift/alegreya-sans-700.woff2) format("woff2")}@font-face{font-family:"Grenze Gotisch";font-weight:600;font-display:swap;src:url(schrift/grenze-gotisch-600.woff2) format("woff2")}</style>
 <style>
@@ -171,7 +171,7 @@ main{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}body>#toast{bo
 <dialog id="tour" aria-labelledby="tt_"><div id="tl"></div><div id="tk_"><button id="tb" class="x" aria-label="Führung beenden">×</button><h2 id="tt_"></h2><div id="tx" aria-live="polite"></div><div class="tf"><span id="tn"></span><button id="tz"></button><button id="tw" class="go"></button></div></div></dialog>
 <dialog id="dlg"><div id="dc"></div></dialog>
 <div id="toast" role="status" hidden></div>
-<script src="firebase-app-compat.js"></script><script src="firebase-firestore-compat.js"></script><script src="config.js"></script><script src="adapter.js?v=f2c7955540d5"></script>
+<script src="firebase-app-compat.js"></script><script src="firebase-firestore-compat.js"></script><script src="config.js"></script><script src="adapter.js?v=f50d2ed66565"></script>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -779,7 +779,8 @@ dc.addEventListener('change',async e=>{if(e.target.id!=='ibild')return;const f=e
  const g=await zus(k);if(!g||mode!==m)return;m.pic={img:'b-'+uid(),th:packB(g(112),7000),big:packB(g(640),160000)};$('ivor').innerHTML=pic(m.pic);$('ibx').hidden=false});
 
 /* Notizbuch der Gruppe: meta/n-<id> {nb:1,a:Art,t:Titel,x:Text,o:Ort,z:erledigt,img,th,s:Session,at,by}. Alle in der Runde lesen und schreiben.
-   Private Notizen: meta/p-<id> {pn:Kennung des Schlüssels,v:verschlüsselt}. Der Schlüssel liegt nur auf dem Gerät, das sie geschrieben hat. */
+   Private Notizen: meta/p-<id> {pn:Kennung des Schlüssels,v:verschlüsselt}. Den Schlüssel eines Charakters bekommt jedes Gerät, das die App
+   als dieser Charakter öffnet, der Schlüssel der Spielleitung steht in ihrem Link. */
 const NA={s:['Sessions','Neuer Eintrag','Was ist an dem Abend passiert?'],p:['NPCs','Neuer NPC','Wer ist das, und was wisst ihr über die Person?'],q:['Quests','Neue Quest','Worum geht es, und wer hat euch beauftragt?'],m:['Privat','Neue private Notiz','Nur für dich']};
 let nv='s',NO=null,noOn=false;const NP=new Map,npOn=new Set;
 P.person='M12 3a4.500 4.500 0 1 0 0 9 4.500 4.500 0 0 0 0-9zM3 21c.5-5 4-7.500 9-7.500s8.500 2.500 9 7.500z';
@@ -804,7 +805,7 @@ function notH(){noLad();nlNeu();const kopf=`<div class="sort nt" role="group" ar
  const M=priv?NP.get(me):NO;if(!M)return ende('<p class="empty">Notizen werden geladen …</p>');
  const l=[...M].filter(([,x])=>priv||x.a===nv).sort(nv==='p'?(a,b)=>a[1].t.localeCompare(b[1].t,'de'):nv==='s'?(a,b)=>(b[1].s||0)-(a[1].s||0)||(b[1].c||0)-(a[1].c||0):(a,b)=>!!a[1].z-!!b[1].z||(b[1].c||0)-(a[1].c||0));
  const zu=l.findIndex(x=>x[1].z),leer={s:'Noch kein Eintrag. Haltet hier fest, was an euren Abenden passiert.',p:'Noch niemand eingetragen. Sammelt hier, wen ihr trefft.',q:'Noch keine Quest eingetragen.',m:'Noch keine private Notiz.'}[nv];
- return ende(`<p class="sub ntp">${priv?`Nur du kannst das lesen, ${me==='dm'?'auch die Spieler nicht.':'auch die Spielleitung nicht. Die Notizen lassen sich nur auf diesem Gerät öffnen. <button class="nl" data-a="ngeraet">Weiteres Gerät einrichten</button>'}`:'Das sehen und bearbeiten alle in der Gruppe.'}</p><button class="addl" data-a="ned" data-i=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>${NA[nv][1]}</button>${l.map(([i,x],n)=>(nv==='q'&&n===zu?'<h4 class="erl">Erledigt</h4>':'')+nKart(i,x)).join('')||`<p class="empty">${leer}</p>`}`)}
+ return ende(`<p class="sub ntp">${priv?me==='dm'?'Nur du kannst das lesen, auch die Spieler nicht.':`Das sieht nur, wer die App mit dem Link von ${esc(nm(me))} öffnet, auf jedem Gerät.`:'Das sehen und bearbeiten alle in der Gruppe.'}</p><button class="addl" data-a="ned" data-i=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>${NA[nv][1]}</button>${l.map(([i,x],n)=>(nv==='q'&&n===zu?'<h4 class="erl">Erledigt</h4>':'')+nKart(i,x)).join('')||`<p class="empty">${leer}</p>`}`)}
 /* Entwurf: Getipptes bleibt auf dem Gerät, bis gespeichert ist */
 const nEk=()=>LS('gi-ne')+':'+(mode.a==='m'?me:'')+mode.a+(mode.i||''),nFeld=()=>({t:$('nt')?.value,x:$('nx').value,o:$('no')?.value});
 dc.addEventListener('input',()=>{if(mode?.k==='note')try{localStorage.setItem(nEk(),JSON.stringify({...nFeld(),at:mode.at}))}catch{}});
@@ -822,10 +823,7 @@ Object.assign(A,{
  nz:d=>{const x=NO.get(d.i);if(!x)return;nSet('q',d.i,{...x,z:x.z?0:1,at:Date.now(),by:by()});toast(x.z?`„${x.t}“ ist wieder offen`:`„${x.t}“ ist erledigt`,()=>{nSet('q',d.i,x);toast('Rückgängig gemacht')})},
  nteil:d=>show('Mit der Gruppe teilen',`<p>Danach können alle die Notiz lesen und bearbeiten, auch die Spielleitung. Wo soll sie stehen?</p><div class="wsl">${['s','p','q'].map(k=>`<button data-a="nteils" data-x="${k}">${NA[k][0]}</button>`).join('')}</div>`,{k:'nteil',i:d.i}),
  nteils:d=>{const{i}=mode,x=NP.get(me)?.get(i),w=me;dlg.close();if(!x)return;const n=uid(),y={...x,a:d.x,s:S(),at:Date.now(),by:by()};db.privatTeil(w,i,n,y).catch(nF);nv=d.x;open.add('n:'+n);render();toast(`Geteilt unter „${NA[d.x][0]}“`,()=>{Promise.all([db.privatSet(w,i,x),db.notizSet(n,null)]).catch(nF);toast('Wieder nur für dich')})},
- nlk:d=>{if(d.x==='i'){const x=get('items/'+d.i);if(x)show(x.name,`<div class="det">${big(x)}<div class="dt"><p>${esc(x.desc||'Hier steht noch keine Beschreibung.')}</p></div></div>`,{k:'nlk'});return}const x=NO?.get(d.i);if(x)show(x.t,`${x.o?`<p class="sub">${esc(x.o)}</p>`:''}${nLeib(d.i,x)}`,{k:'nlk'})},
- ngeraet:()=>show('Weiteres Gerät einrichten',`<p>Schick dir den Link selbst und öffne ihn auf dem anderen Gerät. Gib ihn niemandem: Wer ihn hat, kann deine privaten Notizen lesen.</p><button class="go" data-a="nlink">${navigator.share?'Link senden':'Link kopieren'}</button><hr><label class="f">Oder hier den Link vom anderen Gerät einfügen<input id="nkey" autocomplete="off" autocapitalize="off" maxlength="300"></label><button data-a="nkeys">Übernehmen</button>`,{k:'ngeraet'}),
- nlink:async()=>{const url=GI.nlink(me);try{if(navigator.share)return void await navigator.share({title:'Meine Notizen',url})}catch(e){if(e.name==='AbortError')return}try{await navigator.clipboard.writeText(url);toast('Link kopiert')}catch{toast(url)}},
- nkeys:()=>{if(!GI.nkNeu(me,$('nkey').value.trim()))return toast('Das ist nicht der Link für deine Notizen.');location.reload()}
+ nlk:d=>{if(d.x==='i'){const x=get('items/'+d.i);if(x)show(x.name,`<div class="det">${big(x)}<div class="dt"><p>${esc(x.desc||'Hier steht noch keine Beschreibung.')}</p></div></div>`,{k:'nlk'});return}const x=NO?.get(d.i);if(x)show(x.t,`${x.o?`<p class="sub">${esc(x.o)}</p>`:''}${nLeib(d.i,x)}`,{k:'nlk'})}
 });
 
 /* Miniaturansicht: Taschen als Raster aus Symbolen, Antippen zeigt den Gegenstand darunter.
@@ -842,7 +840,7 @@ Object.assign(A,{ansm:()=>{miniM(!mini);kurz=false;try{localStorage.setItem('gi-
 /* Versionen, neueste zuerst: Nummer, Neuerungen. build.py liest die oberste Nummer aus und setzt Datum und Uhrzeit dazu.
    Zählweise: große Umbauten 2.0.0, neue Funktionen 1.3.0, kleine Korrekturen 1.2.1 */
 const NEU=[
- ['1.7.0',['Die App lädt sparsamer, damit das Tageslimit des Speichers auch für mehrere Gruppen reicht','Neues App-Symbol: aufgeschlagenes Buch mit Würfel']],
+ ['1.7.0',['Die App lädt sparsamer, damit das Tageslimit des Speichers auch für mehrere Gruppen reicht','Neues App-Symbol: aufgeschlagenes Buch mit Würfel','Private Notizen gehören jetzt zum Charakter: Wer die App mit deinem Link öffnet, sieht sie, auf jedem Gerät']],
  ['1.6.2',['Wer den Schlüssel der Spielleitung hat, kann im Menü jederzeit zur Spielleitung wechseln']],
  ['1.6.1',['„Links für die Spieler“ sieht nur noch die Spielleitung']],
  ['1.6.0',['Die Spielleitung ändert Bögen und Zauber erst nach einem Tipp auf „Bearbeiten“']],

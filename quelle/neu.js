@@ -1,7 +1,7 @@
 /* Versionen, neueste zuerst: Nummer, Neuerungen. build.py liest die oberste Nummer aus und setzt Datum und Uhrzeit dazu.
    Zählweise: große Umbauten 2.0.0, neue Funktionen 1.3.0, kleine Korrekturen 1.2.1 */
 const NEU=[
- ['1.7.0',['Die App lädt sparsamer, damit das Tageslimit des Speichers auch für mehrere Gruppen reicht','Neues App-Symbol: aufgeschlagenes Buch mit Würfel']],
+ ['1.7.0',['Die App lädt sparsamer, damit das Tageslimit des Speichers auch für mehrere Gruppen reicht','Neues App-Symbol: aufgeschlagenes Buch mit Würfel','Private Notizen gehören jetzt zum Charakter: Wer die App mit deinem Link öffnet, sieht sie, auf jedem Gerät']],
  ['1.6.2',['Wer den Schlüssel der Spielleitung hat, kann im Menü jederzeit zur Spielleitung wechseln']],
  ['1.6.1',['„Links für die Spieler“ sieht nur noch die Spielleitung']],
  ['1.6.0',['Die Spielleitung ändert Bögen und Zauber erst nach einem Tipp auf „Bearbeiten“']],

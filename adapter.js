@@ -20,7 +20,7 @@ if(c){store('gi-code',c);
   if(frisch){store('gi-link',location.hash);if(who&&who!=='neu')store(je('gi-me'),who)}}
 addEventListener('hashchange',()=>location.reload());
 const link=id=>location.origin+location.pathname+'#'+code+(kamp?'~'+kamp:'')+(id?'.'+id:'');
-let db=null,fs0=null,da=false;const H=new Map,N=new Map;
+let db=null,fs0=null,da=false,nkMit=()=>{};const H=new Map,N=new Map;
 if(/^[A-Za-z0-9]{20,}$/.test(code)&&window.GI_CONFIG?.projectId){
   firebase.initializeApp(GI_CONFIG);const fs=fs0=firebase.firestore();
   /* Hing die Verbindung zuletzt, nimmt die App einen Tag lang den einfacheren Übertragungsweg */
@@ -45,6 +45,9 @@ if(/^[A-Za-z0-9]{20,}$/.test(code)&&window.GI_CONFIG?.projectId){
   const NK=new Map,nkA=k=>{if(!NK.has(k))NK.set(k,(async()=>({k:await crypto.subtle.importKey('raw',roh(k),'AES-GCM',false,['encrypt','decrypt']),i:b64(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('notiz:'+k)))).slice(0,22)}))());return NK.get(k)};
   const PV=new Map,pLies=async(w,k)=>{const V=PV.get(w);if(!V||V.k.has(k))return;V.k.set(k,null);const a=await nkA(k);let run=0;
     listen(meta.where('pn','==',a.i),async s=>{const r=++run,l=[];for(const d of s.docs)try{l.push([d.id.slice(2),await dec(d.data().v,a.k)])}catch{}if(r!==run)return;V.k.set(k,l);if([...V.k.values()].every(Boolean))V.n(new Map([...V.k.values()].flat()))},V.e)};
+  const nkOben=(w,l)=>meta.doc('nk-'+w).set({nk:Object.fromEntries(l.map(k=>[k,1]))},{merge:true});
+  /* Schlüssel aus der Zeit, als sie nur auf dem Gerät lagen, einmal beim Öffnen ablegen */
+  nkMit=()=>{const w=store(je('gi-me')),l=w&&w!=='dm'?nks(w):[],m='gi-nko-'+w;if(l.length&&store(je(m))!==l.join(' '))nkOben(w,l).then(()=>store(je(m),l.join(' '))).catch(()=>{})};
   const enc=async(o,s=key)=>{const iv=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await s,new TextEncoder().encode(JSON.stringify(o)))),a=new Uint8Array(12+c.length);a.set(iv);a.set(c,12);return b64(a)};
   const dec=async(v,s=key)=>{const a=un(v);return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:a.subarray(0,12)},await s,a.subarray(12))))};
   const bare=({geh,...d})=>d;
@@ -107,8 +110,11 @@ if(/^[A-Za-z0-9]{20,}$/.test(code)&&window.GI_CONFIG?.projectId){
     regelnSet:t=>meta.doc('regeln').set({t}),regelnHaupt:async()=>(await root.collection('meta').doc('regeln').get()).data()?.t||'',
     notiz:(n,e)=>listen(meta.where('nb','==',1),s=>n(new Map(s.docs.map(d=>[d.id.slice(2),d.data()])),s.metadata.fromCache),e),
     notizSet:(id,d)=>{const b=fs.batch();if(d){if(N.get(d.img))b.set(meta.doc('bild-'+d.img),{d:N.get(d.img)});b.set(meta.doc('n-'+id),{...d,nb:1})}else b.delete(meta.doc('n-'+id));return b.commit()},
-    privat:(w,n,e)=>{const V={k:new Map,n,e};PV.set(w,V);if(!nks(w).length)return n(new Map);nks(w).forEach(k=>pLies(w,k))},
-    privatSet:async(w,id,d)=>{if(!d)return meta.doc('p-'+id).delete();if(!nks(w).length)nkDazu(w,nkGen());const k=nks(w)[0],a=await nkA(k);pLies(w,k);return meta.doc('p-'+id).set({pn:a.i,v:await enc(d,a.k)})},
+    privat:(w,n,e)=>{const V={k:new Map,n,e};PV.set(w,V);if(w==='dm'){if(!nks(w).length)return n(new Map);return void nks(w).forEach(k=>pLies(w,k))}
+      /* Die Schlüssel eines Charakters liegen in meta/nk-<Charakter>, so öffnet jedes Gerät mit seinem Link dieselben Notizen */
+      listen(meta.doc('nk-'+w),d=>{const r=Object.keys(d.data()?.nk||{}).filter(k=>nkR.test(k));if(d.metadata.fromCache&&!r.length)return;r.filter(k=>!nks(w).includes(k)).forEach(k=>nkDazu(w,k));
+        const fehlt=nks(w).filter(k=>!r.includes(k));if(fehlt.length&&!d.metadata.fromCache)nkOben(w,fehlt).catch(()=>{});if(nks(w).length)nks(w).forEach(k=>pLies(w,k));else n(new Map)},e)},
+    privatSet:async(w,id,d)=>{if(!d)return meta.doc('p-'+id).delete();if(!nks(w).length){const k=nkGen();nkDazu(w,k);if(w!=='dm')await nkOben(w,[k])}const k=nks(w)[0],a=await nkA(k);pLies(w,k);return meta.doc('p-'+id).set({pn:a.i,v:await enc(d,a.k)})},
     privatTeil:(w,id,nid,d)=>{const b=fs.batch();b.delete(meta.doc('p-'+id));b.set(meta.doc('n-'+nid),{...d,nb:1});return b.commit()},
     stand:(n,e)=>listen(meta.doc('stand'),d=>n(d.data()?.l),e),standSet:l=>meta.doc('stand').set({l},{merge:true}),
     kamps:(n,e)=>listen(root.collection('meta').doc('kampagnen'),d=>n(d.data()?.l,d.metadata.fromCache),e),
@@ -124,7 +130,7 @@ if(/^[A-Za-z0-9]{20,}$/.test(code)&&window.GI_CONFIG?.projectId){
 const zuf=(n,z)=>Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>z[b%z.length]).join('');
 const nkGen=()=>zuf(22,'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_').slice(0,21)+'A';
 /* Neue Gruppe: Schlüssel der Spielleitung hier erzeugen, der Link damit ersetzt die Einladung */
-window.GI={code,kamp,sfx,neu:who==='neu',gruenden:()=>{const k=nkGen();store(je('gi-dm'),k);store(je('gi-me'),'dm');return link('dm')+'.'+k},nlink:w=>{if(!nks(w).length)nkDazu(w,nkGen());return link(w)+'.'+nks(w)[0]},nkNeu:(w,t)=>{const m=t.match(/#([^.]+)\.([^.]+)\.([\w-]{22})$/);if(!m||m[1]!==code+(kamp?'~'+kamp:'')||m[2]!==w||w==='dm')return false;nkDazu(w,m[3]);return true},kid:()=>zuf(10,'abcdefghijkmnpqrstuvwxyz23456789'),
+window.GI={code,kamp,sfx,neu:who==='neu',gruenden:()=>{const k=nkGen();store(je('gi-dm'),k);store(je('gi-me'),'dm');return link('dm')+'.'+k},kid:()=>zuf(10,'abcdefghijkmnpqrstuvwxyz23456789'),
   /* Beim Anlegen entsteht der Schlüssel der Spielleitung für die neue Kampagne, er steht nur auf diesem Gerät und in deren Link */
   wechsel:async(i,neu)=>{if(neu){store('gi-dm'+gz+'~'+i,zuf(22,'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_').slice(0,21)+'A');store('gi-me'+gz+'~'+i,'dm');store('gi-ar','inv')}store('gi-kamp'+gz,i);if(da)await Promise.race([fs0.waitForPendingWrites(),new Promise(r=>setTimeout(r,3000))]);location.reload()},link:id=>link(id)+(id==='dm'&&dmk?'.'+dmk:''),dm:!!dmk,bildNeu:(k,d)=>{N.set(k,d)},bild:k=>db?db.bild(k):Promise.reject()};
 window.claude={use:async()=>db};
@@ -134,7 +140,7 @@ let busy=null;const neu=()=>fs0?busy||(busy=fs0.disableNetwork().then(()=>fs0.en
 const ses=(k,v)=>{try{return v===undefined?sessionStorage.getItem(k)||'':sessionStorage.setItem(k,v)}catch{return v===undefined?String(Date.now()):''}};
 let w1,w2;const wach=()=>{if(!fs0||da)return;clearTimeout(w1);clearTimeout(w2);w1=setTimeout(()=>{if(!da&&!document.hidden)neu()},5000);
   w2=setTimeout(()=>{if(da||document.hidden||!navigator.onLine||Date.now()-ses('gi-neu')<60000)return;ses('gi-neu',Date.now());store('gi-lp',Date.now());location.reload()},12000)};
-window.GI.da=()=>{da=true;clearTimeout(w1);clearTimeout(w2)};wach();
+window.GI.da=()=>{da=true;nkMit();clearTimeout(w1);clearTimeout(w2)};wach();
 /* Neue Fassung holen: Der Stand steht in der Seite selbst, so fällt auch eine veraltete Kopie im Zwischenspeicher auf */
 let ver=document.querySelector('meta[name=fassung]')?.content||null;
 const check=async()=>{try{const v=(await(await fetch('version.json',{cache:'no-store'})).json()).v;if(!ver){ver=v;return}
