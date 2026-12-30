@@ -7,7 +7,7 @@ const TOUR=[
  ['inv','#tabs [data-h=kom]','Alle Gegenstände','Hier steht alles, was es in eurer Welt gibt. Im Ordner „Geheim“ bereitest du Dinge vor, die noch niemand sehen soll.','dm'],
  ['held','#fuss [data-i=held]','Charakter','Trefferpunkte, Zauberplätze und Fähigkeiten. − verbraucht eins, + gibt eins zurück. „Lange Rast“ füllt alles auf. Oben kannst du dir auch die Bögen der anderen ansehen.','sp'],
  ['held','#fuss [data-i=held]','Charakter','Oben wählst du, wessen Bogen du siehst. Hier stehen Trefferpunkte, Zauberplätze und Fähigkeiten. Zum Ändern tippst du erst auf „Bearbeiten“.','dm'],
- ['zaub','#fuss [data-i=zaub]','Zauber','Such dir deine Zauber zusammen und lies sie nach. „Wirken“ zieht den Zauberplatz gleich ab.'],
+ ['zaub','#fuss [data-i=zaub]','Zauber','Unter „Alle“ sammelst du deine Zauber mit dem Plus. Wer Zauber vorbereitet, hakt sie danach in der eigenen Liste an. „Wirken“ zieht den Zauberplatz gleich ab.'],
  ['not','#fuss [data-i=not]','Notizen','Haltet fest, was passiert ist und wen ihr getroffen habt. Unter „Privat“ liest nur du mit.'],
  ['reg','#fuss [data-i=reg]','Regeln','Eure Hausregeln zum Nachlesen.'],
  ['inv','#gbtn','Menü','Tippe hier auf deinen Charakter, um Name oder Bild zu ändern. Auch diese Führung findest du hier wieder.','sp'],
