@@ -103,6 +103,10 @@ if(/^[A-Za-z0-9]{20,}$/.test(code)&&window.GI_CONFIG?.projectId){
     bild:async k=>N.get(k)||[...H.values()].find(h=>h.big&&h.d.img===k)?.big||(await meta.doc('bild-'+k).get()).data()?.d,
     bogen:(id,n,e)=>listen(meta.doc('bogen-'+id),d=>n(d.data(),d.metadata.fromCache),e),
     bogenSet:(id,d,ganz)=>meta.doc('bogen-'+id).set(d,ganz?{}:{merge:true}),
+    /* Endgültig: Charakter, Bogen und seine privaten Notizen, alles oder nichts */
+    charWeg:async id=>{const nk=await meta.doc('nk-'+id).get(),b=fs.batch(),K=[...new Set([...Object.keys(nk.data()?.nk||{}).filter(k=>nkR.test(k)),...nks(id)])];
+      for(const k of K)for(const d of(await meta.where('pn','==',(await nkA(k)).i).get()).docs)b.delete(d.ref);
+      b.delete(meta.doc('bogen-'+id));b.delete(meta.doc('nk-'+id));b.set(...pkW('chars',id));await b.commit()},
     zauber:(n,e)=>listen(meta.where('z','==',1),s=>n(new Map(s.docs.map(d=>[d.id.slice(2),d.data()]))),e),
     zauberSet:(id,d)=>d?meta.doc('z-'+id).set(d):meta.doc('z-'+id).delete(),
     regeln:(n,e)=>listen(meta.doc('regeln'),d=>n(d.data()?.t||'',d.metadata.fromCache),e),
