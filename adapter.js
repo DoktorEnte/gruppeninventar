@@ -48,41 +48,62 @@ if(/^[A-Za-z0-9]{20,}$/.test(code)&&window.GI_CONFIG?.projectId){
   const enc=async(o,s=key)=>{const iv=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await s,new TextEncoder().encode(JSON.stringify(o)))),a=new Uint8Array(12+c.length);a.set(iv);a.set(c,12);return b64(a)};
   const dec=async(v,s=key)=>{const a=un(v);return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:a.subarray(0,12)},await s,a.subarray(12))))};
   const bare=({geh,...d})=>d;
+  /* Pakete: Firestore zählt jedes gelesene Dokument. Darum liegen Charaktere, Gegenstände und Taschen gebündelt in meta/pk-<Art>-<Nr>
+     = {pk:1,c:Art,l:{<Kennung>:<JSON>}} und das Protokoll je Session in meta/pl-<Session> = {pl:1,l:{…}}. Geschrieben wird immer nur der eine
+     Eintrag, zwei Geräte überschreiben sich also nicht. meta/pk-da zeigt an, dass der Umzug aus den alten Sammlungen erledigt ist. */
+  const PZ={chars:1,items:8,inv:2},WEG=firebase.firestore.FieldValue.delete(),PK={},PS={},LGS=new Map;
+  const pkN=(c,id)=>{let h=0;for(let i=0;i<id.length;i++)h=(h*31+id.charCodeAt(i))>>>0;return`pk-${c}-${h%PZ[c]}`};
+  const pkW=(c,id,d)=>[meta.doc(pkN(c,id)),{pk:1,c,l:{[id]:d?JSON.stringify(d):WEG}},{merge:true}],plW=(s,id,d)=>[meta.doc('pl-'+(s||0)),{pl:1,l:{[id]:d?JSON.stringify(d):WEG}},{merge:true}];
+  const lies=l=>Object.entries(l||{}).map(([id,j])=>({id,data:()=>JSON.parse(j)}));
+  const pkDoc=(c,id)=>({set:d=>{const[r,...x]=pkW(c,id,d);return r.set(...x)},delete:()=>{const[r,...x]=pkW(c,id);return r.set(...x)}});
+  const plDoc=id=>({set:d=>{LGS.set(id,d.s||0);const[r,...x]=plW(d.s,id,d);return r.set(...x)},delete:async()=>{if(LGS.has(id)){const[r,...x]=plW(LGS.get(id),id);await r.set(...x)}}});
+  let zieht=false;const umzug=async()=>{if(zieht)return;zieht=true;try{
+    const[C,I,V,L]=await Promise.all(['chars','items','inv','log'].map(k=>samm(k).get()));if([C,I,V,L].some(s=>s.metadata.fromCache))throw{code:'unavailable'};
+    const D=new Map,zu=(n,f,id,d)=>{if(!D.has(n))D.set(n,{...f,l:{}});D.get(n).l[id]=JSON.stringify(d)};
+    for(const[c,s]of[['chars',C],['items',I],['inv',V]])for(const d of s.docs)zu(pkN(c,d.id),{pk:1,c},d.id,d.data());
+    for(const d of L.docs){const x=d.data();zu('pl-'+(x.s||0),{pl:1},d.id,x)}
+    await fs.runTransaction(async t=>{if((await t.get(meta.doc('pk-da'))).exists)return;for(const[n,d]of D)t.set(meta.doc(n),d);t.set(meta.doc('pk-da'),{pk:1,at:Date.now()})})}
+    catch(e){if(e?.code==='permission-denied')Object.values(PS).forEach(x=>x.e(e));else setTimeout(()=>{zieht=false;umzug()},5000)}};
+  const pkAn=(c,n,e)=>{const erst=!Object.keys(PS).length;PS[c]={n,e};if(PK[c])n(PK[c]);if(!erst)return;
+    listen(meta.where('pk','==',1),s=>{if(!s.docs.some(d=>d.id==='pk-da')){if(!s.metadata.fromCache)umzug();return}
+      const X={chars:[],items:[],inv:[]};for(const d of s.docs){const x=d.data();X[x.c]?.push(...lies(x.l))}
+      for(const c in X){PK[c]={docs:X[c],metadata:s.metadata};PS[c]?.n(PK[c])}},e=>Object.values(PS).forEach(x=>x.e(e)))};
+  const offenMit=f=>(PK.items?.docs||[]).some(d=>f(d.id,d.data()));
   /* Neu gewählte Bilder warten hier, bis der Gegenstand gespeichert wird: offen in ihrem eigenen Dokument, bei geheimen nur verschlüsselt */
   const itemDoc=id=>({
     set:async d=>{const b=fs.batch(),h=H.get(id);
       if(d.geh){if(!key)throw{code:'permission-denied'};
         const big=N.get(d.img)||(h&&h.d.img===d.img&&h.big)||(d.img?(await meta.doc('bild-'+d.img).get()).data()?.d:'')||'',ref=h?.ref||meta.doc('g-'+items.neu());
         /* Alte Protokolleinträge mit diesem Namen wandern mit in den geheimen Teil, außer ein sichtbarer Gegenstand heißt genauso */
-        const log=[...(h?.log||[])];if(!h)for(const n of new Set([d.name,...(d.old||[])])){if((await items.where('name','==',n).get()).docs.some(x=>x.id!==id))continue;
-          (await log_.where('item','==',n).get()).docs.slice(0,200).forEach(x=>{log.push([x.id,x.data()]);b.delete(x.ref)})}
+        const log=[...(h?.log||[])];if(!h){const N_=new Set([d.name,...(d.old||[])].filter(n=>!offenMit((i,x)=>i!==id&&x.name===n)));
+          if(N_.size)for(const p of(await meta.where('pl','==',1).get()).docs)for(const x of lies(p.data().l)){const y=x.data();if(N_.has(y.item)&&log.length<200){log.push([x.id,y]);b.set(...plW(y.s,x.id));b.delete(log_.doc(x.id))}}}
         const o={id,d:bare(d),big,log};
-        b.set(ref,{g:1,v:await enc(o)});b.delete(items.doc(id));
+        b.set(ref,{g:1,v:await enc(o)});b.set(...pkW('items',id));/* auch die Sicherung von vor dem Umzug */b.delete(items.doc(id));
         /* Das offene Bild muss mit weg, außer ein sichtbarer Gegenstand zeigt dasselbe */
-        if(d.img&&!(await items.where('img','==',d.img).get()).docs.some(x=>x.id!==id))b.delete(meta.doc('bild-'+d.img));
+        if(d.img&&!offenMit((i,x)=>i!==id&&x.img===d.img))b.delete(meta.doc('bild-'+d.img));
         await b.commit();H.set(id,{...o,ref})}
-      else{const nb=N.get(d.img);if(nb&&!h)b.set(meta.doc('bild-'+d.img),{d:nb});b.set(items.doc(id),bare(d));if(h){b.delete(h.ref);const hb=nb||(h.d.img===d.img&&h.big);if(hb&&d.img)b.set(meta.doc('bild-'+d.img),{d:hb});(h.log||[]).forEach(([i,x])=>b.set(log_.doc(i),x))}
+      else{const nb=N.get(d.img);if(nb&&!h)b.set(meta.doc('bild-'+d.img),{d:nb});b.set(...pkW('items',id,bare(d)));if(h){b.delete(h.ref);const hb=nb||(h.d.img===d.img&&h.big);if(hb&&d.img)b.set(meta.doc('bild-'+d.img),{d:hb});(h.log||[]).forEach(([i,x])=>{LGS.set(i,x.s||0);b.set(...plW(x.s,i,x))})}
         await b.commit();H.delete(id)}},
-    delete:async()=>{const b=fs.batch(),h=H.get(id);b.delete(items.doc(id));if(h)b.delete(h.ref);await b.commit();H.delete(id)}});
+    delete:async()=>{const b=fs.batch(),h=H.get(id);b.set(...pkW('items',id));if(h)b.delete(h.ref);await b.commit();H.delete(id)}});
   const listenItems=(n,e)=>{let P=null,G=null,run=0;const seen=new Map;
     const emit=()=>{if(!P||!G)return;const ids=new Set(P.docs.map(d=>d.id));
       n({docs:[...P.docs.map(d=>({id:d.id,data:()=>bare(d.data())})),...G.filter(o=>!ids.has(o.id)).map(o=>({id:o.id,data:()=>({...o.d,geh:true})}))],metadata:{fromCache:P.metadata.fromCache||G.cache}})};
-    listen(items,s=>{P=s;emit()},e);
+    pkAn('items',s=>{P=s;emit()},e);
     if(!key){G=[];return}
     listen(meta.where('g','==',1),async s=>{const me=++run,l=[];let bad=0;
       for(const d of s.docs){const v=d.data().v;try{if(!seen.has(v))seen.set(v,await dec(v));l.push({...seen.get(v),ref:d.ref})}catch{bad++}}
       if(me!==run)return;if(bad)console.warn(bad+' geheime Einträge passen nicht zum Schlüssel');
       H.clear();l.forEach(o=>H.set(o.id,o));G=l;G.cache=s.metadata.fromCache;emit()},e)};
-  db={doc:p=>{const[k,i]=p.split('/');return k==='items'?itemDoc(i):samm(k).doc(i)},
+  db={doc:p=>{const[k,i]=p.split('/');return k==='items'?itemDoc(i):k==='log'?plDoc(i):PZ[k]?pkDoc(k,i):samm(k).doc(i)},
     /* In meta liegen auch die großen Bilder, die werden erst beim Aufklappen geholt */
-    collection:k=>({onSnapshot:(n,e)=>k==='items'?listenItems(n,e):k==='meta'?listen(meta.doc('runde'),d=>n({docs:d.exists?[{id:'runde',data:()=>d.data()}]:[],metadata:d.metadata}),e):listen(samm(k),n,e)}),
+    collection:k=>({onSnapshot:(n,e)=>k==='items'?listenItems(n,e):k==='meta'?listen(meta.doc('runde'),d=>n({docs:d.exists?[{id:'runde',data:()=>d.data()}]:[],metadata:d.metadata}),e):pkAn(k,n,e)}),
     bild:async k=>N.get(k)||[...H.values()].find(h=>h.big&&h.d.img===k)?.big||(await meta.doc('bild-'+k).get()).data()?.d,
     bogen:(id,n,e)=>listen(meta.doc('bogen-'+id),d=>n(d.data(),d.metadata.fromCache),e),
     bogenSet:(id,d,ganz)=>meta.doc('bogen-'+id).set(d,ganz?{}:{merge:true}),
     zauber:(n,e)=>listen(meta.where('z','==',1),s=>n(new Map(s.docs.map(d=>[d.id.slice(2),d.data()]))),e),
     zauberSet:(id,d)=>d?meta.doc('z-'+id).set(d):meta.doc('z-'+id).delete(),
     regeln:(n,e)=>listen(meta.doc('regeln'),d=>n(d.data()?.t||'',d.metadata.fromCache),e),
-    session:(s,n,e)=>listen(log_.where('s','==',s),n,e),
+    session:(s,n,e)=>listen(meta.doc('pl-'+(s||0)),d=>{const l=lies(d.data()?.l);l.forEach(x=>LGS.set(x.id,s||0));n({docs:l,metadata:d.metadata})},e),
     regelnSet:t=>meta.doc('regeln').set({t}),regelnHaupt:async()=>(await root.collection('meta').doc('regeln').get()).data()?.t||'',
     notiz:(n,e)=>listen(meta.where('nb','==',1),s=>n(new Map(s.docs.map(d=>[d.id.slice(2),d.data()])),s.metadata.fromCache),e),
     notizSet:(id,d)=>{const b=fs.batch();if(d){if(N.get(d.img))b.set(meta.doc('bild-'+d.img),{d:N.get(d.img)});b.set(meta.doc('n-'+id),{...d,nb:1})}else b.delete(meta.doc('n-'+id));return b.commit()},

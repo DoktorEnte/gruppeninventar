@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8">
 <title>Abenteuerbuch</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="fassung" content="9eaa2bed91a3"><meta name="stand" content="30.12.2026, 18:01"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#a51c2c">
+<meta name="fassung" content="2dab7fb257a3"><meta name="stand" content="30.12.2026, 18:36"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#a51c2c">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Abenteuerbuch">
 <link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="preload" href="schrift/alegreya-sans-400.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="schrift/grenze-gotisch-600.woff2" as="font" type="font/woff2" crossorigin><style>@font-face{font-family:"Alegreya Sans";font-weight:400;font-display:swap;src:url(schrift/alegreya-sans-400.woff2) format("woff2")}@font-face{font-family:"Alegreya Sans";font-weight:500;font-display:swap;src:url(schrift/alegreya-sans-500.woff2) format("woff2")}@font-face{font-family:"Alegreya Sans";font-weight:700;font-display:swap;src:url(schrift/alegreya-sans-700.woff2) format("woff2")}@font-face{font-family:"Grenze Gotisch";font-weight:600;font-display:swap;src:url(schrift/grenze-gotisch-600.woff2) format("woff2")}</style>
 <style>
@@ -171,7 +171,7 @@ main{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}body>#toast{bo
 <dialog id="tour" aria-labelledby="tt_"><div id="tl"></div><div id="tk_"><button id="tb" class="x" aria-label="Führung beenden">×</button><h2 id="tt_"></h2><div id="tx" aria-live="polite"></div><div class="tf"><span id="tn"></span><button id="tz"></button><button id="tw" class="go"></button></div></div></dialog>
 <dialog id="dlg"><div id="dc"></div></dialog>
 <div id="toast" role="status" hidden></div>
-<script src="firebase-app-compat.js"></script><script src="firebase-firestore-compat.js"></script><script src="config.js"></script><script src="adapter.js?v=9eaa2bed91a3"></script>
+<script src="firebase-app-compat.js"></script><script src="firebase-firestore-compat.js"></script><script src="config.js"></script><script src="adapter.js?v=2dab7fb257a3"></script>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -842,6 +842,7 @@ Object.assign(A,{ansm:()=>{miniM(!mini);kurz=false;try{localStorage.setItem('gi-
 /* Versionen, neueste zuerst: Nummer, Neuerungen. build.py liest die oberste Nummer aus und setzt Datum und Uhrzeit dazu.
    Zählweise: große Umbauten 2.0.0, neue Funktionen 1.3.0, kleine Korrekturen 1.2.1 */
 const NEU=[
+ ['1.7.0',['Die App lädt sparsamer, damit das Tageslimit des Speichers auch für mehrere Gruppen reicht']],
  ['1.6.2',['Wer den Schlüssel der Spielleitung hat, kann im Menü jederzeit zur Spielleitung wechseln']],
  ['1.6.1',['„Links für die Spieler“ sieht nur noch die Spielleitung']],
  ['1.6.0',['Die Spielleitung ändert Bögen und Zauber erst nach einem Tipp auf „Bearbeiten“']],
