@@ -1,6 +1,7 @@
 /* Versionen, neueste zuerst: Nummer, Neuerungen. build.py liest die oberste Nummer aus und setzt Datum und Uhrzeit dazu.
    Zählweise: große Umbauten 2.0.0, neue Funktionen 1.3.0, kleine Korrekturen 1.2.1 */
 const NEU=[
+ ['1.3.0',['Kurze Führung durch die App beim ersten Öffnen, später unter „Gruppe“']],
  ['1.2.0',['Neuer Bereich „Notizen“ mit Sessions, NPCs, Quests und privaten Notizen','Miniaturansicht im Inventar zum Ausprobieren: das Kästchen-Symbol neben „Vereinfacht“','Unter jeder Tasche steht, wann sie zuletzt geändert wurde','Versionsnummer ganz unten auf jeder Seite']],
  ['1.1.0',['Zauber wirken und Zauberplätze mit − und +','Eigene Bilder für Gegenstände und Charaktere','Die App zeigt beim Öffnen sofort den letzten Stand']],
  ['1.0.0',['Inventar, Charakterbogen, Zauber, Hausregeln und Kampagnen']]];
