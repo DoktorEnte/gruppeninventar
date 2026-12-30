@@ -49,7 +49,7 @@ main{padding-block:24px 110px}
 .addl{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;background:none;border:2px dashed var(--line);color:var(--soft);font-weight:700}.addl svg{width:24px;height:24px;fill:none}
 @media(hover:hover){.addl:hover{border-color:var(--soft);color:var(--ink)}}.addl:active{background:var(--bg)}
 #gbtn::after{content:"";display:inline-block;width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 2px 4px 9px}#gbtn[aria-expanded=true]::after{transform:rotate(225deg);margin-bottom:-1px}
-@media(max-width:700px){.top label,#sess{order:1}.top h1{font-size:32px}.top .w{gap:8px 14px}#sess{max-width:calc(100vw - 32px)}}
+@media(max-width:700px){.top h1{font-size:32px}.top .w{gap:8px 14px}}
 .top #grp{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:8px;padding-block:8px 14px}.top #grp button{display:flex;align-items:center;gap:10px;max-width:none;min-height:54px;text-align:left;line-height:1.2}#grp span{overflow-wrap:anywhere}#grp small{display:block;font-size:14px;opacity:.85}.top #grp p{grid-column:1/-1;font-size:15px}.gr{display:flex;gap:4px}.gr button:first-child{flex:1}.top #grp .eye{flex:none;width:54px;padding:0;justify-content:center}.eye svg{width:26px;height:26px}.gr.hid button:first-child{opacity:.6}.top #grp .dash{background:none;border:2px dashed #ffffff70;justify-content:center}
 .coins i{font-style:normal;color:var(--soft)}
 .it{display:flex;align-items:center;gap:3px;background:var(--bg);border-radius:8px;padding:4px 4px 4px 6px;margin-top:6px;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:transform .2s}
@@ -64,7 +64,7 @@ main{padding-block:24px 110px}
 .bag h4{display:flex;align-items:center;gap:10px;margin:16px 0 0;font-size:15px;font-weight:700;color:var(--soft);overflow-wrap:anywhere}.bag h4::after{content:"";flex:1 0 24px;height:2px;background:var(--line)}
 .sort{display:inline-flex;gap:4px;background:var(--slot);border-radius:10px;padding:4px}.sort button{background:none}.sort button{color:var(--soft)}.sort button[aria-pressed=true]{background:var(--bg);color:var(--ink);font-weight:700}
 .ck{display:flex;align-items:center;gap:8px;min-height:46px;font-weight:700}.ck input{width:22px;height:22px;accent-color:var(--act)}hr{width:100%;border:0;border-top:2px solid var(--line);margin:4px 0}
-#sess{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:260px}.it .n .tag{color:var(--act)}
+.it .n .tag{color:var(--act)}
 .box{margin-top:16px;border:2px solid var(--bagc);background:var(--bagb);border-radius:14px;padding:8px;transition:transform .2s}.box.press{transform:scale(.98)}.box.lift{opacity:.35}.box h4{margin-top:12px;color:var(--bagc)}.box h4::after{background:var(--bagc);opacity:.35}.it.hold{flex-wrap:wrap;background:none;padding:0;margin:0}.it.hold .n b{font-size:19px}.it.hold .ic{color:var(--bagc)}.it.hold .ic svg{width:36px;height:36px}
 .it.hold .ck{width:100%;min-height:40px;font-weight:400;font-size:16px;cursor:pointer;padding-left:6px}.it.hold .ck input{accent-color:var(--bagc)}.it.hold .n{flex:1 1 130px}.it.hold .minus{color:var(--bad);font-weight:700}.it.hold>button:not(.n){background:var(--bg);border:2px solid var(--bagc);font-size:16px}
 .it .pk svg{width:22px;height:22px;display:block;margin:auto;opacity:.45}.it .pk[aria-pressed=true]{color:var(--bagc)}.it .pk[aria-pressed=true] svg{opacity:1}.inb{color:var(--bagc)}
@@ -127,10 +127,12 @@ dialog::backdrop{background:#2b0a10b0}
 .start svg{width:min(100%,360px);height:auto}
 .reg .bag{padding:0;margin-top:8px}.reg h3 button{display:flex;align-items:center;gap:10px;width:100%;min-height:54px;padding:10px 16px;background:none;color:inherit;font:inherit;text-align:left}.reg h3 span{flex:1;min-width:0;overflow-wrap:anywhere}.reg h3 svg{width:24px;height:24px;flex:none;color:var(--soft)}.reg [aria-expanded=true] svg{transform:rotate(180deg)}
 .rt{padding:0 16px 18px;overflow-wrap:break-word}.rt>*+*{margin-top:10px}.rt h4{margin:22px 0 0;font-size:18px;color:var(--icon)}.rt h4:first-child{margin-top:4px}.rt ul{margin-bottom:0;padding-left:22px}.rt li+li{margin-top:6px}.rt .un{margin-left:22px;list-style:circle}.rt table{border-collapse:collapse;width:100%;background:var(--bg)}.rt th,.rt td{border:1px solid var(--line);padding:8px 12px;text-align:left;vertical-align:top}.rt tr>:first-child{width:5em;font-weight:700}
+@media(max-width:560px){.top>.w:first-child{column-gap:8px;padding-top:14px}}
+.top #gl{display:contents}.top .du{grid-column:1/-1;display:flex;align-items:center;gap:10px;border-top:1px solid #ffffff40;padding-top:12px;margin-top:4px}.wer{display:grid;gap:8px;margin-top:14px}.wer button{display:flex;align-items:center;gap:12px;min-height:56px;text-align:left}.wer .crest{width:30px;height:36px}
 .note{background:var(--slot);border-radius:10px;padding:12px 16px;margin-bottom:18px}
 </style></head><body>
 <div class="top"><div class="w"><h1>Gruppeninventar</h1>
-<label>Ich bin <select id="me"></select></label><button id="sess">Session 1</button><button id="gbtn" aria-expanded="false" aria-controls="grp">Gruppe</button></div><div class="w" id="grp" hidden></div></div>
+<button id="gbtn" aria-expanded="false" aria-controls="grp">Gruppe</button></div><div class="w" id="grp" hidden><div id="gl"></div><label class="du">Du bist <select id="me"></select></label></div></div>
 <nav aria-label="Taschen"><div class="w" id="tabs"></div></nav>
 <main class="w"><p class="note" id="status" role="status">Taschen werden geöffnet …</p><input id="kq" type="search" placeholder="Im Kompendium suchen" aria-label="Im Kompendium suchen" autocomplete="off" autocorrect="off" enterkeyhint="search" hidden><div id="main"></div></main>
 <div id="dock" hidden></div>
@@ -269,7 +271,7 @@ function logH(){const s=logS||S();loadLog(s);const e=all('log').map(x=>x[1]).fil
  e.forEach(x=>{add(x.from,x.fn,x.item,-x.qty);add(x.to,x.tn,x.item,x.qty)});
  const cards=[...net].map(([h,o])=>[h,o.n,[...o.m].filter(r=>r[1])]).filter(r=>r[2].length);
  const open=chars().filter(c=>!hid.has(c[0])&&c[1].done!==S()).map(c=>c[1].name);
- return`<div class="log"><div class="row"><label class="f">Session<select id="ls">${Array.from({length:S()},(_,i)=>S()-i).map(i=>`<option value="${i}"${i===s?' selected':''}>${esc(SN(i))}</option>`).join('')}</select></label><button data-a="sess" data-i="${s}">Umbenennen</button></div>
+ return`<div class="log"><div class="row"><label class="f">Session<select id="ls">${Array.from({length:S()},(_,i)=>S()-i).map(i=>`<option value="${i}"${i===s?' selected':''}>${esc(SN(i))}</option>`).join('')}</select></label><button data-a="sess" data-i="${s}">Umbenennen</button><button data-a="nextd">Nächste Session</button></div>
 ${s===S()&&chars().length?`<p>${open.length?'Noch nicht fertig: <b>'+esc(open.join(', '))+'</b>':'<b>Alle haben eingetragen.</b>'}</p>`:''}
 ${cards.length?`<div class="board">${cards.map(([h,n,r])=>`<section class="bag"><h3>${esc(holder(h)?.name||n)}</h3>${r.map(([i,q])=>`<div class="net"><b class="${q>0?'plus':'minus'}">${q>0?'+':'−'}${Math.abs(q)}</b><span>${esc(i)}</span></div>`).join('')}</section>`).join('')}</div>`:''}
 <section><h2>Verlauf</h2><ol>${e.map(x=>{const q=`<b>${x.qty>1?esc(x.qty)+'× ':''}${esc(x.item)}</b>`;return`<li><span>${x.from&&x.to?`${esc(x.fn)} gibt ${q} an ${esc(x.tn)}`:x.to?`${esc(x.tn)} bekommt ${q}`:`${esc(x.fn)} ${x.use==='trinkt'?'trinkt':x.use?'verbraucht':'verliert oder verbraucht'} ${q}`}${x.by&&x.by!==(x.from?x.fn:x.tn)?`<span class="sub"> (eingetragen von ${esc(x.by)})</span>`:''}</span><time>${new Date(x.at).toLocaleString('de-DE',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})}</time></li>`}).join('')||(logs.get(s)?'<li>In dieser Session wurde noch nichts eingetragen.</li>':'<li>Wird geladen …</li>')}</ol></section></div>`}
@@ -308,10 +310,9 @@ function render(){if(drag||!ready)return;
  if(sel!=='all'&&sel!=='log'&&sel!=='kom'&&sel!=='reg'&&!holders().includes(sel))sel='all';
  const cs=chars(),a=document.activeElement,key=a?.dataset?.a&&!dlg.contains(a)?[a.dataset.a,a.dataset.h,a.dataset.i]:null;
  if(document.activeElement!==$('me')){$('me').innerHTML=`<option value="">bitte wählen</option><option value="dm">Spielleitung</option>`+cs.map(([i,c])=>`<option value="${esc(i)}">${esc(c.name)}</option>`).join('');$('me').value=me==='dm'||get('chars/'+me)?me:''}
- $('sess').textContent=SN(S());
  const tab=(v,h,x='')=>`<button data-a="tab" data-h="${esc(v)}" aria-pressed="${sel===v}" ${x}>${h}</button>`;
  $('tabs').innerHTML=tab('all','Alle Taschen','class="txt"')+holders().map(h=>tab(h,crest(h,holder(h))+`<b>${h==='truhe'?'Truhe':esc(holder(h).name)}</b>`,`data-drop="${esc(h)}"`)).join('')+tab('kom','Kompendium','class="txt"')+tab('reg','Hausregeln','class="txt"')+tab('log','Protokoll','class="txt"');
- $('grp').innerHTML=(cs.length?'<p>Antippen zum Ändern. Das Auge blendet ein Inventar aus, nur bei dir.</p>':'')+cs.map(([i,c])=>{const o=hid.has(i);return`<div class="gr${o?' hid':''}"><button data-a="char" data-h="${esc(i)}">${crest(i,c)}<span><b>${esc(c.name)}</b>${c.player||o?`<small>${esc([c.player,o&&'ausgeblendet'].filter(Boolean).join(', '))}</small>`:''}</span></button><button class="eye" data-a="eye" data-h="${esc(i)}" aria-label="${esc(c.name)} ${o?'einblenden':'ausblenden'}" title="${o?'Einblenden':'Ausblenden'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 12c3-5 6-7 10-7s7 2 10 7c-3 5-6 7-10 7s-7-2-10-7z"/><circle cx="12" cy="12" r="3"/>${o?'<path d="M4 21 20 3"/>':''}</svg></button></div>`}).join('')+`${cs.length?'<button data-a="links" class="dash">Links für die Spieler</button>':''}<button data-a="char" class="dash">Neuer Charakter</button>${cs.length||chest()?`<button data-a="chest" class="dash">Gruppentruhe ${chest()?'ausblenden':'einblenden'}</button>`:''}`;
+ $('gl').innerHTML=(cs.length?'<p>Antippen zum Ändern. Das Auge blendet ein Inventar aus, nur bei dir.</p>':'')+cs.map(([i,c])=>{const o=hid.has(i);return`<div class="gr${o?' hid':''}"><button data-a="char" data-h="${esc(i)}">${crest(i,c)}<span><b>${esc(c.name)}</b>${c.player||o?`<small>${esc([c.player,o&&'ausgeblendet'].filter(Boolean).join(', '))}</small>`:''}</span></button><button class="eye" data-a="eye" data-h="${esc(i)}" aria-label="${esc(c.name)} ${o?'einblenden':'ausblenden'}" title="${o?'Einblenden':'Ausblenden'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 12c3-5 6-7 10-7s7 2 10 7c-3 5-6 7-10 7s-7-2-10-7z"/><circle cx="12" cy="12" r="3"/>${o?'<path d="M4 21 20 3"/>':''}</svg></button></div>`}).join('')+`${cs.length?'<button data-a="links" class="dash">Links für die Spieler</button>':''}<button data-a="char" class="dash">Neuer Charakter</button>${cs.length||chest()?`<button data-a="chest" class="dash">Gruppentruhe ${chest()?'ausblenden':'einblenden'}</button>`:''}`;
  const sw=`<div class="sw"><div class="sort" role="group" aria-label="Sortierung">${[['art','Nach Art'],['zeit','Zuletzt<span> bekommen</span>']].map(([k,n])=>`<button data-a="sort" data-i="${k}" aria-pressed="${sort===k}">${n}</button>`).join('')}</div><button class="ein" data-a="kurz" role="checkbox" aria-checked="${kurz}"><i></i>Vereinfacht</button></div>`;
  const tip=tipOff||!all('inv').length?'':'<p class="sub tip">Gegenstand gedrückt halten und verschieben, zum Beispiel in den Beutel oder zu einem anderen Charakter.</p>';
  $('main').className=kurz?'kurz':'';
@@ -362,7 +363,8 @@ function coinGo(kind){const h=mode.h,to=kind==='cgive'?$('to').value:'',d=COIN.m
  if(to){const t=holder(to),g={...t.coins};d.forEach(([k,,q])=>g[k]=(g[k]||0)+q);ops.push(['chars/'+to,{...t,coins:g}])}
  const m=d.map(x=>x[2]+' '+x[1]).join(', ');dlg.close();act(kind==='cin'?`${nm(h)} bekommt ${m}`:to?`${m} an ${nm(to)}`:`${nm(h)} gibt ${m} aus`,ops)}
 function charD(h){const c=h?holder(h):{color:chars().length%8};show(h?'Charakter ändern':'Neuer Charakter',`<label class="f">Name des Charakters<input id="cname" maxlength="40" value="${esc(c.name)}"></label><label class="f">Gespielt von<input id="cplayer" maxlength="40" value="${esc(c.player)}"></label><label class="f">Wappenfarbe<select id="ccol">${['Petrol','Orange','Violett','Blau','Ocker','Pink','Moosgrün','Braun'].map((n,i)=>`<option value="${i}"${i===c.color?' selected':''}>${n}</option>`).join('')}</select></label><div class="row"><button class="go" data-a="savechar">Speichern</button>${h?'<button class="bad" data-a="delchar">Charakter entfernen</button>':''}</div>`,{k:'char',h});$('cname').focus()}
-const sessD=(id=S())=>show(SN(id),`<label class="f">Name der Session<input id="sname" maxlength="60" value="${esc(SN(id))}"></label><p class="sub">Zum Beispiel „Session 24“ oder „Session 24: Die Drachenhöhle“.</p><button class="go" data-a="savesess">Namen speichern</button>${id===S()?`<hr><label class="f">Nächste Session<input id="snext" maxlength="60" value="${esc(nextName())}"></label><p class="sub">Neue Einträge stehen danach im Protokoll unter diesem Namen, und alle sind wieder „noch nicht fertig“.</p><button data-a="nexts">Nächste Session beginnen</button>`:''}`,{k:'sess',id});
+const sessD=(id=S())=>show(SN(id),`<label class="f">Name der Session<input id="sname" maxlength="60" value="${esc(SN(id))}"></label><p class="sub">Zum Beispiel „Session 24“ oder „Session 24: Die Drachenhöhle“.</p><button class="go" data-a="savesess">Namen speichern</button>`,{k:'sess',id});
+const nextD=()=>show('Nächste Session',`<label class="f">Name der Session<input id="snext" maxlength="60" value="${esc(nextName())}"></label><p class="sub">Neue Einträge stehen danach im Protokoll unter diesem Namen, und alle sind wieder „noch nicht fertig“.</p><button class="go" data-a="nexts">Session beginnen</button>`,{k:'next'});
 
 /* Vergebenes Einzelstück übernehmen, nur nach Rückfrage. q: Suchtext, falls man aus der Suche kommt */
 function askD(id,to,q){const e=all('inv').find(([,v])=>v.item===id);if(!e||!holder(to))return;const v=e[1],i=cat(id,v),n=isBag(v)&&bagOf(v.h)?.[0]===e[0]?bag(v.h).filter(x=>inB(x[1])).length:0;
@@ -386,6 +388,7 @@ const A={
  sno:()=>{const{h,q,rest}=mode;q===undefined?dlg.close():addD(h,q,rest)},
  hn:d=>{const n=Math.max(0,Math.min(999,(mode.n[d.i]||0)+ +d.d));n?mode.n[d.i]=n:delete mode.n[d.i];const y=$('hits').scrollTop;hits();$('hits').scrollTop=y;[...$('hits').querySelectorAll('[data-a=hn]')].find(b=>b.dataset.i===d.i&&b.dataset.d===d.d)?.focus({preventScroll:true})},
  hok:d=>sureD({h:mode.h,n:mode.n[d.i],i:{...cat(d.i),id:d.i},q:$('q').value,rest:mode.n}),
+ ich:d=>{dlg.close();setMe(d.i)},
  regall:()=>{const n=[...document.querySelectorAll('.reg [data-a=open]')].map(b=>b.dataset.i),a=n.every(i=>open.has(i));n.forEach(i=>a?open.delete(i):open.add(i));render()},
  open:d=>{open.has(d.i)?open.delete(d.i):open.add(d.i);render()},
  tune:d=>{const v=get('inv/'+d.i);if(!v)return;const c=cat(v.item,v),on=!v.tuned,n=tunedN(v.h)+(on?1:-1);act(on?`${nm(v.h)} ist auf ${c.name} eingestimmt${n>3?`. Das sind ${n}, üblich sind höchstens 3.`:''}`:`Nicht mehr auf ${c.name} eingestimmt`,[['inv/'+d.i,{...v,tuned:on}]])},
@@ -424,7 +427,7 @@ const A={
   for(const[,v]of b)ops.push(L(cat(v.item,v).name,v.qty,h,'truhe'));
   COIN.forEach(([k,n])=>{const q=c.coins?.[k];if(q){g[k]=(g[k]||0)+q;ops.push(L(n+'münzen',q,h,'truhe'))}});
   act(`${c.name} entfernt, der Besitz liegt in der Truhe`,[...ops,['chars/truhe',{...t,coins:g}],['chars/'+h,null]])},
- sess:d=>sessD(+d.i),
+ sess:d=>sessD(+d.i),nextd:()=>nextD(),
  savesess:()=>{const name=$('sname').value.trim(),{id}=mode,m=get('meta/runde')||{};if(!name)return toast('Gib der Session einen Namen.');dlg.close();act(`Heißt jetzt „${name}“`,[['meta/runde',{...m,session:S(),names:{...m.names,[id]:name}}]])},
  nexts:()=>{const n=S()+1,name=$('snext').value.trim(),m=get('meta/runde')||{};if(!name)return toast('Gib der Session einen Namen.');dlg.close();logS=0;act(`${name} hat begonnen`,[['meta/runde',{...m,session:n,names:{...m.names,[n]:name}}]])}};
 /* Plus und Minus merken nur vor. Gebucht wird erst nach dem Bestätigen, beim Dazunehmen mit Rückfrage. */
@@ -435,11 +438,13 @@ let noClick=false;
 document.addEventListener('click',e=>{if(noClick)return;const b=e.target.closest('[data-a]');if(!b||!A[b.dataset.a])return;if(!ready)return toast('Der Speicher ist gerade nicht erreichbar.');A[b.dataset.a](b.dataset)});
 const grp_=on=>{$('grp').hidden=!on;$('gbtn').setAttribute('aria-expanded',on)};
 $('gbtn').onclick=()=>{if(ready)grp_($('grp').hidden)};
-$('sess').onclick=()=>{if(ready)sessD()};
-$('me').onchange=e=>{me=e.target.value;if(hid.has(me))setHid(me,false);try{localStorage.setItem('gi-me',me)}catch{}sel=me&&me!=='dm'?me:'all';e.target.blur();render()};
+const setMe=v=>{me=v;if(hid.has(me))setHid(me,false);try{localStorage.setItem('gi-me',me)}catch{}sel=me&&me!=='dm'?me:'all';grp_(false);render();scrollTo(0,0)};
+$('me').onchange=e=>{e.target.blur();setMe(e.target.value)};
+/* Ohne persönlichen Link weiß die App nicht, wer davor sitzt, und fragt einmal */
+const werD=()=>show('Wer bist du?',`<p>Dann öffnet sich gleich deine Tasche. Ändern kannst du das später oben unter „Gruppe“.</p><div class="wer">${chars().map(([i,c])=>`<button data-a="ich" data-i="${esc(i)}">${crest(i,c)}<b>${esc(c.name)}</b></button>`).join('')}<button data-a="ich" data-i="dm"><b>Spielleitung</b></button></div>`,{k:'wer'});
 $('main').addEventListener('change',e=>{if(e.target.id==='ls'){logS=+e.target.value;render()}});
 dc.addEventListener('input',e=>{if(e.target.id==='q')hits();if(e.target.id==='itype'&&$('qf'))$('qf').hidden=!multi({type:e.target.value})});
-dc.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'&&!e.isComposing){const b=dc.querySelector('.go');if(b&&!['note','snext'].includes(e.target.id)){e.preventDefault();b.click()}}});
+dc.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'&&!e.isComposing){const b=dc.querySelector('.go');if(b&&!['note'].includes(e.target.id)){e.preventDefault();b.click()}}});
 
 /* Ziehen. Maus: sofort. Finger: kurz gedrückt halten, vorher scrollt die Seite ganz normal.
    Solange drag gesetzt ist, wird nicht neu gezeichnet: Verschwindet die berührte Zeile, verliert iOS die Berührung. */
@@ -497,7 +502,7 @@ const st=m=>{$('status').textContent=m;$('status').hidden=!m};
  if(!db){clearTimeout(late);st('Dieser Link ist unvollständig. Öffne noch einmal den Link, den dir die Spielleitung geschickt hat.');return}
  for(const c of Object.keys(base)){let q=db.collection(c);if(c==='log')continue;
   q.onSnapshot(s=>{base[c]=new Map(s.docs.map(d=>[d.id,d.data()]));if(!s.metadata.fromCache)got.add(c);
-   if(!ready&&got.size===4){ready=true;got.add('*');clearTimeout(late);st('');if(!back?.sel&&me&&me!=='dm'&&get('chars/'+me))sel=me;render();if(back)restore()}else draw()},
+   if(!ready&&got.size===4){ready=true;got.add('*');clearTimeout(late);st('');if(!back?.sel&&me&&me!=='dm'&&get('chars/'+me))sel=me;render();if(back)restore();if(!dlg.open&&chars().length&&me!=='dm'&&!get('chars/'+me))werD()}else draw()},
   ()=>{clearTimeout(late);if(!dead){dead=true;ready=false;st('Kein Zugriff. Prüfe, ob du den aktuellen Link der Spielleitung benutzt, und lade die Seite neu.')}})}
 })();
 }
