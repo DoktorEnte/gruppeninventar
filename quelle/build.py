@@ -22,7 +22,7 @@ const loadLog=s=>{if(logs.has(s))return;logs.set(s,0);db.session(s,q=>{for(const
 function logH(){const s=logS||S();loadLog(s);const """)
 r("'<li>In dieser Session wurde noch nichts eingetragen.</li>'","(logs.get(s)?'<li>In dieser Session wurde noch nichts eingetragen.</li>':'<li>Wird geladen …</li>')")
 # Persönliche Links verschicken
-r("""<button data-a="char" class="dash">Neuer Charakter</button>""","""${cs.length?'<button data-a="links" class="dash">Links für die Spieler</button>':''}<button data-a="char" class="dash">Neuer Charakter</button>""")
+r("""<div class="mz">""","""<div class="mz">${cs.length?mzB('links','Links für die Spieler','M10 14a4 4 0 0 0 6 .5l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6-.5l-3 3a4 4 0 0 0 6 6l1-1'):''}""")
 r("const A={\n","""const linkD=()=>show('Links für die Spieler',`<p>Jeder Link öffnet direkt die Tasche des Charakters. Wer einen Link hat, kann alles sehen und ändern, also nur in der Runde verschicken.</p>${[...(GI.dm?[['dm',{name:'Spielleitung',player:'Geheim, nur für dich selbst'}]]:[]),...chars()].map(([i,c])=>`<div class="hit"><div>${esc(c.name)}${c.player?`<small>${esc(c.player)}</small>`:''}</div><button data-a="send1" data-i="${esc(i)}">${navigator.share?'Senden':'Kopieren'}</button></div>`).join('')}`,{k:'links'});
 const A={
  links:()=>linkD(),

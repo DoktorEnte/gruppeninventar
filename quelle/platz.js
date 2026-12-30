@@ -3,7 +3,7 @@
    auf deren Gerät, geheime Gegenstände dort kann also auch der Verwalter nicht lesen. */
 let PL=null,plOn=false;
 const plLad=()=>{if(plOn||!db?.platze)return;plOn=true;db.platze(l=>{PL=l;draw();if(mode?.k==='platz'&&dlg.open)plD()},()=>{PL=null})};
-const plB=()=>{plLad();return PL?'<button data-a="platz" class="dash">Andere Spielleiter</button>':''};
+const plB=()=>{plLad();return PL?mzB('platz','Andere Spielleiter','M4 21V5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2.500a1 1 0 0 0 1 .5h14M11.500 7v7M8 10.500h7'):''};
 const plD=()=>show('Andere Spielleiter',`<p>Jeder Platz ist ein eigenes, leeres Abenteuerbuch mit bis zu ${KMAX} Kampagnen. Niemand dort sieht etwas von euch, und Zauber und Klassen sind schon drin.</p>${PL.map(([c,x])=>`<div class="hit"><div>${esc(x.n)}<small>${x.an?'freigegeben':'gesperrt'}</small></div><button data-a="plan" data-i="${esc(c)}">${x.an?'Sperren':'Freigeben'}</button>${x.an?`<button data-a="pllink" data-i="${esc(c)}">Einladung</button>`:''}</div>`).join('')}<button class="addl" data-a="plneu">Platz freigeben</button>`,{k:'platz'});
 const teil=async(url,text,ok)=>{try{if(navigator.share){await navigator.share({title:'Abenteuerbuch',text,url});return true}}catch(e){if(e.name==='AbortError')return false}try{await navigator.clipboard.writeText(url);toast(ok);return true}catch{toast(url);return false}};
 /* Weitere Kampagnen: in vergebenen Plätzen (haupt.g) höchstens KMAX */

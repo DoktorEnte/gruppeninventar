@@ -11,12 +11,13 @@ let area='inv',held='',zv='vorb',zk='',DAT=null,datL=0;
 try{const a=localStorage.getItem('gi-ar');if(['inv','held','zaub','reg','not'].includes(a))area=a}catch{}
 const BG=new Map,bgL=new Set;let EZ=new Map,ezL=false;
 const datLad=()=>{if(DAT||datL)return;datL=1;fetch('zauber.json?v='+(document.querySelector('meta[name=fassung]')?.content||'')).then(r=>r.ok?r.json():Promise.reject()).then(d=>{DAT=d;draw()}).catch(()=>{datL=0;setTimeout(draw,4000)})};
-/* Wessen Bogen: Spieler sehen ihren eigenen, die Spielleitung wählt aus */
-const wer=()=>me&&me!=='dm'&&get('chars/'+me)?me:me==='dm'?(get('chars/'+held)?held:chars()[0]?.[0]||''):'';
+/* Wessen Bogen: Die Spielleitung wählt aus. Spieler sehen ihren eigenen und können die Bögen der anderen nur anschauen */
+const wer=()=>me&&me!=='dm'&&get('chars/'+me)?(area==='held'&&get('chars/'+held)?held:me):me==='dm'?(get('chars/'+held)?held:chars()[0]?.[0]||''):'';
 const bgLad=id=>{if(bgL.has(id)||!db?.bogen)return;bgL.add(id);db.bogen(id,(d,c)=>{if(d||!c){BG.set(id,d||null);draw()}},()=>{bgL.delete(id);toast('Der Charakterbogen lässt sich gerade nicht laden.')})};
 const misch=(a,b)=>{const o={...a};for(const[k,v]of Object.entries(b))o[k]=v&&typeof v==='object'&&!Array.isArray(v)?misch(o[k]||{},v):v;return o};
 /* Nur die geänderten Felder schreiben, damit sich zwei Geräte nicht gegenseitig überschreiben */
-function bset(p,msg){const id=wer(),alt=BG.get(id)||null;if(!id)return;BG.set(id,misch(alt||{},p));
+const fremd=()=>me!=='dm'&&wer()!==me;
+function bset(p,msg){const id=wer(),alt=BG.get(id)||null;if(!id||fremd())return;BG.set(id,misch(alt||{},p));
  const f=()=>toast('Nicht gespeichert. Prüfe die Verbindung und versuch es noch einmal.');db.bogenSet(id,p).catch(f);draw();
  if(msg)toast(msg,alt&&(()=>{BG.set(id,alt);db.bogenSet(id,alt,true).catch(f);draw();toast('Rückgängig gemacht')}))}
 const bog=()=>BG.get(wer())||{};
@@ -40,14 +41,21 @@ const slotH=(d,g)=>{const p=plaetze(d).find(x=>x.g===g);return p?pips(p.m,p.u,'p
 const STI='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg>';
 const kopf=(t,a,i='')=>`<div class="kt"><h3>${t}</h3>${a?`<button class="stift" data-a="${a}" data-i="${i}" aria-label="${t} ändern">${PEN}</button>`:''}</div>`;
 /* Wählt die Spielleitung einen Charakter, gilt das für Bogen und Zauber */
-const wahlH=()=>me==='dm'?`<div class="wahl" role="group" aria-label="Charakter">${chars().map(([i,c])=>`<button data-a="hwahl" data-i="${esc(i)}" aria-pressed="${i===wer()}">${crest(i,c)}<b>${esc(c.name)}</b></button>`).join('')}</div>`:'';
+const wahlH=()=>me==='dm'||area==='held'&&chars().length>1?`<div class="wahl" role="group" aria-label="Charakter">${chars().map(([i,c])=>`<button data-a="hwahl" data-i="${esc(i)}" aria-pressed="${i===wer()}">${crest(i,c)}<b>${esc(c.name)}</b></button>`).join('')}</div>`:'';
 function vorH(){const id=wer();
  if(!id)return chars().length?`<div class="one"><p class="empty">Sag der App zuerst, wer du bist.</p><button class="go" data-a="werd">Auswählen</button></div>`:'<p class="empty">Leg zuerst im Inventar unter „Menü“ einen Charakter an.</p>';
  if(!db?.bogen)return'<p class="empty">Charakterbögen gibt es nur in der Web-Fassung.</p>';
  datLad();bgLad(id);return BG.has(id)?'':wahlH()+'<p class="empty">Charakterbogen wird geladen …</p>'}
 
-function heldH(){const v=vorH();if(v)return v;const id=wer(),c=holder(id),d=BG.get(id);
- if(!d)return`${wahlH()}<div class="one start"><h2>${esc(c.name)} hat noch keinen Bogen</h2><p>Trag Klasse, Stufe, Trefferpunkte und Attribute ein. Den Rest rechnet die App aus oder du ergänzt ihn später.</p><button class="go" data-a="bogneu">Charakterbogen anlegen</button></div>`;
+/* Fremder Bogen: alles zum Ändern herausnehmen, Aufklappen bleibt. Die Notizen auf dem Bogen sieht nur, wem er gehört, und die Spielleitung */
+function heldH(){const h=bogH();if(!wer()||!fremd())return h;const t=document.createElement('template');t.innerHTML=h;const q=s=>t.content.querySelectorAll(s);
+ for(const e of q('.held>.bag'))if(e.querySelector('[data-a=btext]')&&(e.querySelector('.empty')||e.querySelector('[data-i=nt]')))e.remove();
+ for(const e of q('[data-a]')){if(['open','hwahl'].includes(e.dataset.a))continue;if(e.matches('.tpz,.insp,.zw_'))e.disabled=true;else e.remove()}
+ if(!q('.zust button').length&&q('.zust')[0])q('.zust')[0].innerHTML='<p class="sub">Keine</p>';
+ for(const e of q('.ers,.rast,.nurich'))e.remove();
+ q('.held')[0]?.classList.add('nur');return t.innerHTML}
+function bogH(){const v=vorH();if(v)return v;const id=wer(),c=holder(id),d=BG.get(id);
+ if(!d)return`${wahlH()}<div class="one start"><h2>${esc(c.name)} hat noch keinen Bogen</h2><p class="nurich">Trag Klasse, Stufe, Trefferpunkte und Attribute ein. Den Rest rechnet die App aus oder du ergänzt ihn später.</p><button class="go" data-a="bogneu">Charakterbogen anlegen</button></div>`;
  const m=d.tpm||0,tp=Math.min(d.tp??m,m),P=plaetze(d),zu=Object.keys(d.zu||{}).filter(k=>d.zu[k]),za=kla(d)[3]||d.zat,er=d.er||0,tw=d.st||1,au=auto_(d),M=merk(d),da=M.filter(x=>x.s<=tw),bald=M.filter(x=>x.s>tw),mz=x=>`<article class="za${x.s>tw?' zu_':''}"><button class="zn" data-a="open" data-i="${esc(x.k)}" aria-expanded="${open.has(x.k)}"><span><b>${esc(x.n)}</b><small>${esc([`${x.s>tw?'ab ':''}Stufe ${x.s}`,x.u,x.e!=null?'eigenes':''].filter(Boolean).join(', '))}</small></span>${STI}</button>${open.has(x.k)?`<div class="zt"><div class="rt">${blks(x.t||'')}</div>${x.e!=null?`<button data-a="emd" data-i="${x.e}">Merkmal ändern</button>`:''}</div>`:''}</article>`;
  const f=t=>esc(t).replace(/\n/g,'<br>');
  return`${wahlH()}<div class="hk">${crest(id,c)}<div><h2>${esc(c.name)}</h2><p class="sub">${esc([`${kla(d)[0]}${d.ukl?` (${d.ukl})`:''} Stufe ${d.st||1}`,d.volk,d.hg].filter(Boolean).join(', '))}</p></div><button class="stift" data-a="bgrund" aria-label="Grunddaten ändern">${PEN}</button></div>
@@ -57,9 +65,9 @@ function heldH(){const v=vorH();if(v)return v;const id=wer(),c=holder(id),d=BG.g
 <div class="balk"><i style="width:${m?Math.round(tp/m*100):0}%"></i></div><button class="breit" data-a="tpd">Schaden oder Heilung eintragen</button>
 ${tp?'':`<div class="zl"><span>Todesrettung: Erfolge</span>${pips(3,3-(d.ts||0),'tod','ts','Erfolge')}</div><div class="zl"><span>Fehlschläge</span>${pips(3,3-(d.tf||0),'tod','tf','Fehlschläge')}</div>`}
 <button class="insp" data-a="insp" role="switch" aria-checked="${!!d.insp}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.500 7 .8-5.200 4.800 1.400 7L12 17.600 5.800 21.100l1.400-7L2 9.300l7-.8z"/></svg>${d.insp?'Inspiriert':'Nicht inspiriert'}</button>
-<h4>Erschöpfung</h4><div class="ers" role="group" aria-label="Erschöpfungsstufe">${[0,1,2,3,4,5,6].map(n=>`<button data-a="ers" data-d="${n}" aria-pressed="${n===er}" class="${n&&n<=er?'an':''}">${n}</button>`).join('')}</div>${er?`<p class="sub">${ERS.slice(0,er).join(', ')}</p>`:'<p class="sub">Nicht erschöpft</p>'}
+<h4>Erschöpfung</h4><div class="ers" role="group" aria-label="Erschöpfungsstufe">${[0,1,2,3,4,5,6].map(n=>`<button data-a="ers" data-d="${n}" aria-pressed="${n===er}" class="${n&&n<=er?'an':''}">${n}</button>`).join('')}</div>${er?`<p class="sub">Stufe ${er}: ${ERS.slice(0,er).join(', ')}</p>`:'<p class="sub">Nicht erschöpft</p>'}
 <h4>Zustände</h4><div class="zust">${zu.map(k=>`<button class="zu" data-a="open" data-i="c:${esc(k)}" aria-expanded="${open.has('c:'+k)}">${esc(DAT?.c.find(x=>slug(x.n)===k)?.n||k)}</button>`).join('')}<button data-a="zustd">${zu.length?'Ändern':'Zustand eintragen'}</button></div>${zu.filter(k=>open.has('c:'+k)).map(k=>`<div class="rt">${blks(DAT?.c.find(x=>slug(x.n)===k)?.t||'')}</div>`).join('')}</section>
-<section class="bag">${kopf('Vorräte','slotd')}<p class="sub">− verbraucht eins, + gibt eins zurück.</p>
+<section class="bag">${kopf('Vorräte','slotd')}<p class="sub nurich">− verbraucht eins, + gibt eins zurück.</p>
 ${P.length?`<h4>Zauberplätze</h4>${P.map(p=>`<div class="zl"><span>Grad ${p.g}</span>${pips(p.m,p.u,'pl',p.g,`Zauberplatz Grad ${p.g}`)}</div>`).join('')}`:''}
 <h4>Trefferwürfel</h4><div class="zl"><span>${tw}W${kla(d)[1]}</span>${pips(tw,Math.min(tw,d.twu||0),'tw','',`Trefferwürfel`)}</div>
 ${au.length+(d.res||[]).length?`<h4>Fähigkeiten</h4>${au.map(r=>`<div class="zl"><span>${r.n}<small>${r.s?'zurück nach jeder Rast':'zurück nach langer Rast'}</small></span>${pips(r.m,r.u,'ar',r.k,r.n)}</div>`).join('')}${(d.res||[]).map((r,i)=>`<div class="zl"><span>${esc(r.n)}</span>${pips(r.m,Math.min(r.m,r.u||0),'res',i,esc(r.n))}</div>`).join('')}`:''}
@@ -106,7 +114,7 @@ function grundD(neu){const d=bog();show(neu?'Charakterbogen anlegen':'Grunddaten
 function ukF(v){const k=$('bkl').value,L=Object.keys(DAT?.m[k]?.u||{}),frei=v&&!L.includes(v),f=x=>{$('bukl').parentElement.hidden=!x};$('buk_').innerHTML=`<label class="f">${UKN[k]||'Unterklasse'}<select id="buk"><option value="">Noch keine</option>${L.map(n=>`<option${n===v?' selected':''}>${n}</option>`).join('')}<option value="-"${frei?' selected':''}>Andere, selbst eintragen</option></select></label>${tf('bukl','Name',frei?v:'')}<p class="sub">Fertige Texte gibt es nur für die Auswahl hier. Merkmale von anderen könnt ihr selbst eintragen.</p>`;f(frei);$('buk').onchange=e=>f(e.target.value==='-')}
 const rast=(p,d,k)=>{for(const x of plaetze(d))if(!k||d.kl==='hexenmeister')p.slu={...p.slu,[x.g]:0};for(const x of auto_(d))if(!k||x.s)p.aru={...p.aru,[x.k]:0};if(d.res)p.res=d.res.map(r=>!k||r.k?{...r,u:0}:r);return p};
 Object.assign(A,{
- area:d=>{grp_(false);area=d.i;try{localStorage.setItem('gi-ar',area)}catch{}render();scrollTo(0,0)},werd:()=>werD(),
+ area:d=>{grp_(false);area=d.i;if(me!=='dm')held='';try{localStorage.setItem('gi-ar',area)}catch{}render();scrollTo(0,0)},werd:()=>werD(),
  hwahl:d=>{held=d.i;zk='';render()},
  bogneu:()=>grundD(true),bgrund:()=>grundD(false),
  bgrunds:()=>{const d=bog(),neu=mode.neu,kl=$('bkl').value,tpm=zahl('btpm',1,999,0);if(!tpm)return toast('Trag deine maximalen Trefferpunkte ein.');
