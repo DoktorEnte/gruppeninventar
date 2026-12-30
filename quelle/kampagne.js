@@ -3,9 +3,9 @@
 let KL=null,kAlt=false;
 const kId=()=>window.GI?.kamp||'haupt',kN=i=>KL?.[i]?.n||(i==='haupt'?'Erste Kampagne':'Kampagne');
 const kList=()=>[['haupt',{at:0,...KL?.haupt}],...Object.entries(KL||{}).filter(([i,k])=>i!=='haupt'&&(!k.weg||i===kId())).sort((a,b)=>a[1].at-b[1].at)];
-const kKopf=()=>{const b=$('kam');b.hidden=!db?.kamps||!KL;if(!b.hidden)b.firstChild.textContent=kN(kId())};
+const kKopf=()=>{const b=$('kam');b.hidden=!db?.kamps||!KL;b.disabled=me!=='dm'&&kList().length<2;if(!b.hidden)b.firstChild.textContent=kN(kId())};
 const kLad=()=>{if(!db?.kamps||kAlt)return;kAlt=true;db.kamps((l,c)=>{if(!l&&c)return;KL=l||{};kKopf();standMerk();platzE();if(mode?.k==='kamp'&&dlg.open)kampD()},()=>{})};
-const kampD=()=>show('Kampagnen',`<p>Jede Kampagne hat eigene Charaktere, Gegenstände, Zauberauswahl und Regeln.</p><div class="wer">${kList().map(([i,k])=>`<div class="kz"><button data-a="kgeh" data-i="${i}" aria-pressed="${i===kId()}"><b>${esc(kN(i))}</b>${i===kId()?'<small>gerade offen</small>':''}</button><button class="stift" data-a="kname" data-i="${i}" aria-label="${esc(kN(i))} umbenennen">${PEN}</button></div>`).join('')}</div>${KL?.haupt?.g&&me!=='dm'?'':kVoll()?`<p class="sub">Mehr als ${KMAX} Kampagnen gehen nicht. Nimm erst eine aus der Liste.</p>`:'<button class="addl" data-a="kneu">Neue Kampagne</button>'}`,{k:'kamp'});
+const kampD=()=>show('Kampagnen',`<p>Jede Kampagne hat eigene Charaktere, Gegenstände, Zauberauswahl und Regeln.</p><div class="wer">${kList().map(([i,k])=>`<div class="kz"><button data-a="kgeh" data-i="${i}" aria-pressed="${i===kId()}"><b>${esc(kN(i))}</b>${i===kId()?'<small>gerade offen</small>':''}</button>${me==='dm'?`<button class="stift" data-a="kname" data-i="${i}" aria-label="${esc(kN(i))} umbenennen">${PEN}</button>`:''}</div>`).join('')}</div>${me!=='dm'?'':kVoll()?`<p class="sub">Mehr als ${KMAX} Kampagnen gehen nicht. Nimm erst eine aus der Liste.</p>`:'<button class="addl" data-a="kneu">Neue Kampagne</button>'}`,{k:'kamp'});
 Object.assign(A,{
  kamps:()=>kampD(),
  kgeh:d=>{if(d.i===kId())return dlg.close();GI.wechsel(d.i==='haupt'?'':d.i)},

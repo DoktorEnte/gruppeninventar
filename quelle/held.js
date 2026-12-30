@@ -7,7 +7,8 @@ const FK=[['akr','Akrobatik','ges'],['ark','Arkane Kunde','int'],['ath','Athleti
 const KLA={barbar:['Barbar',12,'sta kon'],barde:['Barde',8,'ges cha','cha'],druide:['Druide',8,'int wei','wei'],hexenmeister:['Hexenmeister',8,'wei cha','cha'],kaempfer:['Kämpfer',10,'sta kon'],kleriker:['Kleriker',8,'wei cha','wei'],magier:['Magier',6,'int wei','int'],moench:['Mönch',8,'sta ges'],paladin:['Paladin',10,'wei cha','cha'],schurke:['Schurke',8,'ges int'],waldlaeufer:['Waldläufer',10,'sta ges','wei'],zauberer:['Zauberer',6,'kon cha','cha'],andere:['Andere',8,'']};
 const ERS=['Nachteil bei Attributswürfen','Bewegungsrate halbiert','Nachteil bei Angriffs- und Rettungswürfen','Maximale Trefferpunkte halbiert','Bewegungsrate 0','Tod'];
 const TXT={atk:['Angriffe','Zum Beispiel: Kriegshammer +6, 1W8+4 Wucht'],mrk:['Talente und Volksmerkmale','Zum Beispiel Dunkelsicht oder Kriegszauberer'],uebg:['Übung und Sprachen','Waffen, Rüstungen, Werkzeuge, Sprachen'],nt:['Notizen','Alles, was du dir merken willst']};
-let area='inv',held='',zv='vorb',zk='',DAT=null,datL=0;
+/* bt: Teil des Bogens. st = was man bis zur nächsten Session behalten muss, we = Werte, me = Merkmale */
+let bt='st',zfg='',zfr=false,zfk=false,area='inv',held='',zv='vorb',zk='',DAT=null,datL=0;
 try{const a=localStorage.getItem('gi-ar');if(['inv','held','zaub','reg','not'].includes(a))area=a}catch{}
 const BG=new Map,bgL=new Set;let EZ=new Map,ezL=false;
 const datLad=()=>{if(DAT||datL)return;datL=1;fetch('zauber.json?v='+(document.querySelector('meta[name=fassung]')?.content||'')).then(r=>r.ok?r.json():Promise.reject()).then(d=>{DAT=d;draw()}).catch(()=>{datL=0;setTimeout(draw,4000)})};
@@ -51,38 +52,42 @@ function vorH(){const id=wer();
 /* Fremder Bogen: alles zum Ändern herausnehmen, Aufklappen bleibt. Die Notizen auf dem Bogen sieht nur, wem er gehört, und die Spielleitung */
 function heldH(){const h=bogH();if(!wer()||!fremd()||me==='dm'&&!BG.get(wer()))return h;const t=document.createElement('template');t.innerHTML=h;const q=s=>t.content.querySelectorAll(s);
  for(const e of q('.held>.bag'))if(e.querySelector('[data-a=btext]')&&(e.querySelector('.empty')||me!=='dm'&&e.querySelector('[data-i=nt]')))e.remove();
- for(const e of q('[data-a]')){if(['open','hwahl','hedit'].includes(e.dataset.a))continue;if(e.matches('.tpz,.insp,.zw_'))e.disabled=true;else e.remove()}
- if(!q('.zust button').length&&q('.zust')[0])q('.zust')[0].innerHTML='<p class="sub">Keine</p>';
+ for(const e of q('.erc'))e.dataset.a='x';
+ for(const e of q('[data-a]')){if(['open','hwahl','hedit','bt'].includes(e.dataset.a))continue;if(e.matches('.tpz,.insp,.erc,.zw_'))e.disabled=true;else e.remove()}
+ if(!q('.zust button').length&&q('.zust')[0])q('.zust')[0].remove();
  for(const e of q('.ers,.rast,.nurich'))e.remove();
  q('.held')[0]?.classList.add('nur');return t.innerHTML}
 function bogH(){const v=vorH();if(v)return v;const id=wer(),c=holder(id),d=BG.get(id);
  if(!d)return`${wahlH()}<div class="one start"><h2>${esc(c.name)} hat noch keinen Bogen</h2><p class="nurich">Trag Klasse, Stufe, Trefferpunkte und Attribute ein. Den Rest rechnet die App aus oder du ergänzt ihn später.</p><button class="go" data-a="bogneu">Charakterbogen anlegen</button></div>`;
  const m=d.tpm||0,tp=Math.min(d.tp??m,m),P=plaetze(d),zu=Object.keys(d.zu||{}).filter(k=>d.zu[k]),za=kla(d)[3]||d.zat,er=d.er||0,tw=d.st||1,au=auto_(d),M=merk(d),da=M.filter(x=>x.s<=tw),bald=M.filter(x=>x.s>tw),mz=x=>`<article class="za${x.s>tw?' zu_':''}"><button class="zn" data-a="open" data-i="${esc(x.k)}" aria-expanded="${open.has(x.k)}"><span><b>${esc(x.n)}</b><small>${esc([`${x.s>tw?'ab ':''}Stufe ${x.s}`,x.u,x.e!=null?'eigenes':''].filter(Boolean).join(', '))}</small></span>${STI}</button>${open.has(x.k)?`<div class="zt"><div class="rt">${blks(x.t||'')}</div>${x.e!=null?`<button data-a="emd" data-i="${x.e}">Merkmal ändern</button>`:''}</div>`:''}</article>`;
  const f=t=>esc(t).replace(/\n/g,'<br>');
+ const txs=k=>`<section class="bag">${kopf(TXT[k][0],'btext',k)}${d[k]?`<p class="ftx">${f(d[k])}</p>`:`<p class="empty">${TXT[k][1]}</p>`}</section>`;
  return`${wahlH()}<div class="hk">${crest(id,c)}<div><h2>${esc(c.name)}</h2><p class="sub">${esc([`${kla(d)[0]}${d.ukl?` (${d.ukl})`:''} Stufe ${d.st||1}`,d.volk,d.hg].filter(Boolean).join(', '))}</p></div><button class="stift" data-a="bgrund" aria-label="Grunddaten ändern">${PEN}</button></div>
-<div class="board held">
-<section class="bag stand fa" style="--f:${farb(c)}"><h3>Trefferpunkte</h3>
-<div class="tp${tp?'':' null'}"><button data-a="tp" data-d="-1" aria-label="Ein Trefferpunkt weniger">−</button><button class="tpz" data-a="tpd" aria-label="Schaden oder Heilung eintragen"><b>${tp}</b><span>von ${m}${d.tpt?` <em>+${d.tpt} temporär</em>`:''}</span></button><button data-a="tp" data-d="1" aria-label="Ein Trefferpunkt mehr">+</button></div>
-<div class="balk"><i style="width:${m?Math.round(tp/m*100):0}%"></i></div><button class="breit" data-a="tpd">Schaden oder Heilung eintragen</button>
+<div class="hv">${[['Rüstung',d.rk||10+ma(d,'ges')],['Initiative',vz(ma(d,'ges')+(d.ini||0))],['Bewegung',(d.bew||9)+' m'],za?['Zauber-SG',8+ueb(d)+ma(d,za)]:['Wahrnehmung',10+fw(d,FK[17])]].map(([n,w])=>`<div><b>${esc(w)}</b><span>${n}</span></div>`).join('')}</div>
+<button class="hm" data-a="bt" data-i="we" aria-label="Alle Werte zeigen">${AB.map(([k,n])=>`<span><small>${n.slice(0,3)}</small><b>${vz(ma(d,k))}</b></span>`).join('')}</button>
+<div class="sort bts" role="group" aria-label="Teil des Bogens">${[['st','Stand'],['we','Werte'],['me','Merkmale']].map(([k,n])=>`<button data-a="bt" data-i="${k}" aria-pressed="${bt===k}">${n}</button>`).join('')}</div>
+<div class="board held">${bt==='st'?`
+<section class="bag stand fa" style="--f:${farb(c)}">
+<div class="tp${tp?'':' null'}"><button data-a="tp" data-d="-1" aria-label="Ein Trefferpunkt weniger">−</button><button class="tpz" data-a="tpd" aria-label="Schaden oder Heilung eintragen"><b>${tp}</b><span>von ${m} Trefferpunkten${d.tpt?` <em>+${d.tpt} temporär</em>`:''}</span></button><button data-a="tp" data-d="1" aria-label="Ein Trefferpunkt mehr">+</button></div>
+<div class="balk"><i style="width:${m?Math.round(tp/m*100):0}%"></i></div>
 ${tp?'':`<div class="zl"><span>Todesrettung: Erfolge</span>${pips(3,3-(d.ts||0),'tod','ts','Erfolge')}</div><div class="zl"><span>Fehlschläge</span>${pips(3,3-(d.tf||0),'tod','tf','Fehlschläge')}</div>`}
-<button class="insp" data-a="insp" role="switch" aria-checked="${!!d.insp}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.500 7 .8-5.200 4.800 1.400 7L12 17.600 5.800 21.100l1.400-7L2 9.300l7-.8z"/></svg>${d.insp?'Inspiriert':'Nicht inspiriert'}</button>
-<h4>Erschöpfung</h4><div class="ers" role="group" aria-label="Erschöpfungsstufe">${[0,1,2,3,4,5,6].map(n=>`<button data-a="ers" data-d="${n}" aria-pressed="${n===er}" class="${n&&n<=er?'an':''}">${n}</button>`).join('')}</div>${er?`<p class="sub">Stufe ${er}: ${ERS.slice(0,er).join(', ')}</p>`:'<p class="sub">Nicht erschöpft</p>'}
-<h4>Zustände</h4><div class="zust">${zu.map(k=>`<button class="zu" data-a="open" data-i="c:${esc(k)}" aria-expanded="${open.has('c:'+k)}">${esc(DAT?.c.find(x=>slug(x.n)===k)?.n||k)}</button>`).join('')}<button data-a="zustd">${zu.length?'Ändern':'Zustand eintragen'}</button></div>${zu.filter(k=>open.has('c:'+k)).map(k=>`<div class="rt">${blks(DAT?.c.find(x=>slug(x.n)===k)?.t||'')}</div>`).join('')}</section>
-<section class="bag">${kopf('Vorräte','slotd')}<p class="sub nurich">− verbraucht eins, + gibt eins zurück.</p>
-${P.length?`<h4>Zauberplätze</h4>${P.map(p=>`<div class="zl"><span>Grad ${p.g}</span>${pips(p.m,p.u,'pl',p.g,`Zauberplatz Grad ${p.g}`)}</div>`).join('')}`:''}
-<h4>Trefferwürfel</h4><div class="zl"><span>${tw}W${kla(d)[1]}</span>${pips(tw,Math.min(tw,d.twu||0),'tw','',`Trefferwürfel`)}</div>
+<div class="stz"><button class="insp" data-a="insp" role="switch" aria-checked="${!!d.insp}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.500 7 .8-5.200 4.800 1.400 7L12 17.600 5.800 21.100l1.400-7L2 9.300l7-.8z"/></svg>${d.insp?'Inspiriert':'Inspiration'}</button><button class="erc${er?' an':''}" data-a="open" data-i="erx" aria-expanded="${open.has('erx')}">${er?`Erschöpft ${er}`:'Erschöpfung'}</button><span class="zust">${zu.map(k=>`<button class="zu" data-a="open" data-i="c:${esc(k)}" aria-expanded="${open.has('c:'+k)}">${esc(DAT?.c.find(x=>slug(x.n)===k)?.n||k)}</button>`).join('')}<button data-a="zustd">${zu.length?'Ändern':'Zustand'}</button></span></div>
+${open.has('erx')?`<div class="ers" role="group" aria-label="Erschöpfungsstufe">${[0,1,2,3,4,5,6].map(n=>`<button data-a="ers" data-d="${n}" aria-pressed="${n===er}" class="${n&&n<=er?'an':''}">${n}</button>`).join('')}</div>`:''}${er?`<p class="sub erz">Erschöpfung ${er}: ${ERS.slice(0,er).join(', ')}</p>`:''}
+${zu.filter(k=>open.has('c:'+k)).map(k=>`<div class="rt">${blks(DAT?.c.find(x=>slug(x.n)===k)?.t||'')}</div>`).join('')}
+<div class="kt vk"><h4>${P.length?'Zauberplätze':'Vorräte'}</h4><button class="stift" data-a="slotd" data-i="" aria-label="Vorräte ändern">${PEN}</button></div>
+${P.length?`${P.map(p=>`<div class="zl"><span>Grad ${p.g}</span>${pips(p.m,p.u,'pl',p.g,`Zauberplatz Grad ${p.g}`)}</div>`).join('')}`:''}
 ${au.length+(d.res||[]).length?`<h4>Fähigkeiten</h4>${au.map(r=>`<div class="zl"><span>${r.n}<small>${r.s?'zurück nach jeder Rast':'zurück nach langer Rast'}</small></span>${pips(r.m,r.u,'ar',r.k,r.n)}</div>`).join('')}${(d.res||[]).map((r,i)=>`<div class="zl"><span>${esc(r.n)}</span>${pips(r.m,Math.min(r.m,r.u||0),'res',i,esc(r.n))}</div>`).join('')}`:''}
-<button class="addl" data-a="resd">Fähigkeit mit Anzahl hinzufügen</button><div class="rast"><button data-a="kurzr">Kurze Rast</button><button data-a="langr">Lange Rast</button></div></section>
-<section class="bag mk"><div class="kt"><h3>Klassenmerkmale</h3></div>
+<h4>Trefferwürfel</h4><div class="zl"><span>${tw}W${kla(d)[1]}</span>${pips(tw,Math.min(tw,d.twu||0),'tw','',`Trefferwürfel`)}</div>
+<div class="rast"><button data-a="kurzr">Kurze Rast</button><button data-a="langr">Lange Rast</button></div><button class="addl" data-a="resd">Fähigkeit mit Anzahl hinzufügen</button></section>
+${d.atk?txs('atk'):''}`:bt==='we'?`<section class="bag">${kopf('Werte','bgrund')}<div class="wrt">${[['Rüstungsklasse',d.rk||10+ma(d,'ges')],['Initiative',vz(ma(d,'ges')+(d.ini||0))],['Bewegung',(d.bew||9)+' m'],['Übungsbonus',vz(ueb(d))],['Passive Wahrnehmung',10+fw(d,FK[17])],...(za?[['Zauber-SG',8+ueb(d)+ma(d,za)],['Zauberangriff',vz(ueb(d)+ma(d,za))]]:[])].map(([n,w])=>`<div><b>${esc(w)}</b><span>${n}</span></div>`).join('')}</div><button class="breit" data-a="auf"${(d.st||1)<20?'':' disabled'}>Stufe aufsteigen</button></section>
+<section class="bag">${kopf('Attribute','battr')}<div class="att">${AB.map(([k,n])=>`<div><span>${n}</span><b>${vz(ma(d,k))}</b><small>${d.ab?.[k]||10}</small></div>`).join('')}</div>
+<h4>Rettungswürfe</h4><div class="fl zw">${AB.map(([k,n])=>`<div class="${d.rw?.[k]?'ge':''}"><i></i><span>${n}</span><b>${vz(ma(d,k)+(d.rw?.[k]?ueb(d):0))}</b></div>`).join('')}</div></section>
+<section class="bag">${kopf('Fertigkeiten','bfert')}<div class="fl">${FK.map(x=>{const g=d.fk?.[x[0]]||0;return`<div class="${g?'ge':''}${g>1?' ex':''}"><i></i><span>${x[1]} <small>${ABN[x[2]].slice(0,3)}.</small></span><b>${vz(fw(d,x))}</b></div>`}).join('')}</div><p class="sub">Punkt: geübt. Doppelter Punkt: Expertise.</p></section>`:`<section class="bag mk"><div class="kt"><h3>Klassenmerkmale</h3></div>
 ${UKN[d.kl]&&!d.ukl&&tw>=(UKS[d.kl]||3)?`<button class="breit" data-a="bgrund">${UKN[d.kl]} auswählen</button>`:''}
 ${da.map(mz).join('')||'<p class="empty">Noch keine Merkmale</p>'}
 ${bald.length?`<button class="breit" data-a="open" data-i="m-bald" aria-expanded="${open.has('m-bald')}">${open.has('m-bald')?'Kommende Merkmale ausblenden':`Kommende Merkmale zeigen (${bald.length})`}</button>${open.has('m-bald')?bald.map(mz).join(''):''}`:''}
 <button class="addl" data-a="emd" data-i="">Eigenes Merkmal hinzufügen</button></section>
-<section class="bag">${kopf('Werte','bgrund')}<div class="wrt">${[['Rüstungsklasse',d.rk||10+ma(d,'ges')],['Initiative',vz(ma(d,'ges')+(d.ini||0))],['Bewegung',(d.bew||9)+' m'],['Übungsbonus',vz(ueb(d))],['Passive Wahrnehmung',10+fw(d,FK[17])],...(za?[['Zauber-SG',8+ueb(d)+ma(d,za)],['Zauberangriff',vz(ueb(d)+ma(d,za))]]:[])].map(([n,w])=>`<div><b>${esc(w)}</b><span>${n}</span></div>`).join('')}</div><button class="breit" data-a="auf"${(d.st||1)<20?'':' disabled'}>Stufe aufsteigen</button></section>
-<section class="bag">${kopf('Attribute','battr')}<div class="att">${AB.map(([k,n])=>`<div><span>${n}</span><b>${vz(ma(d,k))}</b><small>${d.ab?.[k]||10}</small></div>`).join('')}</div>
-<h4>Rettungswürfe</h4><div class="fl zw">${AB.map(([k,n])=>`<div class="${d.rw?.[k]?'ge':''}"><i></i><span>${n}</span><b>${vz(ma(d,k)+(d.rw?.[k]?ueb(d):0))}</b></div>`).join('')}</div></section>
-<section class="bag">${kopf('Fertigkeiten','bfert')}<div class="fl">${FK.map(x=>{const g=d.fk?.[x[0]]||0;return`<div class="${g?'ge':''}${g>1?' ex':''}"><i></i><span>${x[1]} <small>${ABN[x[2]].slice(0,3)}.</small></span><b>${vz(fw(d,x))}</b></div>`}).join('')}</div><p class="sub">Punkt: geübt. Doppelter Punkt: Expertise.</p></section>
-${Object.entries(TXT).map(([k,[n,p]])=>`<section class="bag">${kopf(n,'btext',k)}${d[k]?`<p class="ftx">${f(d[k])}</p>`:`<p class="empty">${p}</p>`}</section>`).join('')}</div>`}
+${Object.keys(TXT).filter(k=>k!=='atk'||!d.atk).map(txs).join('')}`}</div>`}
 
 /* Zauber */
 /* Diese Klassen bereiten täglich vor (2014): Attribut und Stufenanteil. zb = gesammelt oder im Zauberbuch, vb = heute vorbereitet.
@@ -95,9 +100,9 @@ const GN=g=>g?`Grad ${g}`:'Zaubertricks';
 const ezLad=()=>{if(ezL||!db?.zauber)return;ezL=true;db.zauber(m=>{EZ=m;draw()},()=>{ezL=false})};
 function zaubH(){const v=vorH();if(v)return v;ezLad();if(!DAT)return wahlH()+'<p class="empty">Zauber werden geladen …</p>';
  const d=bog(),D=domz(d),V=zvA(d),n=zauber().filter(z=>d.zb?.[z.id]||D.has(z.id)).length;if(!zk)zk=kla(d)[3]?d.kl:'alle';
- return`${wahlH()}<div class="one zau"><div class="sort" role="group" aria-label="Auswahl">${(VB[d.kl]?[['vorb','Vorbereitet'],['mein',mNam(d)],['alle','Alle']]:[['mein',`Meine Zauber${n?` (${n})`:''}`],['alle','Alle Zauber']]).map(([k,t])=>`<button data-a="zv" data-i="${k}" aria-pressed="${V===k}">${t}</button>`).join('')}</div>${VB[d.kl]&&V!=='alle'?`<p class="vbz${vbN(d)>vbM(d)?' zuviel':''}"><b>${vbN(d)} von ${vbM(d)}</b> vorbereitet${V==='mein'?'<small>Hake an, was du heute vorbereitest. Das steht dann unter „Vorbereitet“.</small>':''}</p>`:''}${V==='alle'?`<label class="f zkl">Klasse<select id="zk"><option value="alle">Alle Klassen</option>${Object.entries(KLA).filter(x=>x[1][3]).map(([k,x])=>`<option value="${k}"${k===zk?' selected':''}>${x[0]}</option>`).join('')}</select></label>`:''}<div id="zl"></div></div>`}
+ return`${wahlH()}<div class="one zau${V==='alle'?' al':''}"><div class="sort" role="group" aria-label="Auswahl">${(VB[d.kl]?[['vorb','Vorbereitet'],['mein',mNam(d)],['alle','Alle']]:[['mein',`Meine Zauber${n?` (${n})`:''}`],['alle','Alle Zauber']]).map(([k,t])=>`<button data-a="zv" data-i="${k}" aria-pressed="${V===k}">${t}</button>`).join('')}</div>${VB[d.kl]&&V!=='alle'?`<p class="vbz${vbN(d)>vbM(d)?' zuviel':''}"><b>${vbN(d)} von ${vbM(d)}</b> vorbereitet${V==='mein'?'<small>Hake an, was du heute vorbereitest. Das steht dann unter „Vorbereitet“.</small>':''}</p>`:''}${V==='alle'?`<div class="zfs"><label class="f zkl">Klasse<select id="zk"><option value="alle">Alle Klassen</option>${Object.entries(KLA).filter(x=>x[1][3]).map(([k,x])=>`<option value="${k}"${k===zk?' selected':''}>${x[0]}</option>`).join('')}</select></label><label class="f zkl">Grad<select id="zfg"><option value="">Alle Grade</option>${[0,1,2,3,4,5,6,7,8,9].map(g=>`<option value="${g}"${zfg===''+g?' selected':''}>${GN(g)}</option>`).join('')}</select></label></div><div class="zfc"><button data-a="zfk" aria-pressed="${zfk}">Konzentration</button><button data-a="zfr" aria-pressed="${zfr}">Ritual</button></div>`:''}<div id="zl"></div></div>`}
 function zlist(){const box=$('zl'),q=$('zq');q.hidden=area!=='zaub'||!box;if(!box)return;const d=bog(),D=domz(d),w=slug(q.value).split('-').filter(Boolean),V=zvA(d),mein=V!=='alle',vor=V==='vorb',P_=!!VB[d.kl];
- let l=zauber().filter(z=>mein?D.has(z.id)||d.zb?.[z.id]&&(!vor||!z.g||d.vb?.[z.id]):zk==='alle'||zk===d.kl&&D.has(z.id)||z.k?.includes(zk)||w.length&&z.eig);const T=z=>slug([z.n,z.s,z.r?'ritual':''].join(' '));
+ let l=zauber().filter(z=>mein?D.has(z.id)||d.zb?.[z.id]&&(!vor||!z.g||d.vb?.[z.id]):zk==='alle'||zk===d.kl&&D.has(z.id)||z.k?.includes(zk)||w.length&&z.eig);if(!mein)l=l.filter(z=>(zfg===''||z.g===+zfg)&&(!zfr||z.r)&&(!zfk||/^Konz/.test(z.wd||'')));const T=z=>slug([z.n,z.s,z.r?'ritual':''].join(' '));
  if(w.length){const a=l.filter(z=>w.every(x=>T(z).includes(x)));l=a.length?a:l.filter(z=>{const t=slug(z.t||'');return w.every(x=>t.includes(x))})}
  l.sort((a,b)=>a.g-b.g||a.n.localeCompare(b.n,'de'));const P=mein&&!w.length?plaetze(d).map(x=>x.g):[];
  const G=[...new Set([...l.map(z=>z.g),...P])].sort((a,b)=>a-b);
@@ -106,7 +111,7 @@ const zauH=(z,d,im,pm,wk)=>{const vb=pm&&z.g&&!im,vo=vb&&!!d.vb?.[z.id];const o=
 /* Gesperrt bleiben Suchen und Lesen, alles andere verschwindet */
 const zSp=()=>{if(fremd())for(const e of $('zl')?.querySelectorAll('[data-a=wirk],[data-a=vb],[data-a=zb],[data-a=zim],[data-a=pl],[data-a=zed],[data-a=zneu]')||[])e.remove();for(const e of $('zl')?.querySelectorAll('[data-a=zd]')||[])e.disabled=fremd()};
 $('zq').addEventListener('input',zlist);$('zq').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur()});
-$('main').addEventListener('change',e=>{if(e.target.id==='zk'){zk=e.target.value;zlist()}});
+$('main').addEventListener('change',e=>{if(e.target.id==='zk'){zk=e.target.value;zlist()}if(e.target.id==='zfg'){zfg=e.target.value;zlist()}});
 
 const wirkG=(z,g)=>{if(!g)return toast(`${z.n} als Ritual gewirkt, kein Zauberplatz verbraucht`);const p=plaetze(bog()).find(x=>x.g===g);if(p&&p.u<p.m)bset({slu:{[g]:p.u+1}},`${z.n} gewirkt. Grad ${g}: noch ${p.m-p.u-1} von ${p.m}`)};
 /* Eingaben */
@@ -119,6 +124,7 @@ const rast=(p,d,k)=>{for(const x of plaetze(d))if(!k||d.kl==='hexenmeister')p.sl
 Object.assign(A,{
  area:d=>{grp_(false);const gl=area===d.i;if(!gl)BL[area]=me!=='dm'&&held&&held!==me?0:scrollY;area=d.i;if(me!=='dm')held='';if(!['held','zaub'].includes(area))hEd='';try{localStorage.setItem('gi-ar',area)}catch{}render();scrollTo(0,gl?0:BL[area]||0)},werd:()=>werD(),
  hedit:()=>{hEd=fremd()?wer():'';render()},
+ bt:d=>{bt=d.i;render()},zfr:()=>{zfr=!zfr;render()},zfk:()=>{zfk=!zfk;render()},
  hwahl:d=>{if(held!==d.i)hEd='';held=d.i;zk='';render()},
  bogneu:()=>{if(me==='dm')hEd=wer();grundD(true)},bgrund:()=>grundD(false),
  bgrunds:()=>{const d=bog(),neu=mode.neu,kl=$('bkl').value,tpm=zahl('btpm',1,999,0);if(!tpm)return toast('Trag deine maximalen Trefferpunkte ein.');
