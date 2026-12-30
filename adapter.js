@@ -53,6 +53,7 @@ if(/^[A-Za-z0-9]{20,}$/.test(code)&&window.GI_CONFIG?.projectId){
     /* In meta liegen auch die großen Bilder, die werden erst beim Aufklappen geholt */
     collection:k=>({onSnapshot:(n,e)=>k==='items'?listenItems(n,e):k==='meta'?listen(root.collection(k).doc('runde'),d=>n({docs:d.exists?[d]:[],metadata:d.metadata}),e):listen(root.collection(k),n,e)}),
     bild:async k=>[...H.values()].find(h=>h.big&&h.d.img===k)?.big||(await meta.doc('bild-'+k).get()).data()?.d,
+    regeln:(n,e)=>listen(meta.doc('regeln'),d=>n(d.data()?.t||'',d.metadata.fromCache),e),
     session:(s,n,e)=>listen(root.collection('log').where('s','==',s),n,e)};
 }
 window.GI={code,link:id=>link(id)+(id==='dm'&&dmk?'.'+dmk:''),dm:!!dmk,bild:k=>db?db.bild(k):Promise.reject()};
