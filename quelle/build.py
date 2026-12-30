@@ -9,7 +9,7 @@ for f in('notiz','mini','neu','tour','platz'):r(f'/*{f.upper()}*/',(R/f'{f}.js')
 s=re.sub(r'<meta name="claude:search"[^>]*>\n','',s)
 r('<link href="https://fonts.googleapis','''<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#a51c2c">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Abenteuerbuch">
-<link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link href="https://fonts.googleapis''')
+<link rel="apple-touch-icon" href="icon.png?2"><link rel="icon" href="icon.png?2"><link href="https://fonts.googleapis''')
 r('<script>\n{','<script src="firebase-app-compat.js"></script><script src="firebase-firestore-compat.js"></script><script src="config.js"></script><script src="adapter.js"></script>\n<script>\n{')
 r("e.code==='invalid_argument'?'Nicht gespeichert: Du darfst hier nur lesen. Die Spielleitung muss dich als Bearbeiter einladen.'","e.code==='permission-denied'?'Nicht gespeichert: Dein Link gilt nicht mehr. Frag die Spielleitung nach dem neuen.'")
 r("Der gemeinsame Speicher ist hier nicht verfügbar. Melde dich bei Claude an und öffne den Link noch einmal.","Dieser Link ist unvollständig. Öffne noch einmal den Link, den dir die Spielleitung geschickt hat.")
