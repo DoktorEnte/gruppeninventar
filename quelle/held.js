@@ -8,7 +8,7 @@ const KLA={barbar:['Barbar',12,'sta kon'],barde:['Barde',8,'ges cha','cha'],drui
 const ERS=['Nachteil bei Attributswürfen','Bewegungsrate halbiert','Nachteil bei Angriffs- und Rettungswürfen','Maximale Trefferpunkte halbiert','Bewegungsrate 0','Tod'];
 const TXT={atk:['Angriffe','Zum Beispiel: Kriegshammer +6, 1W8+4 Wucht'],mrk:['Talente und Volksmerkmale','Zum Beispiel Dunkelsicht oder Kriegszauberer'],uebg:['Übung und Sprachen','Waffen, Rüstungen, Werkzeuge, Sprachen'],nt:['Notizen','Alles, was du dir merken willst']};
 let area='inv',held='',zv='vorb',zk='',DAT=null,datL=0;
-try{const a=localStorage.getItem('gi-ar');if(['inv','held','zaub','reg'].includes(a))area=a}catch{}
+try{const a=localStorage.getItem('gi-ar');if(['inv','held','zaub','reg','not'].includes(a))area=a}catch{}
 const BG=new Map,bgL=new Set;let EZ=new Map,ezL=false;
 const datLad=()=>{if(DAT||datL)return;datL=1;fetch('zauber.json?v='+(document.querySelector('meta[name=fassung]')?.content||'')).then(r=>r.ok?r.json():Promise.reject()).then(d=>{DAT=d;draw()}).catch(()=>{datL=0;setTimeout(draw,4000)})};
 /* Wessen Bogen: Spieler sehen ihren eigenen, die Spielleitung wählt aus */

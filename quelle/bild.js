@@ -23,6 +23,6 @@ const zus=(k,rund)=>new Promise(ok=>{const z=$('zus'),c=$('zc'),R=$('zr_'),x=c.g
 /* Bildfeld im Gegenstand. mode.pic: undefined = unverändert, sonst {img,th,big} */
 const bildF=i=>`<div class="cb ib"><span id="ivor">${pic(i)}</span><label class="btn">${bk(i)&&i.th?'Anderes Bild':'Bild wählen'}<input id="ibild" type="file" accept="image/*"></label><button data-a="ibx" id="ibx"${bk(i)&&i.th?'':' hidden'}>Entfernen</button></div>`;
 const bildP=()=>{const p=mode.pic;if(!p)return{};if(p.big)window.GI?.bildNeu?.(p.img,p.big);return{img:p.img,th:p.th}};
-Object.assign(A,{ibx:()=>{mode.pic={img:'',th:''};$('ivor').innerHTML=ico($('itype').value);$('ibx').hidden=true}});
+Object.assign(A,{ibx:()=>{mode.pic={img:'',th:''};$('ivor').innerHTML=ico($('itype')?.value||'person');$('ibx').hidden=true}});
 dc.addEventListener('change',async e=>{if(e.target.id!=='ibild')return;const f=e.target.files[0],m=mode;if(!f)return;let k;try{k=await ladB(f)}catch{return toast('Dieses Bild lässt sich nicht öffnen.')}finally{e.target.value=''}
  const g=await zus(k);if(!g||mode!==m)return;m.pic={img:'b-'+uid(),th:packB(g(112),7000),big:packB(g(640),160000)};$('ivor').innerHTML=pic(m.pic);$('ibx').hidden=false});

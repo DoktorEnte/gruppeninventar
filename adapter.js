@@ -7,7 +7,9 @@ const [ck,who='',k0='']=decodeURIComponent(location.hash.slice(1)).split('.'),[c
 const code=c||store('gi-code'),frisch=c&&store('gi-link')!==location.hash;
 if(frisch)store('gi-kamp',/^[a-z0-9]{6,20}$/.test(kl)?kl:'');
 const kamp=store('gi-kamp'),je=k=>k+(kamp?'~'+kamp:'');
-if(/^[\w-]{22}$/.test(k0)&&(frisch||kl===kamp))store(je('gi-dm'),k0);
+const nkR=/^[\w-]{22}$/,nks=w=>w==='dm'?(dmk?[dmk]:[]):store(je('gi-nk-'+w)).split(' ').filter(k=>nkR.test(k)),nkDazu=(w,k)=>store(je('gi-nk-'+w),[k,...nks(w).filter(x=>x!==k)].join(' '));
+/* Der dritte Teil des Links ist bei der Spielleitung ihr Schlüssel, bei einem Charakter der für die privaten Notizen */
+if(nkR.test(k0)&&(frisch||kl===kamp)){if(who==='dm')store(je('gi-dm'),k0);else if(who&&frisch)nkDazu(who,k0)}
 const dmk=/^[\w-]{22}$/.test(store(je('gi-dm')))?store(je('gi-dm')):'';
 if(c){store('gi-code',c);
   /* Der Charakter aus dem Link gilt beim ersten Öffnen; wer danach oben umstellt, behält seine Wahl */
@@ -34,8 +36,13 @@ if(/^[A-Za-z0-9]{20,}$/.test(code)&&window.GI_CONFIG?.projectId){
      mit geh nur verschlüsselt, ohne geh offen, und die jeweils andere Fassung verschwindet im selben Schritt. */
   const items=samm('items'),meta=samm('meta'),log_=samm('log'),b64=b=>{let t='';for(let i=0;i<b.length;i+=8192)t+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(t)},un=t=>Uint8Array.from(atob(t),x=>x.charCodeAt(0));
   const key=dmk?crypto.subtle.importKey('raw',un(dmk.replace(/-/g,'+').replace(/_/g,'/')+'=='),'AES-GCM',false,['encrypt','decrypt']):null;
-  const enc=async o=>{const iv=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await key,new TextEncoder().encode(JSON.stringify(o)))),a=new Uint8Array(12+c.length);a.set(iv);a.set(c,12);return b64(a)};
-  const dec=async v=>{const a=un(v);return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:a.subarray(0,12)},await key,a.subarray(12))))};
+  const roh=k=>un(k.replace(/-/g,'+').replace(/_/g,'/')+'==');
+  /* Private Notizen: Schlüssel k und seine Kennung i, aus der sich der Schlüssel nicht zurückrechnen lässt */
+  const NK=new Map,nkA=k=>{if(!NK.has(k))NK.set(k,(async()=>({k:await crypto.subtle.importKey('raw',roh(k),'AES-GCM',false,['encrypt','decrypt']),i:b64(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('notiz:'+k)))).slice(0,22)}))());return NK.get(k)};
+  const PV=new Map,pLies=async(w,k)=>{const V=PV.get(w);if(!V||V.k.has(k))return;V.k.set(k,null);const a=await nkA(k);let run=0;
+    listen(meta.where('pn','==',a.i),async s=>{const r=++run,l=[];for(const d of s.docs)try{l.push([d.id.slice(2),await dec(d.data().v,a.k)])}catch{}if(r!==run)return;V.k.set(k,l);if([...V.k.values()].every(Boolean))V.n(new Map([...V.k.values()].flat()))},V.e)};
+  const enc=async(o,s=key)=>{const iv=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await s,new TextEncoder().encode(JSON.stringify(o)))),a=new Uint8Array(12+c.length);a.set(iv);a.set(c,12);return b64(a)};
+  const dec=async(v,s=key)=>{const a=un(v);return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:a.subarray(0,12)},await s,a.subarray(12))))};
   const bare=({geh,...d})=>d;
   /* Neu gewählte Bilder warten hier, bis der Gegenstand gespeichert wird: offen in ihrem eigenen Dokument, bei geheimen nur verschlüsselt */
   const itemDoc=id=>({
@@ -73,11 +80,18 @@ if(/^[A-Za-z0-9]{20,}$/.test(code)&&window.GI_CONFIG?.projectId){
     regeln:(n,e)=>listen(meta.doc('regeln'),d=>n(d.data()?.t||'',d.metadata.fromCache),e),
     session:(s,n,e)=>listen(log_.where('s','==',s),n,e),
     regelnSet:t=>meta.doc('regeln').set({t}),regelnHaupt:async()=>(await root.collection('meta').doc('regeln').get()).data()?.t||'',
+    notiz:(n,e)=>listen(meta.where('nb','==',1),s=>n(new Map(s.docs.map(d=>[d.id.slice(2),d.data()])),s.metadata.fromCache),e),
+    notizSet:(id,d)=>{const b=fs.batch();if(d){if(N.get(d.img))b.set(meta.doc('bild-'+d.img),{d:N.get(d.img)});b.set(meta.doc('n-'+id),{...d,nb:1})}else b.delete(meta.doc('n-'+id));return b.commit()},
+    privat:(w,n,e)=>{const V={k:new Map,n,e};PV.set(w,V);if(!nks(w).length)return n(new Map);nks(w).forEach(k=>pLies(w,k))},
+    privatSet:async(w,id,d)=>{if(!d)return meta.doc('p-'+id).delete();if(!nks(w).length)nkDazu(w,nkGen());const k=nks(w)[0],a=await nkA(k);pLies(w,k);return meta.doc('p-'+id).set({pn:a.i,v:await enc(d,a.k)})},
+    privatTeil:(w,id,nid,d)=>{const b=fs.batch();b.delete(meta.doc('p-'+id));b.set(meta.doc('n-'+nid),{...d,nb:1});return b.commit()},
+    stand:(n,e)=>listen(meta.doc('stand'),d=>n(d.data()?.l),e),standSet:l=>meta.doc('stand').set({l},{merge:true}),
     kamps:(n,e)=>listen(root.collection('meta').doc('kampagnen'),d=>n(d.data()?.l,d.metadata.fromCache),e),
     kampSet:(i,d)=>root.collection('meta').doc('kampagnen').set({l:{[i]:d}},{merge:true})};
 }
 const zuf=(n,z)=>Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>z[b%z.length]).join('');
-window.GI={code,kamp,kid:()=>zuf(10,'abcdefghijkmnpqrstuvwxyz23456789'),
+const nkGen=()=>zuf(22,'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_').slice(0,21)+'A';
+window.GI={code,kamp,nlink:w=>{if(!nks(w).length)nkDazu(w,nkGen());return link(w)+'.'+nks(w)[0]},nkNeu:(w,t)=>{const m=t.match(/#([^.]+)\.([^.]+)\.([\w-]{22})$/);if(!m||m[1]!==code+(kamp?'~'+kamp:'')||m[2]!==w||w==='dm')return false;nkDazu(w,m[3]);return true},kid:()=>zuf(10,'abcdefghijkmnpqrstuvwxyz23456789'),
   /* Beim Anlegen entsteht der Schlüssel der Spielleitung für die neue Kampagne, er steht nur auf diesem Gerät und in deren Link */
   wechsel:async(i,neu)=>{if(neu){store('gi-dm~'+i,zuf(22,'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_').slice(0,21)+'A');store('gi-me~'+i,'dm');store('gi-ar','inv')}store('gi-kamp',i);if(da)await Promise.race([fs0.waitForPendingWrites(),new Promise(r=>setTimeout(r,3000))]);location.reload()},link:id=>link(id)+(id==='dm'&&dmk?'.'+dmk:''),dm:!!dmk,bildNeu:(k,d)=>{N.set(k,d)},bild:k=>db?db.bild(k):Promise.reject()};
 window.claude={use:async()=>db};

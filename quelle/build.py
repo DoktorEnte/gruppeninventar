@@ -5,6 +5,7 @@ def r(a,b):
     global s
     assert s.count(a)==1,(s.count(a),a[:100]); s=s.replace(a,b)
 r('/*HELD*/',(R/'held.js').read_text());r('/*KAMPAGNE*/',(R/'kampagne.js').read_text());r('/*BILD*/',(R/'bild.js').read_text())
+for f in('notiz','mini','neu'):r(f'/*{f.upper()}*/',(R/f'{f}.js').read_text())
 s=re.sub(r'<meta name="claude:search"[^>]*>\n','',s)
 r('<link href="https://fonts.googleapis','''<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#a51c2c">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Abenteuerbuch">
@@ -32,4 +33,11 @@ s,k=re.subn(r'<link href="https://fonts.googleapis[^>]*>',lambda m:'<link rel="p
 s=re.sub(r'<link[^>]*fonts\.gstatic[^>]*>','',s)
 W=R.parent;ad=(R/'adapter.js').read_text();h=hashlib.sha256((s+ad+(W/'zauber.json').read_text()).encode()).hexdigest()[:12]
 r('src="adapter.js"',f'src="adapter.js?v={h}"');r('<meta name="robots"',f'<meta name="fassung" content="{h}"><meta name="robots"')
-(W/'index.html').write_text(s);(W/'adapter.js').write_text(ad);(W/'version.json').write_text(json.dumps({'v':h}));print('gebaut',h)
+# Datum und Uhrzeit gehören zur Fassung: gleiche Fassung, gleicher Stand
+import datetime,zoneinfo
+try:o=json.loads((W/'version.json').read_text())
+except Exception:o={}
+at=o['at'] if o.get('v')==h and o.get('at') else datetime.datetime.now(zoneinfo.ZoneInfo('Europe/Berlin')).strftime('%d.%m.%Y, %H:%M')
+nr=re.search(r"const NEU=\[\s*\['([\d.]+)'",s)[1]
+r('<meta name="robots"',f'<meta name="stand" content="{at}"><meta name="robots"')
+(W/'index.html').write_text(s);(W/'adapter.js').write_text(ad);(W/'version.json').write_text(json.dumps({'v':h,'nr':nr,'at':at}));print('gebaut',h)

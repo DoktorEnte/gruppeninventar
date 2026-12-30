@@ -1,0 +1,17 @@
+/* Versionen, neueste zuerst: Nummer, Neuerungen. build.py liest die oberste Nummer aus und setzt Datum und Uhrzeit dazu.
+   Zählweise: große Umbauten 2.0.0, neue Funktionen 1.3.0, kleine Korrekturen 1.2.1 */
+const NEU=[
+ ['1.2.0',['Neuer Bereich „Notizen“ mit Sessions, NPCs, Quests und privaten Notizen','Miniaturansicht im Inventar zum Ausprobieren: das Kästchen-Symbol neben „Vereinfacht“','Unter jeder Tasche steht, wann sie zuletzt geändert wurde','Versionsnummer ganz unten auf jeder Seite']],
+ ['1.1.0',['Zauber wirken und Zauberplätze mit − und +','Eigene Bilder für Gegenstände und Charaktere','Die App zeigt beim Öffnen sofort den letzten Stand']],
+ ['1.0.0',['Inventar, Charakterbogen, Zauber, Hausregeln und Kampagnen']]];
+const verZ=document.querySelector('meta[name=stand]')?.content||'';
+if(verZ){$('ver').textContent=`Version ${NEU[0][0]} vom ${verZ} Uhr`;$('ver').hidden=false;
+ try{const a=localStorage.getItem('gi-ver');if(a?a!==NEU[0][0]:localStorage.getItem('gi-stand'))setTimeout(()=>{if(!dlg.open&&$('toast').hidden)toast(`Neue Version ${NEU[0][0]}. Was neu ist, steht ganz unten auf der Seite.`)},1200);localStorage.setItem('gi-ver',NEU[0][0])}catch{}}
+Object.assign(A,{neues:()=>show('Was ist neu?',NEU.map(([n,l],i)=>`<div><h3>Version ${n}</h3>${i?'':`<p class="sub">vom ${esc(verZ)} Uhr</p>`}<ul class="neul">${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join(''),{k:'vers'})});
+
+/* Zuletzt geändert, je Tasche: meta/stand {l:{<Tasche>:{at,by}}}. Ältere Taschen ohne Eintrag zeigen den jüngsten Gegenstand. */
+let ST=null,stOn=false;
+const stLad=()=>{if(stOn||!db?.stand)return;stOn=true;db.stand(l=>{ST=l||{};draw()},()=>{stOn=false})};
+const stMark=u=>{if(!db?.standSet)return;const H={},e={at:Date.now(),by:by()};for(const[p,a,b]of u){const[c,i]=p.split('/');if(c==='inv')for(const h of[a?.h,b?.h])if(h)H[h]=e;if(c==='chars'&&a&&b&&JSON.stringify(a.coins||{})!==JSON.stringify(b.coins||{}))H[i]=e}if(Object.keys(H).length)db.standSet(H).catch(()=>{})};
+const wann=t=>{const d=new Date(t),h=new Date,g=new Date(h);g.setDate(h.getDate()-1);const z=d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' Uhr',s=d.toDateString();return(s===h.toDateString()?'heute':s===g.toDateString()?'gestern':d.toLocaleDateString('de-DE',{day:'numeric',month:'numeric',year:d.getFullYear()===h.getFullYear()?undefined:'numeric'}))+', '+z};
+const standH=h=>{stLad();const a=Math.max(0,...bag(h).map(x=>x[1].at||0)),s=ST?.[h],n=s&&s.at>=a?s:{at:a};return n.at?`<p class="zul">Zuletzt geändert ${wann(n.at)}${n.by?', '+esc(n.by):''}</p>`:''};

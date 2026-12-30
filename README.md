@@ -8,6 +8,7 @@ Gemeinsames Inventar für eine D&D-Runde. Die Daten liegen in Firestore, nicht i
 - `quelle/held.js` enthält Charakterbogen und Zauber, `quelle/kampagne.js` den Wechsel zwischen Kampagnen. `build.py` setzt beide in die Seite ein.
 - Weitere Kampagnen liegen in denselben Sammlungen. Ihre Kennungen beginnen mit `~kampagne~`, die erste Kampagne hat keinen Vorsatz.
 - `quelle/bild.js` schneidet eigene Bilder zu und verkleinert sie im Browser. Die Schriften in `schrift/` stehen unter der SIL Open Font License.
+- `quelle/notiz.js` ist das Notizbuch, private Notizen sind mit einem Schlüssel verschlüsselt, der nur auf dem Gerät liegt. `quelle/mini.js` ist die Miniaturansicht (abschaltbar mit `MINI`). `quelle/neu.js` enthält Versionsnummer und Neuerungen.
 
 ## Zaubertexte
 
