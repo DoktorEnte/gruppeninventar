@@ -1,6 +1,7 @@
 /* Versionen, neueste zuerst: Nummer, Neuerungen. build.py liest die oberste Nummer aus und setzt Datum und Uhrzeit dazu.
    Zählweise: große Umbauten 2.0.0, neue Funktionen 1.3.0, kleine Korrekturen 1.2.1 */
 const NEU=[
+ ['1.5.1',['Die Führung zeigt zuerst, wie du das Buch als App auf den Home-Bildschirm bekommst']],
  ['1.5.0',['Unter „Charakter“ kannst du dir auch die Bögen der anderen ansehen','Die Auswahl „Du bist“ ist weg, dein Link sagt der App, wer du bist','Menü übersichtlicher: „Neuer Charakter“ steht direkt unter den Spielern']],
  ['1.4.0',['Der Knopf „Gruppe“ heißt jetzt „Menü“','Andere Spielleiter können einen eigenen, getrennten Bereich bekommen']],
  ['1.3.0',['Kurze Führung durch die App beim ersten Öffnen, später unter „Menü“']],
