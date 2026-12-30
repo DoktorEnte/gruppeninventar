@@ -26,6 +26,6 @@ const A={
  links:()=>linkD(),
  send1:async d=>{const url=GI.link(d.i),n=d.i==='dm'?'Spielleitung':nm(d.i);try{if(navigator.share)return void await navigator.share({title:'Gruppeninventar',text:`Dein Inventar: ${n}`,url})}catch(e){if(e.name==='AbortError')return}try{await navigator.clipboard.writeText(url);toast(`Link für ${n} kopiert`)}catch{toast(url)}},
 """)
-W=R.parent;(W/'index.html').write_text(s);(W/'adapter.js').write_text((R/'adapter.js').read_text())
-h=hashlib.sha256(b''.join((W/f).read_bytes() for f in('index.html','adapter.js'))).hexdigest()[:12]
-(W/'version.json').write_text(json.dumps({'v':h}));print('gebaut',h)
+W=R.parent;ad=(R/'adapter.js').read_text();h=hashlib.sha256((s+ad).encode()).hexdigest()[:12]
+r('src="adapter.js"',f'src="adapter.js?v={h}"');r('<meta name="robots"',f'<meta name="fassung" content="{h}"><meta name="robots"')
+(W/'index.html').write_text(s);(W/'adapter.js').write_text(ad);(W/'version.json').write_text(json.dumps({'v':h}));print('gebaut',h)

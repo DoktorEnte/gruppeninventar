@@ -490,12 +490,12 @@ const restore=()=>{const d=back?.d;if(back?.sel){sel=back.sel;render()}back=null
 hot?.ready?hot.ready(boot):boot(hot?.data);
 const st=m=>{$('status').textContent=m;$('status').hidden=!m};
 (async()=>{
- const late=setTimeout(()=>{if(!got.has('*'))st('Der Speicher antwortet noch nicht. Sobald die Verbindung steht, erscheinen die Taschen von selbst.')},10000);
+ const late=setTimeout(()=>{if(!got.has('*'))st('Der Speicher antwortet noch nicht. Sobald die Verbindung steht, erscheinen die Taschen von selbst.');const b=document.createElement('button');b.textContent='Neu laden';b.style.cssText='display:block;margin-top:12px;background:var(--act);color:var(--onact)';b.onclick=()=>location.reload();$('status').append(b)},10000);
  try{db=await window.claude?.use('db')}catch{}
  if(!db){clearTimeout(late);st('Der gemeinsame Speicher ist hier nicht verfügbar. Melde dich bei Claude an und öffne den Link noch einmal.');return}
  for(const c of Object.keys(base)){let q=db.collection(c);if(c==='log')q=q.orderBy('at','desc').limit(1000);
   q.onSnapshot(s=>{base[c]=new Map(s.docs.map(d=>[d.id,d.data()]));if(!s.metadata.fromCache)got.add(c);
-   if(!ready&&got.size===5){ready=true;got.add('*');clearTimeout(late);st('');if(!back?.sel&&me&&me!=='dm'&&get('chars/'+me))sel=me;render();if(back)restore();if(!dlg.open&&chars().length&&me!=='dm'&&!get('chars/'+me))werD()}else draw()},
+   if(!ready&&got.size===5){ready=true;got.add('*');window.GI?.da?.();clearTimeout(late);st('');if(!back?.sel&&me&&me!=='dm'&&get('chars/'+me))sel=me;render();if(back)restore();if(!dlg.open&&chars().length&&me!=='dm'&&!get('chars/'+me))werD()}else draw()},
   ()=>{clearTimeout(late);if(!dead){dead=true;ready=false;st('Die Verbindung zum Speicher ist abgebrochen. Lade die Seite neu, um weiterzumachen.')}})}
 })();
 }

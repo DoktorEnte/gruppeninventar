@@ -11,9 +11,11 @@ if(c){store('gi-code',c);
   if(who&&store('gi-link')!==location.hash){store('gi-link',location.hash);store('gi-me',who)}}
 addEventListener('hashchange',()=>location.reload());
 const link=id=>location.origin+location.pathname+'#'+code+(id?'.'+id:'');
-let db=null;const H=new Map;
+let db=null,fs0=null,da=false;const H=new Map;
 if(/^[A-Za-z0-9]{20,}$/.test(code)&&window.GI_CONFIG?.projectId){
-  firebase.initializeApp(GI_CONFIG);const fs=firebase.firestore();
+  firebase.initializeApp(GI_CONFIG);const fs=fs0=firebase.firestore();
+  /* Hing die Verbindung zuletzt, nimmt die App einen Tag lang den einfacheren Übertragungsweg */
+  if(Date.now()-store('gi-lp')<864e5)try{fs.settings({experimentalForceLongPolling:true,experimentalAutoDetectLongPolling:false,merge:true})}catch(e){console.warn(e.message)}
   if(GI_CONFIG.emulator)fs.useEmulator('127.0.0.1',GI_CONFIG.emulator);
   const root=fs.collection('runden').doc(code);
   const listen=(q,next,err)=>q.onSnapshot({includeMetadataChanges:true},next,err);
@@ -58,7 +60,21 @@ if(/^[A-Za-z0-9]{20,}$/.test(code)&&window.GI_CONFIG?.projectId){
 }
 window.GI={code,link:id=>link(id)+(id==='dm'&&dmk?'.'+dmk:''),dm:!!dmk,bild:k=>db?db.bild(k):Promise.reject()};
 window.claude={use:async()=>db};
-/* Neue Fassung der App holen, sobald sie wieder in den Vordergrund kommt */
-let ver=null;const check=async()=>{try{const v=(await(await fetch('version.json',{cache:'no-store'})).json()).v;if(ver&&v!==ver&&!document.querySelector('dialog[open]'))location.reload();ver=ver||v}catch{}};
-check();document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
+/* Verbindung: iPhones trennen sie im Hintergrund, ohne dass die App es merkt. Darum nach einer Pause frisch verbinden,
+   und wenn beim Start nichts kommt, erst neu verbinden, dann einmal neu laden. */
+let busy=null;const neu=()=>fs0?busy||(busy=fs0.disableNetwork().then(()=>fs0.enableNetwork()).catch(()=>{}).finally(()=>{busy=null})):null;
+const ses=(k,v)=>{try{return v===undefined?sessionStorage.getItem(k)||'':sessionStorage.setItem(k,v)}catch{return v===undefined?String(Date.now()):''}};
+let w1,w2;const wach=()=>{if(!fs0||da)return;clearTimeout(w1);clearTimeout(w2);w1=setTimeout(()=>{if(!da&&!document.hidden)neu()},5000);
+  w2=setTimeout(()=>{if(da||document.hidden||!navigator.onLine||Date.now()-ses('gi-neu')<60000)return;ses('gi-neu',Date.now());store('gi-lp',Date.now());location.reload()},12000)};
+window.GI.da=()=>{da=true;clearTimeout(w1);clearTimeout(w2)};wach();
+/* Neue Fassung holen: Der Stand steht in der Seite selbst, so fällt auch eine veraltete Kopie im Zwischenspeicher auf */
+let ver=document.querySelector('meta[name=fassung]')?.content||null;
+const check=async()=>{try{const v=(await(await fetch('version.json',{cache:'no-store'})).json()).v;if(!ver){ver=v;return}
+  if(v===ver||document.querySelector('dialog[open]')||ses('gi-v')===v+ver)return;
+  if(da)await fs0.waitForPendingWrites();
+  await Promise.all(['./','adapter.js?v='+v].map(u=>fetch(u,{cache:'reload'})));ses('gi-v',v+ver);location.reload()}catch{}};
+check();let weg=0;
+const zur=()=>{check();if(da){if(weg&&Date.now()-weg>15000)neu()}else{neu();wach()}weg=0};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)weg=Date.now();else zur()});
+addEventListener('pageshow',e=>{if(e.persisted)zur()});addEventListener('online',()=>{neu();wach()});
 }
