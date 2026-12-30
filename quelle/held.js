@@ -13,7 +13,9 @@ try{const a=localStorage.getItem('gi-ar');if(['inv','held','zaub','reg','not'].i
 const BG=new Map,bgL=new Set;let EZ=new Map,ezL=false;
 const datLad=()=>{if(DAT||datL)return;datL=1;fetch('zauber.json?v='+(document.querySelector('meta[name=fassung]')?.content||'')).then(r=>r.ok?r.json():Promise.reject()).then(d=>{DAT=d;draw()}).catch(()=>{datL=0;setTimeout(draw,4000)})};
 /* Wessen Bogen: Die Spielleitung wählt aus. Spieler sehen ihren eigenen und können die Bögen der anderen nur anschauen */
-const wer=()=>me&&me!=='dm'&&get('chars/'+me)?(area==='held'&&get('chars/'+held)?held:me):me==='dm'?(get('chars/'+held)?held:chars()[0]?.[0]||''):'';
+/* Ausgeblendete Charaktere fehlen auch hier, der eigene bleibt immer */
+const seen=()=>chars().filter(c=>c[0]===me||!hid.has(c[0]));
+const wer=()=>{const da=seen().some(c=>c[0]===held);return me&&me!=='dm'&&get('chars/'+me)?(area==='held'&&da?held:me):me==='dm'?(da?held:seen()[0]?.[0]||''):''};
 const bgLad=id=>{if(bgL.has(id)||!db?.bogen)return;bgL.add(id);db.bogen(id,(d,c)=>{if(d||!c){BG.set(id,d||null);draw()}},()=>{bgL.delete(id);toast('Der Charakterbogen lässt sich gerade nicht laden.')})};
 const misch=(a,b)=>{const o={...a};for(const[k,v]of Object.entries(b))o[k]=v&&typeof v==='object'&&!Array.isArray(v)?misch(o[k]||{},v):v;return o};
 /* Nur die geänderten Felder schreiben, damit sich zwei Geräte nicht gegenseitig überschreiben */
@@ -43,8 +45,9 @@ const slotH=(d,g)=>{const p=plaetze(d).find(x=>x.g===g);return p?pips(p.m,p.u,'p
 const STI='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg>';
 const kopf=(t,a,i='')=>`<div class="kt"><h3>${t}</h3>${a?`<button class="stift" data-a="${a}" data-i="${i}" aria-label="${t} ändern">${PEN}</button>`:''}</div>`;
 /* Wählt die Spielleitung einen Charakter, gilt das für Bogen und Zauber */
-const wahlH=()=>me==='dm'||area==='held'&&chars().length>1?`<div class="wahl" role="group" aria-label="Charakter">${chars().map(([i,c])=>`<button data-a="hwahl" data-i="${esc(i)}" aria-pressed="${i===wer()}">${crest(i,c)}<b>${esc(c.name)}</b></button>`).join('')}</div>${me==='dm'&&BG.get(wer())?`<div class="bea${fremd()?'':' an'}"><span>${fremd()?'Nur ansehen':`Du bearbeitest ${esc(nm(wer()))}`}</span><button data-a="hedit"${fremd()?'':' class="go"'}>${fremd()?'Bearbeiten':'Fertig'}</button></div>`:''}`:'';
+const wahlH=()=>me==='dm'||area==='held'&&seen().length>1?`<div class="wahl" role="group" aria-label="Charakter">${seen().map(([i,c])=>`<button data-a="hwahl" data-i="${esc(i)}" aria-pressed="${i===wer()}">${crest(i,c)}<b>${esc(c.name)}</b></button>`).join('')}</div>${me==='dm'&&BG.get(wer())?`<div class="bea${fremd()?'':' an'}"><span>${fremd()?'Nur ansehen':`Du bearbeitest ${esc(nm(wer()))}`}</span><button data-a="hedit"${fremd()?'':' class="go"'}>${fremd()?'Bearbeiten':'Fertig'}</button></div>`:''}`:'';
 function vorH(){const id=wer();
+ if(!id&&me==='dm'&&chars().length)return'<p class="empty">Alle Charaktere sind ausgeblendet. Oben unter „Menü“ blendest du sie wieder ein.</p>';
  if(!id)return chars().length?`<div class="one"><p class="empty">Sag der App zuerst, wer du bist.</p><button class="go" data-a="werd">Auswählen</button></div>`:'<p class="empty">Leg zuerst im Inventar unter „Menü“ einen Charakter an.</p>';
  if(!db?.bogen)return'<p class="empty">Charakterbögen gibt es nur in der Web-Fassung.</p>';
  datLad();bgLad(id);return BG.has(id)?'':wahlH()+'<p class="empty">Charakterbogen wird geladen …</p>'}
