@@ -16,7 +16,8 @@ const wer=()=>me&&me!=='dm'&&get('chars/'+me)?(area==='held'&&get('chars/'+held)
 const bgLad=id=>{if(bgL.has(id)||!db?.bogen)return;bgL.add(id);db.bogen(id,(d,c)=>{if(d||!c){BG.set(id,d||null);draw()}},()=>{bgL.delete(id);toast('Der Charakterbogen lässt sich gerade nicht laden.')})};
 const misch=(a,b)=>{const o={...a};for(const[k,v]of Object.entries(b))o[k]=v&&typeof v==='object'&&!Array.isArray(v)?misch(o[k]||{},v):v;return o};
 /* Nur die geänderten Felder schreiben, damit sich zwei Geräte nicht gegenseitig überschreiben */
-const fremd=()=>me!=='dm'&&wer()!==me;
+/* Gesperrt: Spieler ändern nur ihren eigenen Bogen, die Spielleitung erst nach „Bearbeiten“ (hEd) */
+let hEd='';const fremd=()=>me==='dm'?hEd!==wer():wer()!==me;
 function bset(p,msg){const id=wer(),alt=BG.get(id)||null;if(!id||fremd())return;BG.set(id,misch(alt||{},p));
  const f=()=>toast('Nicht gespeichert. Prüfe die Verbindung und versuch es noch einmal.');db.bogenSet(id,p).catch(f);draw();
  if(msg)toast(msg,alt&&(()=>{BG.set(id,alt);db.bogenSet(id,alt,true).catch(f);draw();toast('Rückgängig gemacht')}))}
@@ -41,16 +42,16 @@ const slotH=(d,g)=>{const p=plaetze(d).find(x=>x.g===g);return p?pips(p.m,p.u,'p
 const STI='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg>';
 const kopf=(t,a,i='')=>`<div class="kt"><h3>${t}</h3>${a?`<button class="stift" data-a="${a}" data-i="${i}" aria-label="${t} ändern">${PEN}</button>`:''}</div>`;
 /* Wählt die Spielleitung einen Charakter, gilt das für Bogen und Zauber */
-const wahlH=()=>me==='dm'||area==='held'&&chars().length>1?`<div class="wahl" role="group" aria-label="Charakter">${chars().map(([i,c])=>`<button data-a="hwahl" data-i="${esc(i)}" aria-pressed="${i===wer()}">${crest(i,c)}<b>${esc(c.name)}</b></button>`).join('')}</div>`:'';
+const wahlH=()=>me==='dm'||area==='held'&&chars().length>1?`<div class="wahl" role="group" aria-label="Charakter">${chars().map(([i,c])=>`<button data-a="hwahl" data-i="${esc(i)}" aria-pressed="${i===wer()}">${crest(i,c)}<b>${esc(c.name)}</b></button>`).join('')}</div>${me==='dm'&&BG.get(wer())?`<div class="bea${fremd()?'':' an'}"><span>${fremd()?'Nur ansehen':`Du bearbeitest ${esc(nm(wer()))}`}</span><button data-a="hedit"${fremd()?'':' class="go"'}>${fremd()?'Bearbeiten':'Fertig'}</button></div>`:''}`:'';
 function vorH(){const id=wer();
  if(!id)return chars().length?`<div class="one"><p class="empty">Sag der App zuerst, wer du bist.</p><button class="go" data-a="werd">Auswählen</button></div>`:'<p class="empty">Leg zuerst im Inventar unter „Menü“ einen Charakter an.</p>';
  if(!db?.bogen)return'<p class="empty">Charakterbögen gibt es nur in der Web-Fassung.</p>';
  datLad();bgLad(id);return BG.has(id)?'':wahlH()+'<p class="empty">Charakterbogen wird geladen …</p>'}
 
 /* Fremder Bogen: alles zum Ändern herausnehmen, Aufklappen bleibt. Die Notizen auf dem Bogen sieht nur, wem er gehört, und die Spielleitung */
-function heldH(){const h=bogH();if(!wer()||!fremd())return h;const t=document.createElement('template');t.innerHTML=h;const q=s=>t.content.querySelectorAll(s);
- for(const e of q('.held>.bag'))if(e.querySelector('[data-a=btext]')&&(e.querySelector('.empty')||e.querySelector('[data-i=nt]')))e.remove();
- for(const e of q('[data-a]')){if(['open','hwahl'].includes(e.dataset.a))continue;if(e.matches('.tpz,.insp,.zw_'))e.disabled=true;else e.remove()}
+function heldH(){const h=bogH();if(!wer()||!fremd()||me==='dm'&&!BG.get(wer()))return h;const t=document.createElement('template');t.innerHTML=h;const q=s=>t.content.querySelectorAll(s);
+ for(const e of q('.held>.bag'))if(e.querySelector('[data-a=btext]')&&(e.querySelector('.empty')||me!=='dm'&&e.querySelector('[data-i=nt]')))e.remove();
+ for(const e of q('[data-a]')){if(['open','hwahl','hedit'].includes(e.dataset.a))continue;if(e.matches('.tpz,.insp,.zw_'))e.disabled=true;else e.remove()}
  if(!q('.zust button').length&&q('.zust')[0])q('.zust')[0].innerHTML='<p class="sub">Keine</p>';
  for(const e of q('.ers,.rast,.nurich'))e.remove();
  q('.held')[0]?.classList.add('nur');return t.innerHTML}
@@ -100,8 +101,10 @@ function zlist(){const box=$('zl'),q=$('zq');q.hidden=area!=='zaub'||!box;if(!bo
  if(w.length){const a=l.filter(z=>w.every(x=>T(z).includes(x)));l=a.length?a:l.filter(z=>{const t=slug(z.t||'');return w.every(x=>t.includes(x))})}
  l.sort((a,b)=>a.g-b.g||a.n.localeCompare(b.n,'de'));const P=mein&&!w.length?plaetze(d).map(x=>x.g):[];
  const G=[...new Set([...l.map(z=>z.g),...P])].sort((a,b)=>a-b);
- box.innerHTML=(mein&&!l.length&&!w.length?`<p class="empty">${vor&&Object.values(d.zb||{}).some(Boolean)?`Noch nichts vorbereitet. Geh auf „${mNam(d)}“ und tippe auf „Vorbereiten“.`:`Noch keine Zauber ausgewählt. Geh auf „${P_?'Alle':'Alle Zauber'}“ und tippe auf das Plus.`}</p>`:w.length&&!l.length?'<p class="empty">Nichts gefunden.</p>':'')+G.map(g=>{const x=l.filter(z=>z.g===g);return x.length||mein?`<section class="bag zg"><div class="zgk"><h3>${GN(g)}</h3>${mein?slotH(d,g):`<span class="sub">${x.length}</span>`}</div>${x.map(z=>zauH(z,d,D.has(z.id),mein&&P_&&!vor,mein&&(vor||!P_))).join('')}</section>`:''}).join('')+(mein&&!w.length?'':`<button class="addl" data-a="zneu">${w.length?`„${esc(q.value.trim())}“ selbst eintragen`:'Eigenen Zauber eintragen'}</button>`)+`<p class="sub quel">Zaubertexte: Systemreferenzdokument 5.1 („SRD 5.1“) von Wizards of the Coast LLC, <a href="https://dnd.wizards.com/de/resources/systems-reference-document" target="_blank" rel="noopener">dnd.wizards.com</a>, Lizenz <a href="https://creativecommons.org/licenses/by/4.0/legalcode.de" target="_blank" rel="noopener">CC-BY-4.0</a>, für die App umformatiert. Zauber, die nur im Spielerhandbuch stehen, sind nicht dabei.</p>`}
+ box.innerHTML=(mein&&!l.length&&!w.length?`<p class="empty">${vor&&Object.values(d.zb||{}).some(Boolean)?`Noch nichts vorbereitet. Geh auf „${mNam(d)}“ und tippe auf „Vorbereiten“.`:`Noch keine Zauber ausgewählt. Geh auf „${P_?'Alle':'Alle Zauber'}“ und tippe auf das Plus.`}</p>`:w.length&&!l.length?'<p class="empty">Nichts gefunden.</p>':'')+G.map(g=>{const x=l.filter(z=>z.g===g);return x.length||mein?`<section class="bag zg"><div class="zgk"><h3>${GN(g)}</h3>${mein?slotH(d,g):`<span class="sub">${x.length}</span>`}</div>${x.map(z=>zauH(z,d,D.has(z.id),mein&&P_&&!vor,mein&&(vor||!P_))).join('')}</section>`:''}).join('')+(mein&&!w.length?'':`<button class="addl" data-a="zneu">${w.length?`„${esc(q.value.trim())}“ selbst eintragen`:'Eigenen Zauber eintragen'}</button>`)+`<p class="sub quel">Zaubertexte: Systemreferenzdokument 5.1 („SRD 5.1“) von Wizards of the Coast LLC, <a href="https://dnd.wizards.com/de/resources/systems-reference-document" target="_blank" rel="noopener">dnd.wizards.com</a>, Lizenz <a href="https://creativecommons.org/licenses/by/4.0/legalcode.de" target="_blank" rel="noopener">CC-BY-4.0</a>, für die App umformatiert. Zauber, die nur im Spielerhandbuch stehen, sind nicht dabei.</p>`;zSp()}
 const zauH=(z,d,im,pm,wk)=>{const vb=pm&&z.g&&!im,vo=vb&&!!d.vb?.[z.id];const o=open.has('z:'+z.id),m=im||!!d.zb?.[z.id],k=/^Konz/.test(z.wd||'');return`<article class="za${m?' m':''}"><div class="zz"><button class="zn" data-a="open" data-i="z:${esc(z.id)}" aria-expanded="${o}"><span><b>${esc(z.n)}</b><small>${esc([z.s,z.za&&z.za.length<26?z.za:'',k?'Konzentration':'',z.r?'Ritual':'',z.eig?'eigener':'',im?'immer vorbereitet':''].filter(Boolean).join(', '))}</small></span>${STI}</button>${wk?z.g?`<button class="zp vb wk" data-a="wirk" data-i="${esc(z.id)}" aria-label="${esc(z.n)} wirken">Wirken</button>`:'':vb?`<button class="zp vb" data-a="vb" data-i="${esc(z.id)}" aria-pressed="${vo}" aria-label="${esc(z.n)} ${vo?'ist vorbereitet, antippen zum Entfernen':'vorbereiten'}">${vo?'✓':'Vor&shy;bereiten'}</button>`:pm&&!im?'':`<button class="zp" data-a="${im?'zim':'zb'}" data-i="${esc(z.id)}" aria-pressed="${m}" aria-label="${esc(z.n)} ${im?'ist immer vorbereitet':m?'aus meinen Zaubern nehmen':'zu meinen Zaubern'}">${m?'✓':'+'}</button>`}</div>${o?`<div class="zt"><dl>${[['Zeitaufwand',z.za],['Reichweite',z.re],['Komponenten',z.ko],['Dauer',z.wd],['Klassen',(z.k||[]).map(x=>KLA[x]?.[0]).join(', ')]].filter(x=>x[1]).map(([a,b])=>`<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl><div class="rt">${blks(z.t||'')}</div>${wk&&VB[d.kl]&&z.g&&!im?`<button data-a="vb" data-i="${esc(z.id)}">Nicht mehr vorbereiten</button> `:''}${(pm||wk&&!VB[d.kl])&&!im?`<button data-a="zb" data-i="${esc(z.id)}">Aus „${mNam(d)}“ entfernen</button> `:''}${z.eig?`<button data-a="zed" data-i="${esc(z.id)}">Zauber ändern</button>`:''}</div>`:''}</article>`};
+/* Gesperrt bleiben Suchen und Lesen, alles andere verschwindet */
+const zSp=()=>{if(fremd())for(const e of $('zl')?.querySelectorAll('[data-a=wirk],[data-a=vb],[data-a=zb],[data-a=zim],[data-a=pl],[data-a=zed],[data-a=zneu]')||[])e.remove();for(const e of $('zl')?.querySelectorAll('[data-a=zd]')||[])e.disabled=fremd()};
 $('zq').addEventListener('input',zlist);$('zq').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur()});
 $('main').addEventListener('change',e=>{if(e.target.id==='zk'){zk=e.target.value;zlist()}});
 
@@ -114,9 +117,10 @@ function grundD(neu){const d=bog();show(neu?'Charakterbogen anlegen':'Grunddaten
 function ukF(v){const k=$('bkl').value,L=Object.keys(DAT?.m[k]?.u||{}),frei=v&&!L.includes(v),f=x=>{$('bukl').parentElement.hidden=!x};$('buk_').innerHTML=`<label class="f">${UKN[k]||'Unterklasse'}<select id="buk"><option value="">Noch keine</option>${L.map(n=>`<option${n===v?' selected':''}>${n}</option>`).join('')}<option value="-"${frei?' selected':''}>Andere, selbst eintragen</option></select></label>${tf('bukl','Name',frei?v:'')}<p class="sub">Fertige Texte gibt es nur für die Auswahl hier. Merkmale von anderen könnt ihr selbst eintragen.</p>`;f(frei);$('buk').onchange=e=>f(e.target.value==='-')}
 const rast=(p,d,k)=>{for(const x of plaetze(d))if(!k||d.kl==='hexenmeister')p.slu={...p.slu,[x.g]:0};for(const x of auto_(d))if(!k||x.s)p.aru={...p.aru,[x.k]:0};if(d.res)p.res=d.res.map(r=>!k||r.k?{...r,u:0}:r);return p};
 Object.assign(A,{
- area:d=>{grp_(false);area=d.i;if(me!=='dm')held='';try{localStorage.setItem('gi-ar',area)}catch{}render();scrollTo(0,0)},werd:()=>werD(),
- hwahl:d=>{held=d.i;zk='';render()},
- bogneu:()=>grundD(true),bgrund:()=>grundD(false),
+ area:d=>{grp_(false);area=d.i;if(me!=='dm')held='';if(!['held','zaub'].includes(area))hEd='';try{localStorage.setItem('gi-ar',area)}catch{}render();scrollTo(0,0)},werd:()=>werD(),
+ hedit:()=>{hEd=fremd()?wer():'';render()},
+ hwahl:d=>{if(held!==d.i)hEd='';held=d.i;zk='';render()},
+ bogneu:()=>{if(me==='dm')hEd=wer();grundD(true)},bgrund:()=>grundD(false),
  bgrunds:()=>{const d=bog(),neu=mode.neu,kl=$('bkl').value,tpm=zahl('btpm',1,999,0);if(!tpm)return toast('Trag deine maximalen Trefferpunkte ein.');
   const p={kl,st:zahl('bst',1,20,1),tpm,rk:zahl('brk',1,40,0),ukl:$('buk').value==='-'?$('bukl').value.trim():$('buk').value,volk:$('bvolk').value.trim(),hg:$('bhg').value.trim(),bew:zahl('bbew',0,60,9),ini:zahl('bini',-10,20,0)};
   if(neu){p.ab=abL();p.tp=tpm}else p.tp=Math.min(d.tp??tpm,tpm);

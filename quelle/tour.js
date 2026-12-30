@@ -6,7 +6,7 @@ const TOUR=[
  ['inv','.bag .it','Ansehen und weitergeben','Antippen zeigt, was der Gegenstand kann. Gedrückt halten und ziehen gibt ihn an andere weiter.'],
  ['inv','#tabs [data-h=kom]','Alle Gegenstände','Hier steht alles, was es in eurer Welt gibt. Im Ordner „Geheim“ bereitest du Dinge vor, die noch niemand sehen soll.','dm'],
  ['held','#fuss [data-i=held]','Charakter','Trefferpunkte, Zauberplätze und Fähigkeiten. − verbraucht eins, + gibt eins zurück. „Lange Rast“ füllt alles auf. Oben kannst du dir auch die Bögen der anderen ansehen.','sp'],
- ['held','#fuss [data-i=held]','Charakter','Oben wählst du, wessen Bogen du siehst. Hier stehen Trefferpunkte, Zauberplätze und Fähigkeiten, und du kannst alles ändern.','dm'],
+ ['held','#fuss [data-i=held]','Charakter','Oben wählst du, wessen Bogen du siehst. Hier stehen Trefferpunkte, Zauberplätze und Fähigkeiten. Zum Ändern tippst du erst auf „Bearbeiten“.','dm'],
  ['zaub','#fuss [data-i=zaub]','Zauber','Such dir deine Zauber zusammen und lies sie nach. „Wirken“ zieht den Zauberplatz gleich ab.'],
  ['not','#fuss [data-i=not]','Notizen','Haltet fest, was passiert ist und wen ihr getroffen habt. Unter „Privat“ liest nur du mit.'],
  ['reg','#fuss [data-i=reg]','Regeln','Eure Hausregeln zum Nachlesen.'],
