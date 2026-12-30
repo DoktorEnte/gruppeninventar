@@ -14,7 +14,7 @@ if(c){store('gi-code',c);
   if(frisch){store('gi-link',location.hash);if(who)store(je('gi-me'),who)}}
 addEventListener('hashchange',()=>location.reload());
 const link=id=>location.origin+location.pathname+'#'+code+(kamp?'~'+kamp:'')+(id?'.'+id:'');
-let db=null,fs0=null,da=false;const H=new Map;
+let db=null,fs0=null,da=false;const H=new Map,N=new Map;
 if(/^[A-Za-z0-9]{20,}$/.test(code)&&window.GI_CONFIG?.projectId){
   firebase.initializeApp(GI_CONFIG);const fs=fs0=firebase.firestore();
   /* Hing die Verbindung zuletzt, nimmt die App einen Tag lang den einfacheren Übertragungsweg */
@@ -37,10 +37,11 @@ if(/^[A-Za-z0-9]{20,}$/.test(code)&&window.GI_CONFIG?.projectId){
   const enc=async o=>{const iv=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await key,new TextEncoder().encode(JSON.stringify(o)))),a=new Uint8Array(12+c.length);a.set(iv);a.set(c,12);return b64(a)};
   const dec=async v=>{const a=un(v);return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:a.subarray(0,12)},await key,a.subarray(12))))};
   const bare=({geh,...d})=>d;
+  /* Neu gewählte Bilder warten hier, bis der Gegenstand gespeichert wird: offen in ihrem eigenen Dokument, bei geheimen nur verschlüsselt */
   const itemDoc=id=>({
     set:async d=>{const b=fs.batch(),h=H.get(id);
       if(d.geh){if(!key)throw{code:'permission-denied'};
-        const big=h?.big||(d.img?(await meta.doc('bild-'+d.img).get()).data()?.d:'')||'',ref=h?.ref||meta.doc('g-'+items.neu());
+        const big=N.get(d.img)||(h&&h.d.img===d.img&&h.big)||(d.img?(await meta.doc('bild-'+d.img).get()).data()?.d:'')||'',ref=h?.ref||meta.doc('g-'+items.neu());
         /* Alte Protokolleinträge mit diesem Namen wandern mit in den geheimen Teil, außer ein sichtbarer Gegenstand heißt genauso */
         const log=[...(h?.log||[])];if(!h)for(const n of new Set([d.name,...(d.old||[])])){if((await items.where('name','==',n).get()).docs.some(x=>x.id!==id))continue;
           (await log_.where('item','==',n).get()).docs.slice(0,200).forEach(x=>{log.push([x.id,x.data()]);b.delete(x.ref)})}
@@ -49,7 +50,7 @@ if(/^[A-Za-z0-9]{20,}$/.test(code)&&window.GI_CONFIG?.projectId){
         /* Das offene Bild muss mit weg, außer ein sichtbarer Gegenstand zeigt dasselbe */
         if(d.img&&!(await items.where('img','==',d.img).get()).docs.some(x=>x.id!==id))b.delete(meta.doc('bild-'+d.img));
         await b.commit();H.set(id,{...o,ref})}
-      else{b.set(items.doc(id),bare(d));if(h){b.delete(h.ref);if(h.big&&d.img)b.set(meta.doc('bild-'+d.img),{d:h.big});(h.log||[]).forEach(([i,x])=>b.set(log_.doc(i),x))}
+      else{const nb=N.get(d.img);if(nb&&!h)b.set(meta.doc('bild-'+d.img),{d:nb});b.set(items.doc(id),bare(d));if(h){b.delete(h.ref);const hb=nb||(h.d.img===d.img&&h.big);if(hb&&d.img)b.set(meta.doc('bild-'+d.img),{d:hb});(h.log||[]).forEach(([i,x])=>b.set(log_.doc(i),x))}
         await b.commit();H.delete(id)}},
     delete:async()=>{const b=fs.batch(),h=H.get(id);b.delete(items.doc(id));if(h)b.delete(h.ref);await b.commit();H.delete(id)}});
   const listenItems=(n,e)=>{let P=null,G=null,run=0;const seen=new Map;
@@ -64,7 +65,7 @@ if(/^[A-Za-z0-9]{20,}$/.test(code)&&window.GI_CONFIG?.projectId){
   db={doc:p=>{const[k,i]=p.split('/');return k==='items'?itemDoc(i):samm(k).doc(i)},
     /* In meta liegen auch die großen Bilder, die werden erst beim Aufklappen geholt */
     collection:k=>({onSnapshot:(n,e)=>k==='items'?listenItems(n,e):k==='meta'?listen(meta.doc('runde'),d=>n({docs:d.exists?[{id:'runde',data:()=>d.data()}]:[],metadata:d.metadata}),e):listen(samm(k),n,e)}),
-    bild:async k=>[...H.values()].find(h=>h.big&&h.d.img===k)?.big||(await meta.doc('bild-'+k).get()).data()?.d,
+    bild:async k=>N.get(k)||[...H.values()].find(h=>h.big&&h.d.img===k)?.big||(await meta.doc('bild-'+k).get()).data()?.d,
     bogen:(id,n,e)=>listen(meta.doc('bogen-'+id),d=>n(d.data(),d.metadata.fromCache),e),
     bogenSet:(id,d,ganz)=>meta.doc('bogen-'+id).set(d,ganz?{}:{merge:true}),
     zauber:(n,e)=>listen(meta.where('z','==',1),s=>n(new Map(s.docs.map(d=>[d.id.slice(2),d.data()]))),e),
@@ -78,7 +79,7 @@ if(/^[A-Za-z0-9]{20,}$/.test(code)&&window.GI_CONFIG?.projectId){
 const zuf=(n,z)=>Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>z[b%z.length]).join('');
 window.GI={code,kamp,kid:()=>zuf(10,'abcdefghijkmnpqrstuvwxyz23456789'),
   /* Beim Anlegen entsteht der Schlüssel der Spielleitung für die neue Kampagne, er steht nur auf diesem Gerät und in deren Link */
-  wechsel:async(i,neu)=>{if(neu){store('gi-dm~'+i,zuf(22,'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_').slice(0,21)+'A');store('gi-me~'+i,'dm');store('gi-ar','inv')}store('gi-kamp',i);if(da)await Promise.race([fs0.waitForPendingWrites(),new Promise(r=>setTimeout(r,3000))]);location.reload()},link:id=>link(id)+(id==='dm'&&dmk?'.'+dmk:''),dm:!!dmk,bild:k=>db?db.bild(k):Promise.reject()};
+  wechsel:async(i,neu)=>{if(neu){store('gi-dm~'+i,zuf(22,'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_').slice(0,21)+'A');store('gi-me~'+i,'dm');store('gi-ar','inv')}store('gi-kamp',i);if(da)await Promise.race([fs0.waitForPendingWrites(),new Promise(r=>setTimeout(r,3000))]);location.reload()},link:id=>link(id)+(id==='dm'&&dmk?'.'+dmk:''),dm:!!dmk,bildNeu:(k,d)=>{N.set(k,d)},bild:k=>db?db.bild(k):Promise.reject()};
 window.claude={use:async()=>db};
 /* Verbindung: iPhones trennen sie im Hintergrund, ohne dass die App es merkt. Darum nach einer Pause frisch verbinden,
    und wenn beim Start nichts kommt, erst neu verbinden, dann einmal neu laden. */

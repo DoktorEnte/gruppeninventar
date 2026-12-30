@@ -4,7 +4,7 @@ let KL=null,kAlt=false;
 const kId=()=>window.GI?.kamp||'haupt',kN=i=>KL?.[i]?.n||(i==='haupt'?'Erste Kampagne':'Kampagne');
 const kList=()=>[['haupt',{at:0,...KL?.haupt}],...Object.entries(KL||{}).filter(([i,k])=>i!=='haupt'&&(!k.weg||i===kId())).sort((a,b)=>a[1].at-b[1].at)];
 const kKopf=()=>{const b=$('kam');b.hidden=!db?.kamps||!KL;if(!b.hidden)b.firstChild.textContent=kN(kId())};
-const kLad=()=>{if(!db?.kamps||KL)return;db.kamps((l,c)=>{if(!l&&c)return;KL=l||{};kKopf();if(mode?.k==='kamp'&&dlg.open)kampD()},()=>{})};
+const kLad=()=>{if(!db?.kamps||kAlt)return;kAlt=true;db.kamps((l,c)=>{if(!l&&c)return;KL=l||{};kKopf();standMerk();if(mode?.k==='kamp'&&dlg.open)kampD()},()=>{})};
 const kampD=()=>show('Kampagnen',`<p>Jede Kampagne hat eigene Charaktere, Gegenstände, Zauberauswahl und Regeln.</p><div class="wer">${kList().map(([i,k])=>`<div class="kz"><button data-a="kgeh" data-i="${i}" aria-pressed="${i===kId()}"><b>${esc(kN(i))}</b>${i===kId()?'<small>gerade offen</small>':''}</button><button class="stift" data-a="kname" data-i="${i}" aria-label="${esc(kN(i))} umbenennen">${PEN}</button></div>`).join('')}</div><button class="addl" data-a="kneu">Neue Kampagne</button>`,{k:'kamp'});
 Object.assign(A,{
  kamps:()=>kampD(),
