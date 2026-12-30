@@ -28,12 +28,16 @@ if(/^[A-Za-z0-9]{20,}$/.test(code)&&window.GI_CONFIG?.projectId){
   const itemDoc=id=>({
     set:async d=>{const b=fs.batch(),h=H.get(id);
       if(d.geh){if(!key)throw{code:'permission-denied'};
-        const big=h?.big||(d.img?(await meta.doc('bild-'+d.img).get()).data()?.d:'')||'',ref=h?.ref||meta.doc('g-'+items.doc().id),o={id,d:bare(d),big};
+        const big=h?.big||(d.img?(await meta.doc('bild-'+d.img).get()).data()?.d:'')||'',ref=h?.ref||meta.doc('g-'+items.doc().id);
+        /* Alte Protokolleinträge mit diesem Namen wandern mit in den geheimen Teil, außer ein sichtbarer Gegenstand heißt genauso */
+        const log=[...(h?.log||[])];if(!h)for(const n of new Set([d.name,...(d.old||[])])){if((await items.where('name','==',n).get()).docs.some(x=>x.id!==id))continue;
+          (await root.collection('log').where('item','==',n).get()).docs.slice(0,200).forEach(x=>{log.push([x.id,x.data()]);b.delete(x.ref)})}
+        const o={id,d:bare(d),big,log};
         b.set(ref,{g:1,v:await enc(o)});b.delete(items.doc(id));
         /* Das offene Bild muss mit weg, außer ein sichtbarer Gegenstand zeigt dasselbe */
         if(d.img&&!(await items.where('img','==',d.img).get()).docs.some(x=>x.id!==id))b.delete(meta.doc('bild-'+d.img));
         await b.commit();H.set(id,{...o,ref})}
-      else{b.set(items.doc(id),bare(d));if(h){b.delete(h.ref);if(h.big&&d.img)b.set(meta.doc('bild-'+d.img),{d:h.big})}
+      else{b.set(items.doc(id),bare(d));if(h){b.delete(h.ref);if(h.big&&d.img)b.set(meta.doc('bild-'+d.img),{d:h.big});(h.log||[]).forEach(([i,x])=>b.set(root.collection('log').doc(i),x))}
         await b.commit();H.delete(id)}},
     delete:async()=>{const b=fs.batch(),h=H.get(id);b.delete(items.doc(id));if(h)b.delete(h.ref);await b.commit();H.delete(id)}});
   const listenItems=(n,e)=>{let P=null,G=null,run=0;const seen=new Map;
