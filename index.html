@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8">
 <title>Abenteuerbuch</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="fassung" content="235ccfd0c00e"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#a51c2c">
+<meta name="fassung" content="e351982f11dd"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#a51c2c">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Abenteuerbuch">
 <link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Grenze+Gotisch:wght@600&display=swap" rel="stylesheet">
 <style>
@@ -22,7 +22,7 @@ h1{font-size:clamp(34px,6vw,48px)}h2{font-size:30px}h3{font-size:25px}p{margin:0
 .w{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
 .top{background:var(--red);color:#fff}
 .top .w{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;padding-block:18px 6px}
-.top h1{margin-right:auto}
+.tt{margin-right:auto;flex:1 1 0;min-width:0}.top #kam{display:flex;align-items:center;gap:4px;max-width:100%;min-height:36px;margin:0 0 -6px -8px;padding:0 8px;background:none;font-size:16px}#kam[hidden]{display:none!important}#kam span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#kam svg{width:18px;height:18px;flex:none}.kz{display:flex;gap:6px}.kz>button:first-child{flex:1;display:block}.kz small{display:block;color:var(--soft)}.kz [aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--act)}
 .top label{display:flex;gap:8px;align-items:center}
 .top select,.top button{background:var(--deep);color:#fff;border:0;border-radius:8px;min-height:44px;padding:0 12px;max-width:190px}
 .top option{background:#7d1120;color:#fff}
@@ -151,7 +151,7 @@ main{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}body>#toast{bo
 .zau .sort{display:flex}.zau .sort button{flex:1}.zkl{margin:12px 0}.zg{margin-top:14px}.zgk{display:flex;align-items:center;gap:10px;min-height:44px}.zgk h3{flex:1}.za{background:var(--bg);border-radius:10px;margin-top:6px}.zz{display:flex;align-items:stretch}.zn{flex:1;display:flex;align-items:center;gap:8px;text-align:left;background:none;min-height:56px;padding:8px 6px 8px 14px;line-height:1.25}.zn span{flex:1;overflow-wrap:anywhere}.zn small{display:block;color:var(--soft);font-size:14px}.zn svg{width:20px;height:20px;flex:none;color:var(--soft)}.zn[aria-expanded=true] svg{transform:rotate(180deg)}.zp{flex:none;width:52px;padding:0;background:none;color:var(--act);font-size:26px;font-weight:700}.zp[aria-pressed=true]{color:var(--onact)}.zp[aria-pressed=true]{background:var(--act);border-radius:0 10px 10px 0}.zp.vb{width:92px;font-size:15px;line-height:1.15;hyphens:manual}.zp.vb[aria-pressed=true]{font-size:26px;width:52px}.vbz{margin:14px 2px 0}.vbz b{font-size:20px}.zuviel b{color:var(--bad)}.zt{padding:0 14px 14px}.zt .rt{padding:10px 0}.zt dl{margin:0;display:grid;gap:3px;padding-top:8px;border-top:1px solid var(--line)}.zt dl div{display:flex;gap:10px}.zt dt{flex:0 0 108px;color:var(--soft)}.zt dd{margin:0;flex:1}.quel{margin-top:20px;font-size:14px}.quel a{color:inherit}
 .note{background:var(--slot);border-radius:10px;padding:12px 16px;margin-bottom:18px}
 </style></head><body>
-<div class="top"><div class="w"><h1>Abenteuerbuch</h1>
+<div class="top"><div class="w"><div class="tt"><h1>Abenteuerbuch</h1><button id="kam" data-a="kamps" aria-label="Kampagne wechseln" hidden><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg></button></div>
 <button id="gbtn" aria-expanded="false" aria-controls="grp">Gruppe</button></div><div class="w" id="grp" hidden><div id="gl"></div><label class="du">Du bist <select id="me"></select></label></div></div>
 <nav aria-label="Taschen"><div class="w" id="tabs"></div></nav>
 <main class="w"><p class="note" id="status" role="status">Taschen werden geöffnet …</p><input id="kq" type="search" placeholder="Gegenstand suchen" aria-label="Gegenstand suchen" autocomplete="off" autocorrect="off" enterkeyhint="search" hidden><input id="zq" type="search" placeholder="Zauber suchen" aria-label="Zauber suchen" autocomplete="off" autocorrect="off" enterkeyhint="search" hidden><div id="main"></div></main>
@@ -159,7 +159,7 @@ main{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}body>#toast{bo
 <div id="dock" hidden></div>
 <dialog id="dlg"><div id="dc"></div></dialog>
 <div id="toast" role="status" hidden></div>
-<script src="firebase-app-compat.js"></script><script src="firebase-firestore-compat.js"></script><script src="config.js"></script><script src="adapter.js?v=235ccfd0c00e"></script>
+<script src="firebase-app-compat.js"></script><script src="firebase-firestore-compat.js"></script><script src="config.js"></script><script src="adapter.js?v=e351982f11dd"></script>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -179,7 +179,7 @@ const COL=['#0b6b75','#c2571a','#5b3a8c','#2f5fa8','#8a6a00','#b03a78','#3f6b2a'
 const farb=c=>/^#[0-9a-f]{6}$/.test(c?.farb||'')?c.farb:COL[c?.color%8]||COL[0];
 /* Bilder der Charaktere als Stilregeln, ring: Bild bringt seinen Rand schon mit */
 const tkS=new Map,tkK=c=>{const u=c?.bild;if(!/^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(u||''))return'';if(!tkS.has(u)){tkS.set(u,'tk-'+tkS.size);css.sheet.insertRule(`.${tkS.get(u)}{background-image:url("${u}")}`,css.sheet.cssRules.length)}return tkS.get(u)};
-const crest=(h,c)=>h!=='truhe'&&tkK(c)?`<i class="crest tk ${tkK(c)}${c.ring?'':' rd'}" style="--f:${farb(c)}" aria-hidden="true"></i>`:h==='truhe'?`<svg class="crest" viewBox="0 0 28 33" aria-hidden="true"><path fill="#5a3218" d="M2 13C2 6 6 4 14 4s12 2 12 9v15H2z"/><path fill="#8d5429" d="M2 13C2 6 6 4 14 4s12 2 12 9z"/><path fill="#f3cf63" d="M2 13h24v3H2zM11 12h6v8h-6z"/></svg>`:`<svg class="crest" viewBox="0 0 28 33" aria-hidden="true"><path fill="${farb(c)}" stroke="#fff" stroke-width="2" d="M2 2h24v15c0 7-6 12-12 15C8 29 2 24 2 17z"/><text x="14" y="21" text-anchor="middle" font-size="15" font-weight="700" fill="#fff" font-family="Alegreya Sans,sans-serif">${esc([...String(c.name||'?')][0].toUpperCase())}</text></svg>`;
+const crest=(h,c)=>h!=='truhe'&&tkK(c)?`<i class="crest tk ${tkK(c)}${c.ring?'':' rd'}" style="--f:${farb(c)}" aria-hidden="true"></i>`:h==='truhe'?`<svg class="crest" viewBox="0 0 28 33" aria-hidden="true"><path fill="#5a3218" d="M2 13C2 6 6 4 14 4s12 2 12 9v15H2z"/><path fill="#8d5429" d="M2 13C2 6 6 4 14 4s12 2 12 9z"/><path fill="#f3cf63" d="M2 13h24v3H2zM11 12h6v8h-6z"/></svg>`:`<svg class="crest tk" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24" fill="${farb(c)}"/><circle cx="24" cy="24" r="21" fill="#d9d2c8"/><path fill="#17120f" d="M24 7.500c-5.900 0-9 4.300-9 10 0 4.300 1.700 8 4.500 10.100v3.200c-5.900 1.500-10.800 4-13 8.200A21 21 0 0 0 24 45a21 21 0 0 0 17.500-6c-2.200-4.200-7.100-6.700-13-8.200v-3.200c2.800-2.100 4.500-5.800 4.500-10.100 0-5.700-3.100-10-9-10z"/></svg>`;
 
 /* Speicher: ein Dokument pro Stapel; over = eigene, noch nicht bestätigte Änderungen */
 let db=null,ready=false,dead=false;
@@ -187,6 +187,8 @@ const base={chars:new Map,items:new Map,inv:new Map,log:new Map,meta:new Map},go
 const get=p=>{if(over.has(p))return over.get(p);const[c,i]=p.split('/');return base[c].get(i)||null};
 const all=c=>{const m=new Map(base[c]);for(const[p,d]of over){const[k,i]=p.split('/');if(k===c)d?m.set(i,d):m.delete(i)}return c==='items'&&!dmOn()?[...m].filter(x=>!x[1].geh):[...m]};
 /* Geheime Gegenstände (geh) gibt es nur mit dem Schlüssel der Spielleitung, und nur solange oben „Spielleitung“ gewählt ist */
+/* Was ein Gerät sich merkt, gilt je Kampagne */
+const LS=k=>k+(window.GI?.kamp?'~'+GI.kamp:'');
 const dmOn=()=>me==='dm'&&!!window.GI?.dm;
 const put=(p,d)=>{over.set(p,d);if(!busy.has(p))flush(p)};
 async function flush(p){busy.add(p);
@@ -212,7 +214,7 @@ let tt;function toast(m,u){const t=$('toast');t.textContent='';const s=document.
 
 /* Zustand */
 let tipOff=false,sort='art',kurz=false,me='',sel='all',logS=0,drag=null;
-try{me=localStorage.getItem('gi-me')||'';const o=localStorage.getItem('gi-sort');if(o==='zeit')sort=o;kurz=(localStorage.getItem('gi-kurz')??(o==='kurz'?'1':''))==='1';tipOff=!!localStorage.getItem('gi-tip')}catch{}
+try{me=localStorage.getItem(LS('gi-me'))||'';const o=localStorage.getItem('gi-sort');if(o==='zeit')sort=o;kurz=(localStorage.getItem('gi-kurz')??(o==='kurz'?'1':''))==='1';tipOff=!!localStorage.getItem('gi-tip')}catch{}
 const S=()=>get('meta/runde')?.session||1;
 /* Die Kennung einer Session bleibt gleich, ihr Name ist frei wählbar */
 const SN=id=>get('meta/runde')?.names?.[id]||'Session '+id;
@@ -223,8 +225,8 @@ const holder=h=>h==='truhe'?{name:'Gruppentruhe',...get('chars/truhe')}:get('cha
 const chestFull=()=>bag('truhe').length>0||COIN.some(([k])=>holder('truhe').coins?.[k]);
 const chest=()=>!!get('meta/runde')?.truhe||chestFull();
 /* Ausgeblendete Inventare: nur auf diesem Gerät, an den Daten ändert sich nichts */
-const hid=new Set;try{JSON.parse(localStorage.getItem('gi-hid')||'[]').forEach(h=>hid.add(h))}catch{}
-const setHid=(h,on)=>{on?hid.add(h):hid.delete(h);try{localStorage.setItem('gi-hid',JSON.stringify([...hid]))}catch{}};
+const hid=new Set;try{JSON.parse(localStorage.getItem(LS('gi-hid'))||'[]').forEach(h=>hid.add(h))}catch{}
+const setHid=(h,on)=>{on?hid.add(h):hid.delete(h);try{localStorage.setItem(LS('gi-hid'),JSON.stringify([...hid]))}catch{}};
 const holders=every=>[...(chest()?['truhe']:[]),...chars().map(c=>c[0]).filter(h=>every||!hid.has(h))];
 const nm=h=>h?holder(h)?.name||'Unbekannt':'';
 const cat=(id,f)=>get('items/'+id)||f||{name:'Unbekannt',type:'sonst'};
@@ -316,7 +318,7 @@ function regH(){if(!rgOn&&db?.regeln){rgOn=true;db.regeln((t,c)=>{if(t||!c){RG=t
  const f=fett,R=[];
  for(const z of(RG||'').split('\n')){if(z.startsWith('# ')){R.push([z.slice(2),'']);continue}if(R.length)R[R.length-1][1]+=z+'\n'}
  const all_=R.length&&R.every(([n])=>open.has('r:'+n));
- return`<div class="one reg"><div class="row kh"><div><h2>Hausregeln</h2><p class="sub">Tippe eine Regel an, um sie zu lesen.</p></div>${R.length?`<button data-a="regall">${all_?'Alle zuklappen':'Alle aufklappen'}</button>`:''}</div>${R.map(([n,b])=>{const o=open.has('r:'+n);return`<section class="bag"><h3><button data-a="open" data-i="r:${esc(n)}" aria-expanded="${o}"><span>${f(n)}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg></button></h3>${o?`<div class="rt">${blks(b)}</div>`:''}</section>`}).join('')||'<p class="empty">Hier stehen noch keine Hausregeln.</p>'}</div>`}
+ return`<div class="one reg"><div class="row kh"><div><h2>Hausregeln</h2><p class="sub">${R.length?'Tippe eine Regel an, um sie zu lesen.':''}</p></div>${me==='dm'&&db?.regelnSet?`<button data-a="rege">Bearbeiten</button>`:''}${R.length?`<button data-a="regall">${all_?'Alle zuklappen':'Alle aufklappen'}</button>`:''}</div>${R.map(([n,b])=>{const o=open.has('r:'+n);return`<section class="bag"><h3><button data-a="open" data-i="r:${esc(n)}" aria-expanded="${o}"><span>${f(n)}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg></button></h3>${o?`<div class="rt">${blks(b)}</div>`:''}</section>`}).join('')||'<p class="empty">Hier stehen noch keine Hausregeln.</p>'}${!R.length&&me==='dm'&&window.GI?.kamp?`<button class="addl" data-a="regk">Aus „${esc(kN('haupt'))}“ übernehmen</button>`:''}</div>`}
 const startH=`<div class="start"><svg viewBox="0 0 360 190" aria-hidden="true"><path fill="#e3b9bc" opacity=".45" d="M10 172h340v12H10z"/><path fill="#8d5429" d="M60 86c0-50 30-66 120-66s120 16 120 66z"/><path fill="#a96a38" d="M72 78c2-34 30-46 108-46v-6C96 26 66 40 66 78z"/><path fill="#5a3218" d="M60 86h240v88H60z"/><path fill="#46250f" d="M240 86h60v88h-60z"/><path fill="#f3cf63" d="M60 82h240v12H60zM84 32l16-7v149H84zM260 25l16 7v142h-16z"/><path fill="#d9a92f" d="M158 74h44v48l-22 12-22-12z"/><path fill="#46250f" d="M180 88a8 8 0 0 1 4 15v13h-8v-13a8 8 0 0 1 4-15z"/></svg><h2>Stell zuerst die Gruppe zusammen</h2><p>Leg für jeden Charakter eine Tasche an. Später findest du alle oben unter „Gruppe“. Danach kann jeder seine Sachen eintragen und mit den anderen tauschen.</p><button class="go" data-a="char">Charakter anlegen</button></div>`;
 /* Das Suchfeld steht außerhalb von #main, damit beim Neuzeichnen die Tastatur offen bleibt.
    Gesucht wird in Name, Art und Besitzer; nur wenn dort nichts passt, auch in den Beschreibungen. */
@@ -388,7 +390,7 @@ function coinGo(kind){const h=mode.h,to=kind==='cgive'?$('to').value:'',d=COIN.m
  ops.push(['chars/'+h,{...o,coins:mine}]);
  if(to){const t=holder(to),g={...t.coins};d.forEach(([k,,q])=>g[k]=(g[k]||0)+q);ops.push(['chars/'+to,{...t,coins:g}])}
  const m=d.map(x=>x[2]+' '+x[1]).join(', ');dlg.close();act(kind==='cin'?`${nm(h)} bekommt ${m}`:to?`${m} an ${nm(to)}`:`${nm(h)} gibt ${m} aus`,ops)}
-function charD(h){const c=h?holder(h):{color:chars().length%8};show(h?'Charakter ändern':'Neuer Charakter',`<label class="f">Name des Charakters<input id="cname" maxlength="40" value="${esc(c.name)}"></label><label class="f">Gespielt von<input id="cplayer" maxlength="40" value="${esc(c.player)}"></label><div class="cb"><span id="cvor">${crest(h||'neu',c)}</span><label class="btn">Bild wählen<input id="cbild" type="file" accept="image/*"></label><button data-a="bildx" id="cbx"${c.bild?'':' hidden'}>Entfernen</button></div><label class="f">Farbe<select id="ccol">${c.farb?'<option value="b" selected>Wie im Bild</option>':''}${['Petrol','Orange','Violett','Blau','Ocker','Pink','Moosgrün','Braun'].map((n,i)=>`<option value="${i}"${i===c.color&&!c.farb?' selected':''}>${n}</option>`).join('')}</select></label><div class="row"><button class="go" data-a="savechar">Speichern</button>${h?'<button class="bad" data-a="delchar">Charakter entfernen</button>':''}</div>`,{k:'char',h,b:{bild:c.bild,ring:c.ring,farb:c.farb}});if(!h)$('cname').focus();
+function charD(h){const c=h?holder(h):{color:(f=>f[Math.floor(Math.random()*f.length)])((x=>x.length?x:[...COL.keys()])([...COL.keys()].filter(i=>!chars().some(([,c])=>!c.farb&&c.color===i))))};show(h?'Charakter ändern':'Neuer Charakter',`<label class="f">Name des Charakters<input id="cname" maxlength="40" value="${esc(c.name)}"></label><label class="f">Gespielt von<input id="cplayer" maxlength="40" value="${esc(c.player)}"></label><div class="cb"><span id="cvor">${crest(h||'neu',c)}</span><label class="btn">Bild wählen<input id="cbild" type="file" accept="image/*"></label><button data-a="bildx" id="cbx"${c.bild?'':' hidden'}>Entfernen</button></div><label class="f">Farbe<select id="ccol">${c.farb?'<option value="b" selected>Wie im Bild</option>':''}${['Petrol','Orange','Violett','Blau','Ocker','Pink','Moosgrün','Braun'].map((n,i)=>`<option value="${i}"${i===c.color&&!c.farb?' selected':''}>${n}</option>`).join('')}</select></label><div class="row"><button class="go" data-a="savechar">Speichern</button>${h?'<button class="bad" data-a="delchar">Charakter entfernen</button>':''}</div>`,{k:'char',h,b:{bild:c.bild,ring:c.ring,farb:c.farb}});if(!h)$('cname').focus();
  const vor=()=>{const x={...c,bild:'',ring:0,farb:'',...mode.b,name:$('cname').value||'?',color:+$('ccol').value||0};if($('ccol').value!=='b')delete x.farb;$('cvor').innerHTML=crest('neu',x);$('cbx').hidden=!mode.b.bild};mode.vor=vor;$('ccol').onchange=vor;
  $('cbild').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const b=await tokn(f);if(mode?.k!=='char')return;mode.b=b;farbW();if(b.farb)$('ccol').insertAdjacentHTML('afterbegin','<option value="b" selected>Wie im Bild</option>');vor()}catch{toast('Dieses Bild lässt sich nicht öffnen.')}e.target.value=''}}
 const farbW=()=>{const o=$('ccol').querySelector('[value=b]');if(o){o.remove();$('ccol').value=holder(mode.h||'')?.color??0}};
@@ -473,7 +475,7 @@ let noClick=false;
 document.addEventListener('click',e=>{if(noClick)return;const b=e.target.closest('[data-a]');if(!b||!A[b.dataset.a])return;if(!ready)return toast('Der Speicher ist gerade nicht erreichbar.');A[b.dataset.a](b.dataset)});
 const grp_=on=>{$('grp').hidden=!on;$('gbtn').setAttribute('aria-expanded',on)};
 $('gbtn').onclick=()=>{if(ready)grp_($('grp').hidden)};
-const setMe=v=>{me=v;if(hid.has(me))setHid(me,false);try{localStorage.setItem('gi-me',me)}catch{}sel=me&&me!=='dm'?me:'all';grp_(false);render();scrollTo(0,0)};
+const setMe=v=>{me=v;if(hid.has(me))setHid(me,false);try{localStorage.setItem(LS('gi-me'),me)}catch{}sel=me&&me!=='dm'?me:'all';grp_(false);render();scrollTo(0,0)};
 $('me').onchange=e=>{e.target.blur();setMe(e.target.value)};
 /* Ohne persönlichen Link weiß die App nicht, wer davor sitzt, und fragt einmal */
 const werD=()=>show('Wer bist du?',`<p>Dann öffnet sich gleich deine Tasche. Ändern kannst du das später oben unter „Gruppe“.</p><div class="wer">${chars().map(([i,c])=>`<button data-a="ich" data-i="${esc(i)}">${crest(i,c)}<b>${esc(c.name)}</b></button>`).join('')}<button data-a="ich" data-i="dm"><b>Spielleitung</b></button></div>`,{k:'wer'});
@@ -686,6 +688,29 @@ Object.assign(A,{
 });
 function zauD(id){const z=EZ.get(id)||{n:$('zq').value.trim(),g:1,za:'1 Aktion',k:KLA[bog().kl]?.[3]?[bog().kl]:[]};show(id?'Zauber ändern':'Eigener Zauber',`<div class="row"><label class="f" style="flex:2 1 160px">Name<input id="zn" maxlength="80" value="${esc(z.n)}"></label><label class="f">Grad<select id="zg">${[0,1,2,3,4,5,6,7,8,9].map(g=>`<option value="${g}"${g===z.g?' selected':''}>${g||'Zaubertrick'}</option>`).join('')}</select></label></div><label class="f">Was macht der Zauber?<textarea id="zt" maxlength="6000">${esc(z.t)}</textarea></label><div class="row">${tf('zza','Zeitaufwand',z.za)}${tf('zre','Reichweite',z.re)}</div><div class="row">${tf('zwd','Dauer',z.wd)}${tf('zko','Komponenten',z.ko,'V, G, M')}</div>${tf('zs','Schule',z.s)}<label class="ck"><input id="zr" type="checkbox"${z.r?' checked':''}> Ritual</label><h3>Klassen</h3><div class="cks2">${Object.entries(KLA).filter(x=>x[1][3]).map(([k,x])=>`<label class="ck"><input type="checkbox" data-kl="${k}"${z.k?.includes(k)?' checked':''}> ${x[0]}</label>`).join('')}</div><p class="sub">Alle in der Runde können ihn danach in „Alle Zauber“ finden.</p><button class="go" data-a="zsave">${id?'Speichern':'Eintragen'}</button>${id?'<button class="bad" data-a="zdel">Zauber löschen</button>':''}`,{k:'zau',id})}
 
+/* Kampagnen: jede hat eigene Charaktere, Gegenstände, Taschen, Regeln, Bögen und einen eigenen Schlüssel der Spielleitung.
+   Die Liste steht in meta/kampagnen {l:{<Kennung>:{n:Name,at,weg}}}, "haupt" ist die erste Kampagne. */
+let KL=null,kAlt=false;
+const kId=()=>window.GI?.kamp||'haupt',kN=i=>KL?.[i]?.n||(i==='haupt'?'Erste Kampagne':'Kampagne');
+const kList=()=>[['haupt',{at:0,...KL?.haupt}],...Object.entries(KL||{}).filter(([i,k])=>i!=='haupt'&&(!k.weg||i===kId())).sort((a,b)=>a[1].at-b[1].at)];
+const kKopf=()=>{const b=$('kam');b.hidden=!db?.kamps||!KL;if(!b.hidden)b.firstChild.textContent=kN(kId())};
+const kLad=()=>{if(!db?.kamps||KL)return;db.kamps((l,c)=>{if(!l&&c)return;KL=l||{};kKopf();if(mode?.k==='kamp'&&dlg.open)kampD()},()=>{})};
+const kampD=()=>show('Kampagnen',`<p>Jede Kampagne hat eigene Charaktere, Gegenstände, Zauberauswahl und Regeln.</p><div class="wer">${kList().map(([i,k])=>`<div class="kz"><button data-a="kgeh" data-i="${i}" aria-pressed="${i===kId()}"><b>${esc(kN(i))}</b>${i===kId()?'<small>gerade offen</small>':''}</button><button class="stift" data-a="kname" data-i="${i}" aria-label="${esc(kN(i))} umbenennen">${PEN}</button></div>`).join('')}</div><button class="addl" data-a="kneu">Neue Kampagne</button>`,{k:'kamp'});
+Object.assign(A,{
+ kamps:()=>kampD(),
+ kgeh:d=>{if(d.i===kId())return dlg.close();GI.wechsel(d.i==='haupt'?'':d.i)},
+ kneu:()=>{show('Neue Kampagne','<label class="f">Name der Kampagne<input id="kn" maxlength="50" placeholder="Zum Beispiel Die verlorene Mine"></label><p class="sub">Sie startet leer. Wer sie anlegt, ist dort die Spielleitung. An der jetzigen Kampagne ändert sich nichts.</p><button class="go" data-a="kneus">Kampagne anlegen</button>',{k:'kneu'});$('kn').focus()},
+ kneus:async d=>{const n=$('kn').value.trim();if(!n)return toast('Gib der Kampagne einen Namen.');const b=dc.querySelector('[data-a=kneus]');b.disabled=true;
+  try{const i=GI.kid();await db.kampSet(i,{n,at:Date.now()});GI.wechsel(i,true)}catch{b.disabled=false;toast('Nicht gespeichert. Prüfe die Verbindung und versuch es noch einmal.')}},
+ kname:d=>show('Kampagne umbenennen',`<label class="f">Name der Kampagne<input id="kn" maxlength="50" value="${esc(kN(d.i))}"></label><button class="go" data-a="knames">Speichern</button>${d.i==='haupt'||d.i===kId()?'':'<button class="bad" data-a="kweg">Aus der Liste nehmen</button>'}`,{k:'kname',i:d.i}),
+ knames:()=>{const n=$('kn').value.trim(),{i}=mode;if(!n)return toast('Gib der Kampagne einen Namen.');dlg.close();db.kampSet(i,{n}).catch(()=>toast('Nicht gespeichert. Prüfe die Verbindung und versuch es noch einmal.'))},
+ kweg:()=>{const{i}=mode,n=kN(i);dlg.close();db.kampSet(i,{weg:1}).catch(()=>{});toast(`${n} ist aus der Liste`,()=>{db.kampSet(i,{weg:0}).catch(()=>{});toast('Rückgängig gemacht')})},
+ rege:()=>show('Hausregeln bearbeiten',`<p class="sub">Eine Zeile mit <b># </b> am Anfang ist eine neue Regel. <b>## </b> macht eine Zwischenüberschrift, <b>- </b> einen Punkt in einer Liste und <b>**Wort**</b> fette Schrift.</p><label class="f"><textarea id="rt" class="gross" maxlength="200000" aria-label="Hausregeln" placeholder="# Name der Regel&#10;Was gilt bei euch?"></textarea></label><button class="go" data-a="reges">Speichern</button>`,{k:'rege',alt:RG||''})||($('rt').value=RG||''),
+ reges:()=>{let t=$('rt').value.trim();const alt=mode.alt;if((RG||'')!==alt)return toast('Die Regeln wurden gerade woanders geändert. Kopiere deinen Text und öffne sie neu.');if(t&&!t.startsWith('# '))t='# Allgemein\n'+t;dlg.close();rSet(t);toast('Hausregeln gespeichert',()=>{rSet(alt);toast('Rückgängig gemacht')})},
+ regk:async()=>{try{const t=await db.regelnHaupt();if(!t)return toast('Dort stehen keine Hausregeln.');rSet(t);toast('Hausregeln übernommen',()=>{rSet('');toast('Rückgängig gemacht')})}catch{toast('Das hat nicht geklappt. Prüfe die Verbindung.')}}
+});
+const rSet=t=>{RG=t;draw();db.regelnSet(t).catch(()=>toast('Nicht gespeichert. Prüfe die Verbindung und versuch es noch einmal.'))};
+
 
 /* Start */
 const hot=window.claude?.hot;let back=null;
@@ -698,6 +723,7 @@ const st=m=>{$('status').textContent=m;$('status').hidden=!m};
  const late=setTimeout(()=>{if(!got.has('*'))st('Der Speicher antwortet noch nicht. Sobald die Verbindung steht, erscheinen die Taschen von selbst.');const b=document.createElement('button');b.textContent='Neu laden';b.style.cssText='display:block;margin-top:12px;background:var(--act);color:var(--onact)';b.onclick=()=>location.reload();$('status').append(b)},10000);
  try{db=await window.claude?.use('db')}catch{}
  if(!db){clearTimeout(late);st('Dieser Link ist unvollständig. Öffne noch einmal den Link, den dir die Spielleitung geschickt hat.');return}
+ kLad();
  for(const c of Object.keys(base)){let q=db.collection(c);if(c==='log')continue;
   q.onSnapshot(s=>{base[c]=new Map(s.docs.map(d=>[d.id,d.data()]));if(!s.metadata.fromCache)got.add(c);
    if(!ready&&got.size===4){ready=true;got.add('*');window.GI?.da?.();clearTimeout(late);st('');if(!back?.sel&&me&&me!=='dm'&&get('chars/'+me))sel=me;render();if(back)restore();if(!dlg.open&&chars().length&&me!=='dm'&&!get('chars/'+me))werD()}else draw()},

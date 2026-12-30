@@ -4,7 +4,7 @@ R=pathlib.Path(__file__).parent;s=(R/'index.html').read_text()
 def r(a,b):
     global s
     assert s.count(a)==1,(s.count(a),a[:100]); s=s.replace(a,b)
-r('/*HELD*/',(R/'held.js').read_text())
+r('/*HELD*/',(R/'held.js').read_text());r('/*KAMPAGNE*/',(R/'kampagne.js').read_text())
 s=re.sub(r'<meta name="claude:search"[^>]*>\n','',s)
 r('<link href="https://fonts.googleapis','''<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#a51c2c">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Abenteuerbuch">
