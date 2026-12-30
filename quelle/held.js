@@ -50,7 +50,7 @@ function heldH(){const v=vorH();if(v)return v;const id=wer(),c=holder(id),d=BG.g
  const f=t=>esc(t).replace(/\n/g,'<br>');
  return`${wahlH()}<div class="hk">${crest(id,c)}<div><h2>${esc(c.name)}</h2><p class="sub">${esc([`${kla(d)[0]}${d.ukl?` (${d.ukl})`:''} Stufe ${d.st||1}`,d.volk,d.hg].filter(Boolean).join(', '))}</p></div><button class="stift" data-a="bgrund" aria-label="Grunddaten ändern">${PEN}</button></div>
 <div class="board held">
-<section class="bag stand"><h3>Trefferpunkte</h3>
+<section class="bag stand fa" style="--f:${farb(c)}"><h3>Trefferpunkte</h3>
 <div class="tp${tp?'':' null'}"><button data-a="tp" data-d="-1" aria-label="Ein Trefferpunkt weniger">−</button><button class="tpz" data-a="tpd" aria-label="Schaden oder Heilung eintragen"><b>${tp}</b><span>von ${m}${d.tpt?` <em>+${d.tpt} temporär</em>`:''}</span></button><button data-a="tp" data-d="1" aria-label="Ein Trefferpunkt mehr">+</button></div>
 <div class="balk"><i style="width:${m?Math.round(tp/m*100):0}%"></i></div><button class="breit" data-a="tpd">Schaden oder Heilung eintragen</button>
 ${tp?'':`<div class="zl"><span>Todesrettung: Erfolge</span>${pips(3,3-(d.ts||0),'tod','ts','Erfolg')}</div><div class="zl"><span>Fehlschläge</span>${pips(3,3-(d.tf||0),'tod','tf','Fehlschlag')}</div>`}
