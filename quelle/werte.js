@@ -33,7 +33,7 @@ function wert(d,k){const A_=(a,m=99)=>[ABN[a],Math.min(m,ma(d,a)),moT(d,a),ma(d,
 const vtH=w=>w.v?`<em class="vt${w.v<0?' vn':''}">${VT(w.v)}</em>`:'';
 const UHR='<svg class="uhr" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7.500V12l3 2"/></svg>';
 const wzA=(k,w)=>`data-a="wz" data-i="${k}"${w.t?` title="Vorübergehend verändert"`:''} aria-label="${w.n} ${w.z}${w.v?', '+VT(w.v):''}${w.sx||''}${w.t?', vorübergehend verändert':''}, Zusammensetzung zeigen"`;
-const wzK=(d,k,n)=>{const w=wert(d,k),sc=k==='rk'&&(d.sc||d.sa);if(sc)w.sx=d.sc?', mit Schild':', Schild abgelegt';return`<button ${wzA(k,w)} class="${w.t?'zt_':''}"><b>${w.z}</b><span>${n||w.n}</span>${w.v?`<em class="va${w.v<0?' vn':''}" aria-hidden="true">${w.v>0?'▲':'▼'}</em>`:''}${sc?schK(!d.sc):''}${w.t?UHR:''}</button>`};
+const wzK=(d,k,n)=>{const w=wert(d,k),sc=k==='rk'&&(d.sc||d.sa);ng=k==='rk'&&ugR(d).length>0;if(sc)w.sx=d.sc?', mit Schild':', Schild abgelegt';if(ng)w.sx=(w.sx||'')+', nicht geübt';return`<button ${wzA(k,w)} class="${w.t?'zt_':''}${ng?' ng_':''}"><b>${w.z}</b><span>${ng?'<i aria-hidden="true">!</i> ':''}${n||w.n}</span>${w.v?`<em class="va${w.v<0?' vn':''}" aria-hidden="true">${w.v>0?'▲':'▼'}</em>`:''}${sc?schK(!d.sc):''}${w.t?UHR:''}</button>`};
 /* Alles Vorübergehende, das gerade zählt: [Wert, Stelle, Eintrag] */
 const zeitL=d=>[...(d.ra==='magier'&&!d.ro?[['rk',-1,{n:'Magierrüstung'}]]:[]),...zeitA(d).filter(x=>!x[2].o)];
 /* wie zeitL, auch mit dem, was gerade ausgeschaltet ist */
@@ -62,7 +62,7 @@ function wzR(){if(mode?.k!=='wert'||!$('wzs'))return;const d=wzB(),k=mode.w,w=we
  else if(k==='bew')Z.push({...T[0],i:'bew',f:()=>mf('wzb','Grundwert in Metern',d.bew)});else Z.push(...T);
  moA(d,k).forEach((x,i,l)=>{const neu=mode.neu&&i===l.length-1,id=neu?'neu':i;Z.push({n:x.n||(neu?'Neuer Eintrag':'Sonstiges'),z:wzV(k,x),t:x.t,...(neu?{}:{a:!x.o}),i:id,f:wzEin(x,id)})});
  const fremdT=zuW(d,k).map(([q,i,x])=>({n:x.n,z:wzV(q,x),s:'auf '+wert(d,q).n,t:1,a:!x.o,sw:q+':'+i})),rv=k[0]==='r'&&k[1]==='-'?moL(d,'rwa').filter(x=>x.v&&!x.t).map(x=>({n:x.n||'Sonstiges',z:VT(x.v),s:'gilt für alle Rettungswürfe'})):[];Z.push(...rv);
- $('wzs').innerHTML=`<b>${w.z}</b>${w.v?`<p>${vtH(w)} Wirf zwei W20, der ${w.v>0?'höhere':'niedrigere'} zählt.</p>`:VV.length?'<p>Vorteil und Nachteil heben sich auf.</p>':''}`;
+ $('wzs').innerHTML=`<b>${w.z}</b>${w.v?`<p>${vtH(w)} Wirf zwei W20, der ${w.v>0?'höhere':'niedrigere'} zählt.</p>`:VV.length?'<p>Vorteil und Nachteil heben sich auf.</p>':''}${k==='rk'&&ugR(d).length?`<p class="wfw">Nicht geübt mit ${esc(ugR(d).join(' und '))}: ${UGF}.</p>`:''}`;
  $('wzt').innerHTML=(Z.map(wzZ).join('')||'<p class="sub">Hier zählt nur, was du selbst einträgst.</p>')+(fremdT.length?`<h3 class="wyh">Darin enthalten</h3>${fremdT.map(wzZ).join('')}`:'');
  if(nur||mode.auf!=null){$('wzl').innerHTML='';return}
  const W=[...(k==='rk'&&!+d.sc&&!+d.sa?[['s','Schild']]:[]),['b','Bonus oder Abzug'],...(kannV(k)?[['v','Vorteil oder Nachteil']]:[]),...(k[1]==='-'&&grad(d,k).g<(k[0]==='r'?1:2)?[['g',`Vorübergehend ${grad(d,k).g?'Expertise':'geübt'}`]]:[])];

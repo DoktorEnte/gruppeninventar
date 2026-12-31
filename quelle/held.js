@@ -6,7 +6,7 @@ const FK=[['akr','Akrobatik','ges'],['ark','Arkane Kunde','int'],['ath','Athleti
 /* Klasse: Name, Trefferwürfel, geübte Rettungswürfe, Zauberattribut */
 const KLA={barbar:['Barbar',12,'sta kon'],barde:['Barde',8,'ges cha','cha'],druide:['Druide',8,'int wei','wei'],hexenmeister:['Hexenmeister',8,'wei cha','cha'],kaempfer:['Kämpfer',10,'sta kon'],kleriker:['Kleriker',8,'wei cha','wei'],magier:['Magier',6,'int wei','int'],moench:['Mönch',8,'sta ges'],paladin:['Paladin',10,'wei cha','cha'],schurke:['Schurke',8,'ges int'],waldlaeufer:['Waldläufer',10,'sta ges','wei'],zauberer:['Zauberer',6,'kon cha','cha'],andere:['Andere',8,'']};
 const ERS=['Nachteil bei Attributswürfen','Bewegungsrate halbiert','Nachteil bei Angriffs- und Rettungswürfen','Maximale Trefferpunkte halbiert','Bewegungsrate 0','Tod'];
-const TXT={atk:['Angriffe','Zum Beispiel: Kriegshammer +6, 1W8+4 Wucht']};
+const TXT={atk:['Weitere Angriffe','Zum Beispiel: Kriegshammer +6, 1W8+4 Wucht']};
 /* bt: Teil des Bogens. st = was man bis zur nächsten Session behalten muss, we = Werte, me = Merkmale */
 let bt='st',zfg='',zfr=false,zfk=false,area='inv',held='',zv='vorb',zk='',DAT=null,datL=0;
 try{const a=localStorage.getItem('gi-ar');if(['inv','held','zaub','reg','not'].includes(a))area=a}catch{}
@@ -89,6 +89,7 @@ ${tp?'':`<div class="zl"><span>Todesrettung: Erfolge</span>${pips(3,3-(d.ts||0),
 <div class="stz"><button class="insp" data-a="insp" role="switch" aria-checked="${!!d.insp}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.500 7 .8-5.200 4.800 1.400 7L12 17.600 5.800 21.100l1.400-7L2 9.300l7-.8z"/></svg>${d.insp?'Inspiriert':'Inspiration'}</button><button class="erc${er?' an':''}" data-a="open" data-i="erx" aria-expanded="${open.has('erx')}">${er?`Erschöpft ${er}`:'Erschöpfung'}</button><span class="zust">${zu.map(k=>`<button class="zu" data-a="open" data-i="c:${esc(k)}" aria-expanded="${open.has('c:'+k)}">${esc(DAT?.c.find(x=>slug(x.n)===k)?.n||k)}</button>`).join('')}<button data-a="zustd" aria-label="Zustände ändern">${zu.length?'+':'Zustand'}</button></span></div>
 ${open.has('erx')?`<div class="ers" role="group" aria-label="Erschöpfungsstufe">${[0,1,2,3,4,5,6].map(n=>`<button data-a="ers" data-d="${n}" aria-pressed="${n===er}" class="${n&&n<=er?'an':''}">${n}</button>`).join('')}</div>`:''}${er?`<p class="sub erz">Erschöpfung ${er}: ${ERS.slice(0,er).join(', ')}</p>`:''}
 ${zu.filter(k=>open.has('c:'+k)).map(k=>`<div class="rt">${blks(DAT?.c.find(x=>slug(x.n)===k)?.t||'')}</div>`).join('')}
+${atkH(d,id)}
 <div class="kt vk"><h4>${P.length?'Zauberplätze':'Vorräte'}</h4><button class="stift" data-a="slotd" data-i="" aria-label="Vorräte ändern">${PEN}</button></div>
 ${P.length?`${P.map(p=>`<div class="zl"><span>Grad ${p.g}</span>${pips(p.m,p.u,'pl',p.g,`Zauberplatz Grad ${p.g}`)}</div>`).join('')}`:''}
 ${au.length+(d.res||[]).length?`<h4>Fähigkeiten</h4>${au.map(r=>`<div class="zl"><span>${r.n}<small>${r.s?'zurück nach jeder Rast':'zurück nach langer Rast'}</small></span>${pips(r.m,r.u,'ar',r.k,r.n)}</div>`).join('')}${(d.res||[]).map((r,i)=>`<div class="zl"><span>${esc(r.n)}</span>${pips(r.m,Math.min(r.m,r.u||0),'res',i,esc(r.n))}</div>`).join('')}`:''}
