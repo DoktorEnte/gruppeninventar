@@ -24,6 +24,6 @@ Object.assign(A,{
   try{if(await db.belegt()){peOn=false;return platzE()}const v=await db.vorlage().catch(()=>'');await db.kampSet('haupt',{n,g:1,...(v?{v:1}:{})});const url=GI.gruenden();show('Sichere deinen Link',`<p>Das ist dein Schlüssel als Spielleitung. Schick ihn dir selbst oder speichere ihn als Lesezeichen. Ohne ihn kommst du auf einem neuen Gerät nicht mehr an deine geheimen Gegenstände.</p><p class="sub">Gib ihn niemandem. Links für deine Spieler findest du später unter „Menü“.</p><button class="go" data-a="psich">Link sichern</button><button data-a="plos">Weiter zum Abenteuerbuch</button>`,{k:'plos',url})}
   catch{b.disabled=false;toast('Nicht gespeichert. Prüfe die Verbindung und versuch es noch einmal.')}},
  psich:()=>teil(mode.url,'Mein Link als Spielleitung:','Link kopiert'),
- plos:()=>{location.href=mode.url},
+ plos:()=>GI.ein(mode.url.split('#')[1]),
  regv:async()=>{try{const t=await db.vorlage();if(!t)return toast('Die Vorlage ist leer.');rSet(t);toast('Hausregeln übernommen',()=>{rSet('');toast('Rückgängig gemacht')})}catch{toast('Das hat nicht geklappt. Prüfe die Verbindung.')}}
 });

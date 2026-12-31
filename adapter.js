@@ -3,21 +3,24 @@
 {
 const store=(k,v)=>{try{return v===undefined?localStorage.getItem(k)||'':localStorage.setItem(k,v)}catch{return''}};
 /* #CODE~KAMPAGNE.… öffnet eine weitere Kampagne, ohne ~ gilt die erste */
-const [ck,who='',k0='']=decodeURIComponent(location.hash.slice(1)).split('.'),[c,kl='']=ck.split('~');
-const code=c||store('gi-code');
+/* „Meine Kampagnen“: Ein eingefügter Link liegt in gi-ein und gilt genau einmal. gi-code ist die Gruppe, die zuletzt offen war: Der immer gleiche
+   Startlink vom Home-Bildschirm öffnet sie wieder, ein neuer Link (anders als gi-link) hat Vorrang. */
+const ein=store('gi-ein');if(ein)store('gi-ein','');
+const [ck,who='',k0='']=(ein||decodeURIComponent(location.hash.slice(1))).split('.'),[c,kl='']=ck.split('~');
+const frisch=!!(ein||c&&(store('gi-link')!==location.hash||!store('gi-code'))),code=frisch?c:store('gi-code')||c;
 /* Ein Gerät kann in mehreren Gruppen sein. Die erste behält ihre Namen im Speicher, jede weitere bekommt einen Zusatz */
 if(!store('gi-erst'))store('gi-erst',store('gi-code')||c);
 const gz=code&&code!==store('gi-erst')?'@'+code.slice(0,8):'';
-const frisch=c&&store('gi-link')!==location.hash;
 if(frisch)store('gi-kamp'+gz,/^[a-z0-9]{6,20}$/.test(kl)?kl:'');
 const kamp=store('gi-kamp'+gz),sfx=gz+(kamp?'~'+kamp:''),je=k=>k+sfx;
 const nkR=/^[\w-]{22}$/,nks=w=>w==='dm'?(dmk?[dmk]:[]):store(je('gi-nk-'+w)).split(' ').filter(k=>nkR.test(k)),nkDazu=(w,k)=>store(je('gi-nk-'+w),[k,...nks(w).filter(x=>x!==k)].join(' '));
 /* Der dritte Teil des Links ist bei der Spielleitung ihr Schlüssel, bei einem Charakter der für die privaten Notizen */
-if(nkR.test(k0)&&(frisch||kl===kamp)){if(who==='dm')store(je('gi-dm'),k0);else if(who&&frisch)nkDazu(who,k0)}
+if(nkR.test(k0)&&c===code&&(frisch||kl===kamp)){if(who==='dm')store(je('gi-dm'),k0);else if(who&&frisch)nkDazu(who,k0)}
 const dmk=/^[\w-]{22}$/.test(store(je('gi-dm')))?store(je('gi-dm')):'';
-if(c){store('gi-code',c);
-  /* Der Charakter aus dem Link gilt beim ersten Öffnen; wer danach oben umstellt, behält seine Wahl */
-  if(frisch){store('gi-link',location.hash);if(who&&who!=='neu')store(je('gi-me'),who)}}
+/* Im Browser zeigt die Adresse immer die offene Gruppe. Die App vom Home-Bildschirm behält ihren Startlink */
+const app=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches,adr=h=>{if(!app)try{history.replaceState(null,'','#'+h)}catch{}store('gi-link',location.hash)};
+/* Der Charakter aus dem Link gilt beim ersten Öffnen; wer danach oben umstellt, behält seine Wahl */
+if(frisch){store('gi-code',c);if(ein)adr(ein);else store('gi-link',location.hash);if(who&&who!=='neu')store(je('gi-me'),who)}
 addEventListener('hashchange',()=>location.reload());
 const link=id=>location.origin+location.pathname+'#'+code+(kamp?'~'+kamp:'')+(id?'.'+id:'');
 let db=null,fs0=null,da=false,nkMit=()=>{};const H=new Map,N=new Map;
@@ -134,9 +137,13 @@ if(/^[A-Za-z0-9]{20,}$/.test(code)&&window.GI_CONFIG?.projectId){
 const zuf=(n,z)=>Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>z[b%z.length]).join('');
 const nkGen=()=>zuf(22,'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_').slice(0,21)+'A';
 /* Neue Gruppe: Schlüssel der Spielleitung hier erzeugen, der Link damit ersetzt die Einladung */
-window.GI={code,kamp,sfx,neu:who==='neu',gruenden:()=>{const k=nkGen();store(je('gi-dm'),k);store(je('gi-me'),'dm');return link('dm')+'.'+k},kid:()=>zuf(10,'abcdefghijkmnpqrstuvwxyz23456789'),
+const warte=()=>da?Promise.race([fs0.waitForPendingWrites(),new Promise(r=>setTimeout(r,3000))]):null;
+window.GI={code,kamp,sfx,neu:who==='neu'&&c===code,
+  /* Andere Gruppe öffnen: bekannte (Code, Kampagne) oder mit eingefügtem Link */
+  geh:async(co,k)=>{const z=co!==store('gi-erst')?'@'+co.slice(0,8):'';store('gi-kamp'+z,k);store('gi-code',co);const m=store('gi-me'+z+(k?'~'+k:''));adr(co+(k?'~'+k:'')+(m?'.'+m:''));await warte();location.reload()},
+  ein:async h=>{store('gi-ein',h);await warte();location.reload()},gruenden:()=>{const k=nkGen();store(je('gi-dm'),k);store(je('gi-me'),'dm');return link('dm')+'.'+k},kid:()=>zuf(10,'abcdefghijkmnpqrstuvwxyz23456789'),
   /* Beim Anlegen entsteht der Schlüssel der Spielleitung für die neue Kampagne, er steht nur auf diesem Gerät und in deren Link */
-  wechsel:async(i,neu)=>{if(neu){store('gi-dm'+gz+'~'+i,zuf(22,'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_').slice(0,21)+'A');store('gi-me'+gz+'~'+i,'dm');store('gi-ar','inv')}store('gi-kamp'+gz,i);if(da)await Promise.race([fs0.waitForPendingWrites(),new Promise(r=>setTimeout(r,3000))]);location.reload()},link:id=>link(id)+(id==='dm'&&dmk?'.'+dmk:''),dm:!!dmk,bildNeu:(k,d)=>{N.set(k,d)},bild:k=>db?db.bild(k):Promise.reject()};
+  wechsel:async(i,neu)=>{if(neu){store('gi-dm'+gz+'~'+i,zuf(22,'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_').slice(0,21)+'A');store('gi-me'+gz+'~'+i,'dm');store('gi-ar','inv')}store('gi-kamp'+gz,i);await warte();location.reload()},link:id=>link(id)+(id==='dm'&&dmk?'.'+dmk:''),dm:!!dmk,bildNeu:(k,d)=>{N.set(k,d)},bild:k=>db?db.bild(k):Promise.reject()};
 window.claude={use:async()=>db};
 /* Verbindung: iPhones trennen sie im Hintergrund, ohne dass die App es merkt. Darum nach einer Pause frisch verbinden,
    und wenn beim Start nichts kommt, erst neu verbinden, dann einmal neu laden. */
