@@ -3,7 +3,7 @@
 <title>Abenteuerbuch</title>
 <meta name="author" content="DoktorEnterich">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="fassung" content="17a3972c86df"><meta name="stand" content="31.12.2026, 20:43"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#a51c2c">
+<meta name="fassung" content="8e1e43aa7add"><meta name="stand" content="31.12.2026, 21:32"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#a51c2c">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Abenteuerbuch">
 <link rel="apple-touch-icon" href="icon.png?2"><link rel="icon" href="icon.png?2"><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="preload" href="schrift/alegreya-sans-400.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="schrift/grenze-gotisch-600.woff2" as="font" type="font/woff2" crossorigin><style>@font-face{font-family:"Alegreya Sans";font-weight:400;font-display:swap;src:url(schrift/alegreya-sans-400.woff2) format("woff2")}@font-face{font-family:"Alegreya Sans";font-weight:500;font-display:swap;src:url(schrift/alegreya-sans-500.woff2) format("woff2")}@font-face{font-family:"Alegreya Sans";font-weight:700;font-display:swap;src:url(schrift/alegreya-sans-700.woff2) format("woff2")}@font-face{font-family:"Grenze Gotisch";font-weight:600;font-display:swap;src:url(schrift/grenze-gotisch-600.woff2) format("woff2")}</style>
 <style>
@@ -212,6 +212,7 @@ p,.sub{text-wrap:pretty}
 nav .tc{gap:4px;padding-block:6px 10px;scroll-padding-inline:16px}.tc button{flex:0 0 calc((100% - 16px)/var(--n,5));display:grid;justify-items:center;align-content:center;gap:3px;min-height:62px;padding:5px 2px 4px;border-radius:10px;font-size:14px;line-height:1.15}.tc b{max-width:100%;font-weight:500;opacity:.9}.tc [aria-pressed=true] b{font-weight:700;opacity:1}.tc .crest,.tc .crest.tk{width:36px;height:36px}.tc .alle{background:#00000038;padding:3px}.tc [aria-pressed=true] .alle{background:var(--red);color:#fff}
 .bw{display:flex;margin-bottom:14px}.bw button{flex:1}#ber:empty{display:none}
 @media(min-width:701px){nav .tc{gap:6px}.tc button{flex:0 0 88px}}
+.ugs dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0}.ugs dt{color:var(--soft)}.ugs dd{margin:0;font-weight:700}.ugs .sub{margin:10px 0 0}.ugc{display:grid}.ugc .ck{min-height:52px;margin:0}.ugc .ck small{display:block;font-weight:400;color:var(--soft);line-height:1.3}.ck input:disabled{opacity:.55;cursor:default}.wfm>.wfe{display:flex;gap:6px;align-content:start}.wfm>.wfe button{margin:0}.wfe button:disabled{opacity:.55}
 </style></head><body>
 <div id="obn" aria-hidden="true"></div><div class="top"><div class="w"><div class="tt"><h1>Abenteuerbuch</h1><button id="kam" data-a="kamps" aria-label="Meine Kampagnen" hidden><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg></button></div>
 <button id="gbtn" aria-expanded="false" aria-controls="grp">Menü</button></div><div class="w" id="grp" hidden><div id="gl"></div></div></div>
@@ -223,7 +224,7 @@ nav .tc{gap:4px;padding-block:6px 10px;scroll-padding-inline:16px}.tc button{fle
 <dialog id="tour" aria-labelledby="tt_"><div id="tl"></div><div id="tk_"><button id="tb" class="x" aria-label="Führung beenden">×</button><h2 id="tt_"></h2><div id="tx" aria-live="polite"></div><div class="tf"><span id="tn"></span><button id="tz"></button><button id="tw" class="go"></button></div></div></dialog>
 <dialog id="dlg"><div id="dc"></div></dialog>
 <div id="toast" role="status" hidden></div>
-<script src="firebase-app-compat.js"></script><script src="firebase-firestore-compat.js"></script><script src="config.js"></script><script src="adapter.js?v=17a3972c86df"></script>
+<script src="firebase-app-compat.js"></script><script src="firebase-firestore-compat.js"></script><script src="config.js"></script><script src="adapter.js?v=8e1e43aa7add"></script>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -768,7 +769,7 @@ ${UKN[d.kl]&&!d.ukl?`<button class="breit" data-a="bgrund">${UKN[d.kl]} auswähl
 <section class="bag mk" data-l="kl"><div class="kt"><h3>Klassenmerkmale</h3></div>
 ${mL(M.filter(x=>!ukM(x)))||'<p class="empty">Noch keine Merkmale</p>'}
 <button class="addl" data-a="emd" data-i="">Eigenes Merkmal hinzufügen</button></section>
-${['mrk','uebg','nt'].map(k=>liH(d,k)).join('')}${d.atk?'':txs('atk')}`}</div>`}
+${liH(d,'mrk')}${ugH(d)}${liH(d,'uebg')}${liH(d,'nt')}${d.atk?'':txs('atk')}`}</div>`}
 
 /* Zauber */
 /* Diese Klassen bereiten täglich vor (2014): Attribut und Stufenanteil. zb = gesammelt oder im Zauberbuch, vb = heute vorbereitet.
@@ -961,7 +962,7 @@ dlg.addEventListener('close',()=>{if(!dlg.open&&mode?.k==='wert'&&!mode.nur)wzT_
 /* Volksmerkmale, Übung, Sprachen und Notizen auf dem Bogen als aufklappbare Einträge.
    Bogen: li {mrk|uebg|nt:[{n:Name,z:Woher,t:Text}]}. Solange es li nicht gibt, wird der frühere Freitext (d.mrk, d.uebg, d.nt) zerlegt.
    Er bleibt beim ersten Ändern als Sicherung stehen. Volksmerkmale und Erklärungen kommen aus zauber.json (v = Völker, g = Übung und Sprachen, t = Talente) */
-const LT={mrk:['Volksmerkmale und Talente','Merkmal oder Talent hinzufügen','Zum Beispiel Kriegszauberer'],uebg:['Übung und Sprachen','Übung oder Sprache hinzufügen','Zum Beispiel Zwergisch oder Kriegswaffen'],nt:['Notizen','Notiz hinzufügen','Worum geht es?']};
+const LT={mrk:['Volksmerkmale und Talente','Merkmal oder Talent hinzufügen','Zum Beispiel Kriegszauberer'],uebg:['Sprachen und Werkzeuge','Sprache oder Werkzeug hinzufügen','Zum Beispiel Zwergisch oder Diebeswerkzeug'],nt:['Notizen','Notiz hinzufügen','Worum geht es?']};
 const liZ=(k,txt)=>{const L=(txt||'').split('\n').map(x=>x.trimEnd()),voll=L.filter(x=>x.trim());if(!voll.length)return[];
  if(k==='uebg')return voll.flatMap(z=>{const m=z.match(/^([^:,]{2,30}):\s*(.+)$/),l=(m?m[2]:z).split(/[,;](?![^(]*\))/).map(x=>x.trim().replace(/^[-•]\s*|\.$/g,'')).filter(Boolean);return l.map(n=>({n:n[0].toUpperCase()+n.slice(1),z:m?m[1].trim():'',t:''}))});
  const T=k==='nt'?/^([^:\-•|#][^:]{0,59}):\s*()$/:/^([^:\-•|#][^:]{0,59}):\s*(.*)$/,o=[];let vor=[],x=null;
@@ -982,10 +983,10 @@ const liK=(k,x,i)=>{const key=`l:${k}:${i==null?'a':'e'}${slug(x.n)}`,o=open.has
 /* Stehen Sprachen schon einzeln da, wäre der allgemeine Eintrag „Sprachen“ des Volks doppelt */
 const SPR=/(^|-)(gemeinsprache|handelssprache|diebessprache|zwergisch|elfisch|gnomisch|halblingisch|orkisch|riesisch|goblinisch|drakonisch|celestisch|himmlisch|infernalisch|abyssisch|urtuemlich|sylvanisch|tiefensprache|unterirdisch|druidisch|sprachen?)(-|$)/;
 const liH=(d,k)=>{const L=liL(d,k),eig=new Set(L.map(x=>slug(x.n))),V=k==='nt'?[]:volkM(d).filter(x=>(k==='uebg')===/sprache/i.test(x.n)&&!eig.has(slug(x.n))&&!(k==='uebg'&&L.some(y=>SPR.test(slug(y.n)))));
- return`<section class="bag mk" data-l="${k}"><div class="kt"><h3>${LT[k][0]}</h3></div>${L.map((x,i)=>liK(k,x,i)).join('')}${V.map(x=>liK(k,x)).join('')}<button class="addl" data-a="led" data-x="${k}" data-i="">${LT[k][1]}</button></section>`};
+ return`<section class="bag mk" data-l="${k}"><div class="kt"><h3>${LT[k][0]}</h3></div>${L.map((x,i)=>k==='uebg'&&!(x.t||'').trim()&&ugT(x.n).length?'':liK(k,x,i)).join('')}${V.map(x=>liK(k,x)).join('')}<button class="addl" data-a="led" data-x="${k}" data-i="">${LT[k][1]}</button></section>`};
 Object.assign(A,{
  led:d=>{const k=d.x,neu=d.i==='',x=neu?{}:liL(bog(),k)[+d.i];if(!x)return;const e=neu?'':erkl(k,x.n);
-  show(neu?LT[k][1].replace(' hinzufügen',''):'Ändern',`<label class="f">Name<input id="ln" maxlength="80" value="${esc(x.n||'')}" placeholder="${LT[k][2]}"></label>${k==='nt'?'':`<label class="f">Woher? (freiwillig)<input id="lz" maxlength="40" value="${esc(x.z||'')}" placeholder="Zum Beispiel Volk, Talent oder Hintergrund"></label>`}<label class="f">${k==='nt'?'Text':'Was bringt es?'}<textarea id="lt" class="gross" maxlength="6000"${e?' placeholder="Leer lassen, dann zeigt die App ihre eigene Erklärung"':''}>${esc(x.t||'')}</textarea></label>${k==='uebg'?'<p class="sub">Die üblichen Sprachen, Waffen, Rüstungen und Werkzeuge erklärt die App von selbst.</p>':''}<button class="go" data-a="leds">Speichern</button>${neu?'':'<button class="bad" data-a="ledx">Löschen</button>'}`,{k:'li',l:k,i:neu?-1:+d.i,alt:JSON.stringify(neu?null:x)})},
+  show(neu?LT[k][1].replace(' hinzufügen',''):'Ändern',`<label class="f">Name<input id="ln" maxlength="80" value="${esc(x.n||'')}" placeholder="${LT[k][2]}"></label>${k==='nt'?'':`<label class="f">Woher? (freiwillig)<input id="lz" maxlength="40" value="${esc(x.z||'')}" placeholder="Zum Beispiel Volk, Talent oder Hintergrund"></label>`}<label class="f">${k==='nt'?'Text':'Was bringt es?'}<textarea id="lt" class="gross" maxlength="6000"${e?' placeholder="Leer lassen, dann zeigt die App ihre eigene Erklärung"':''}>${esc(x.t||'')}</textarea></label>${k==='uebg'?'<p class="sub">Die üblichen Sprachen und Werkzeuge erklärt die App von selbst. Waffen und Rüstungen trägst du darüber unter „Übung“ ein.</p>':''}<button class="go" data-a="leds">Speichern</button>${neu?'':'<button class="bad" data-a="ledx">Löschen</button>'}`,{k:'li',l:k,i:neu?-1:+d.i,alt:JSON.stringify(neu?null:x)})},
  leds:()=>{const{l:k,i}=mode,n=$('ln').value.trim(),L=[...liL(bog(),k)];if(!n)return toast('Trag einen Namen ein.');if(i>=0&&JSON.stringify(L[i])!==mode.alt)return toast('Das wurde gerade woanders geändert. Kopiere deinen Text und öffne es neu.');
   const x={n,z:$('lz')?.value.trim()||'',t:$('lt').value.trim()};if(i<0)L.push(x);else L[i]=x;open.add(`l:${k}:e${slug(n)}`);dlg.close();bset({li:{[k]:L}},'Gespeichert')},
  ledx:()=>{const{l:k,i}=mode,L=liL(bog(),k);if(JSON.stringify(L[i])!==mode.alt)return dlg.close();dlg.close();bset({li:{[k]:L.filter((_,j)=>j!==i)}},`„${L[i].n}“ gelöscht`)}
@@ -1012,17 +1013,15 @@ function waAuto(i){const z=(i.desc||'').trim().split('\n')[0],kopf=/^\S*\s*(waff
  if(istR(i))return b?{b,bo}:null;const w=WAF[b],o=w?{b,d:w.d,v:w.v,t:w.t,e:w.e,r:w.r,bo,z:'',a:''}:null,m=(i.desc||'').match(/^\s*(\d*W\d+)(?:\s*\((\d*W\d+)[^)]*\))?[^\n+]*?(Hieb|Stich|Wucht)[^\n+]*(?:\+\s*(\d*W\d+\s+[A-ZÄÖÜa-zäöüß]+))?/m);
  return m?{...(o||{b:'',v:'',e:'',r:'',bo,a:''}),d:m[1],t:m[3],z:m[4]||'',...(m[2]?{v:m[2]}:{})}:o}
 const waS=i=>istW(i)||istR(i)?i.wa||waAuto(i):null;
-/* Geübt nach Klasse und Volk, am Eintrag umstellbar */
-const WAG={druide:'knueppel dolch wurfpfeil wurfspeer streitkolben kampfstab krummsaebel sichel schleuder speer',magier:'dolch wurfpfeil schleuder kampfstab armbrust',zauberer:'dolch wurfpfeil schleuder kampfstab armbrust',barde:'* handarmbrust langschwert rapier kurzschwert',schurke:'* handarmbrust langschwert rapier kurzschwert',moench:'* kurzschwert',kleriker:'*',hexenmeister:'*'};
-const waGe=(d,s)=>{if(/^(barbar|kaempfer|paladin|waldlaeufer)$/.test(d.kl)||d.kl==='kleriker'&&/krieg|sturm/i.test(d.ukl||''))return true;const v=slug(d.volk||''),l=(WAG[d.kl]||'').split(' ');if(l.includes('*')&&(waE(s,'ein')||!s.b)||s.b&&l.includes(s.b))return true;
- return/zwerg/.test(v)&&['streitaxt','beil','lhammer','kriegshammer'].includes(s.b)||/(^|-|hoch|wald)elf/.test(v)&&!/halb/.test(v)&&['langschwert','kurzschwert','kurzbogen','langbogen'].includes(s.b)};
+/* Geübt laut uebung.js, am Eintrag umstellbar */
+const waGe=(d,s)=>{const U=ug(d),e=waE(s,'ein');return U.has('ein')&&(e||!s.b)||U.has('krieg')&&(!e||!s.b)||!!s.b&&U.has(s.b)};
 const waAt=(d,s)=>{if(ABN[s.a])return s.a;if(waE(s,'fern')&&!waE(s,'fin'))return'ges';return(waE(s,'fin')||d.kl==='moench'&&(waE(s,'ein')&&!waE(s,'zwe')&&!waE(s,'sch')||s.b==='kurzschwert'))&&ma(d,'ges')>ma(d,'sta')?'ges':'sta'};
 const wuerf=(w,n)=>w+(n?(n<0?'−':'+')+Math.abs(n):'');
 /* wh: {h:Charakter,v:Eintrag mit gu,p:privat,id} oder leer, dann ohne die Werte eines Charakters */
 function wafH(i,wh){const s=waS(i);if(!istW(i)&&!istR(i))return'';if(!s||istW(i)&&!s.d)return i.type==='waffe'&&tipps()?'<p class="sub wfl">Der Schaden ist noch nicht eingetragen. Tippe dafür auf den Stift.</p>':'';
  const h=wh&&!isT(wh.h)?wh.h:'';if(h)bgLad(h);const d=h&&BG.get(h)?.ab?BG.get(h):null,K=(b,t,k='')=>`<div${k}><b>${b}</b><span>${t}</span></div>`,bo=+s.bo||0,z=l=>l.filter(Boolean).map(x=>`<p>${x}</p>`).join('');
- if(istR(i)){const r=RUE[s.b],[art,hei,st]=RUW[s.b]||[];if(s.b==='schild')return`<div class="wf"><div class="wfk">${K('+'+(2+bo),'Rüstungsklasse')}</div>${z(['Braucht eine freie Hand'])}</div>`;if(!r)return'';const g=r[2]?r[3]??99:0,m=d?Math.min(g,ma(d,'ges')):0;
-  return`<div class="wf"><div class="wfk">${K(r[1]+bo+m+(!d&&g?'+Ges':''),'Rüstungsklasse')}</div>${z([`${esc(r[0])}, ${art} Rüstung`,g?`Grundwert ${r[1]+bo}, dazu Geschicklichkeit${d?` (${vz(m)})`:''}${g<9?`, höchstens +${g}`:''}`:'Geschicklichkeit zählt nicht mit',hei&&'Nachteil bei Heimlichkeit',st&&(d&&abw(d,'sta')<st?`<b class="wfw">Braucht Stärke ${st}, ${esc(nm(h))} hat ${abw(d,'sta')}: Bewegung 3\u00a0m weniger</b>`:`Braucht Stärke ${st}`)])}</div>`}
+ if(istR(i)){const r=RUE[s.b],[art,hei,st]=RUW[s.b]||[];if(s.b==='schild')return`<div class="wf"><div class="wfk">${K('+'+(2+bo),'Rüstungsklasse')}</div>${z(['Braucht eine freie Hand',d&&ugW(d,'schild')])}</div>`;if(!r)return'';const g=r[2]?r[3]??99:0,m=d?Math.min(g,ma(d,'ges')):0;
+  return`<div class="wf"><div class="wfk">${K(r[1]+bo+m+(!d&&g?'+Ges':''),'Rüstungsklasse')}</div>${z([`${esc(r[0])}, ${art} Rüstung`,g?`Grundwert ${r[1]+bo}, dazu Geschicklichkeit${d?` (${vz(m)})`:''}${g<9?`, höchstens +${g}`:''}`:'Geschicklichkeit zählt nicht mit',hei&&'Nachteil bei Heimlichkeit',st&&(d&&abw(d,'sta')<st?`<b class="wfw">Braucht Stärke ${st}, ${esc(nm(h))} hat ${abw(d,'sta')}: Bewegung 3\u00a0m weniger</b>`:`Braucht Stärke ${st}`),d&&ugW(d,s.b)])}</div>`}
  const a=d?waAt(d,s):'',m=d?ma(d,a):0,gu=d&&(wh.v.gu?wh.v.gu>0:waGe(d,s)),u=gu?ueb(d):0,zw=waE(s,'zwe'),art=esc(s.t||''),an=waE(s,'fern')?'Geschicklichkeit':waE(s,'fin')?'Stärke oder Geschicklichkeit':ABN[s.a]||'Stärke',E=(s.e||'').split(' ').filter(e=>WAE[e]).map(e=>WAE[e]+(e==='wur'&&s.r?` ${esc(s.r)}\u00a0m`:''));
  return`<div class="wf"><div class="wfk">${d?K(vz(m+u+bo),'Angriff'):''}${K(wuerf(esc(s.d),m+bo),art+(s.v?' einhändig':''))}${s.v?K(wuerf(esc(s.v),m+bo),art+' beidhändig'):''}</div>${z([s.z&&`Dazu <b>${esc(s.z)}</b>`,[WAF[s.b]?.n,waE(s,'fern')?'Fernkampf'+(s.r&&!waE(s,'wur')?` ${esc(s.r)}\u00a0m`:''):'Nahkampf',...E].filter(Boolean).join(', '),
   d?`Angriff mit W20: ${ABN[a]} ${vz(m)}${u?`, Übung ${vz(u)}`:''}${bo?`, Waffe ${vz(bo)}`:''}`:`Angriff und Schaden mit ${an}${bo?`, dazu ${vz(bo)} durch die Waffe`:''}`,d?.sc&&(zw||s.v)?`<b class="wfw">${schK()}${zw?'Zweihändig':'Beidhändig'} geht nur, wenn du den Schild ablegst</b>`:''])}${d?`<button data-a="wgu" data-h="${esc(h)}" data-i="${esc(wh.id)}"${wh.p?' data-p="1"':''} aria-pressed="${!!gu}">${gu?'Geübt ✓':'Nicht geübt'}</button>`:h&&BG.has(h)&&tipps()?'<p class="sub">Mit einem Charakterbogen rechnet die App den Angriff aus.</p>':''}</div>`}
@@ -1038,6 +1037,35 @@ dc.addEventListener('input',e=>{const t=e.target,k=t.id;if(!$('wfb'))return;if(k
  else if(/^wf[A-Z]$/.test(k)){WF.s=wafL();if($('wfB').value==='_')$('wfB').value=WF.s.b||(WF.t==='waffe'?'x':'_')}});
 Object.assign(A,{wfe:(d,e)=>{const b=[...document.querySelectorAll('.wfe button')].find(x=>x.dataset.i===d.i);b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');WF.s=wafL();if($('wfB').value==='_')$('wfB').value=WF.s.b||'x'},
  wgu:d=>{const x=d.p?privD(d.h,d.i):get('inv/'+d.i);if(!x)return;const i=d.p?x:cat(x.item,x),s=waS(i),b=BG.get(d.h);if(!s||!b)return;const an=!(x.gu?x.gu>0:waGe(b,s)),gu=an===!!waGe(b,s)?0:an?1:-1,m=`${nm(d.h)} ist ${an?'jetzt':'nicht mehr'} mit ${i.name} geübt`;d.p?privSet(d.h,d.i,{...x,gu},m,x):act(m,[['inv/'+d.i,{...x,gu}]])}});
+/* Übung mit Waffen und Rüstungen (Regeln 2014). Automatisch aus Klasse, Unterklasse und Volk, dazu was jemand selbst ankreuzt.
+   Bogen: ug {x:[Schlüssel],z:Grund}. Schlüssel: leicht, mittel, schwer, schild, ein (einfache Waffen), krieg oder eine Waffe aus WAF.
+   Früher standen solche Übungen als Text in der Liste „Übung und Sprachen“. Einträge ohne eigene Beschreibung zählen weiter mit und ziehen beim Speichern in ug um */
+const UGR=[['leicht','Leichte Rüstungen'],['mittel','Mittelschwere Rüstungen'],['schwer','Schwere Rüstungen'],['schild','Schilde']],UGW=[['ein','Einfache Waffen','Dolch, Speer, Streitkolben, leichte Armbrust'],['krieg','Kriegswaffen','Langschwert, Kriegshammer, Langbogen']],UGN=Object.fromEntries([...UGR,...UGW]);
+const UGK={barbar:'leicht mittel schild ein krieg',barde:'leicht ein handarmbrust langschwert rapier kurzschwert',druide:'leicht mittel schild knueppel dolch wurfpfeil wurfspeer streitkolben kampfstab krummsaebel sichel schleuder speer',hexenmeister:'leicht ein',kaempfer:'leicht mittel schwer schild ein krieg',kleriker:'leicht mittel schild ein',magier:'dolch wurfpfeil schleuder kampfstab armbrust',moench:'ein kurzschwert',paladin:'leicht mittel schwer schild ein krieg',schurke:'leicht ein handarmbrust langschwert rapier kurzschwert',waldlaeufer:'leicht mittel schild ein krieg',zauberer:'dolch wurfpfeil schleuder kampfstab armbrust'};
+const UGU=[['kleriker',/krieg|sturm|zwielicht/,'schwer krieg'],['kleriker',/leben|natur|schmied|ordnung/,'schwer'],['barde',/wagemut|tapferkeit|heldenmut/,'mittel schild krieg'],['hexenmeister',/klinge/,'mittel schild krieg']];
+const UGV=[[/zwerg/,'streitaxt beil lhammer kriegshammer'],[/(gebirgs|berg)zwerg/,'leicht mittel'],[/(^|-)(hoch|wald)?elf/,'langschwert kurzschwert kurzbogen langbogen'],[/dunkelelf|drow/,'rapier kurzschwert handarmbrust']];
+/* Schlüssel → woher */
+const ugA=d=>{const m=new Map,add=(s,w)=>s.split(' ').forEach(k=>k&&!m.has(k)&&m.set(k,w)),u=slug(d.ukl||''),v=slug(d.volk||'');add(UGK[d.kl]||'',kla(d)[0]);for(const[k,r,s]of UGU)if(d.kl===k&&r.test(u))add(s,d.ukl);if(!/halbelf/.test(v))for(const[r,s]of UGV)if(r.test(v))add(s,d.volk);return m};
+/* Einen Eintrag aus der Liste deuten */
+const ugT=n=>{const s=slug(n).replace('armbrueste','armbrust'),o=[],alle=/(^|-)alle(-|$)/.test(s);if(/werkzeug|spiel|instrument/.test(s))return o;
+ if(/ruestung/.test(s)){if(alle)o.push('leicht','mittel','schwer');else{if(/leicht/.test(s))o.push('leicht');if(/mittel/.test(s))o.push('mittel');if(/(^|-)schwere/.test(s))o.push('schwer')}}
+ if(/(^|-)schilde?(-|$)/.test(s))o.push('schild');if(/waffen?(-|$)/.test(s)){if(/einfach/.test(s)||alle)o.push('ein');if(/kriegswaffe/.test(s)||alle)o.push('krieg')}
+ if(!o.length)for(const f of[s,s.replace(/(en|er|n|e)$/,'')]){const k=Object.keys(WAF).find(k=>WAF[k].x.test(f));if(k){o.push(k);break}}return o};
+const ugL=d=>liL(d,'uebg').map((x,i)=>({x,i,k:(x.t||'').trim()?[]:ugT(x.n)}));
+/* Selbst Angekreuztes, auch wenn es gerade zusätzlich von der Klasse kommt */
+const ugX=d=>new Set([...(d.ug?.x||[]),...ugL(d).flatMap(e=>e.k)]),ugG=d=>d.ug?d.ug.z||'':'',ug=d=>new Set([...ugA(d).keys(),...ugX(d)]);
+const ugWn=k=>UGN[k]||WAF[k]?.n||k;
+function ugH(d){const U=ug(d),a=ugA(d),x=[...ugX(d)].filter(k=>!a.has(k)),r=UGR.filter(([k])=>U.has(k)).map(([k])=>({leicht:'leichte',mittel:'mittelschwere',schwer:'schwere',schild:'Schilde'})[k]),w=[...UGW.filter(([k])=>U.has(k)).map(([k])=>k==='ein'?'einfache Waffen':'Kriegswaffen'),...Object.keys(WAF).filter(k=>U.has(k)&&!U.has(waE(WAF[k],'ein')?'ein':'krieg')).map(k=>WAF[k].n)];
+ return`<section class="bag ugs"><div class="kt"><h3>Übung</h3><button class="stift" data-a="ugd" aria-label="Übung mit Waffen und Rüstungen ändern">${PEN}</button></div><dl><dt>Rüstungen</dt><dd>${r.join(', ')||'keine'}</dd><dt>Waffen</dt><dd>${esc(w.join(', '))||'keine'}</dd></dl>${x.length?`<p class="sub">Zusätzlich gelernt: ${esc(x.map(k=>ugWn(k).replace(/^(Leichte|Mittelschwere|Schwere|Einfache) (?=R|W)/,m=>m.toLowerCase())).join(', '))}${ugG(d)?` (${esc(ugG(d))})`:''}</p>`:''}</section>`}
+/* Hinweis bei ungeübter Rüstung */
+const ugW=(d,b)=>{const k=b==='schild'?'schild':{leichte:'leicht',mittelschwere:'mittel',schwere:'schwer'}[RUW[b]?.[0]];return k&&!ug(d).has(k)?`<b class="wfw">Nicht geübt: Nachteil auf Angriffe, Rettungswürfe und Proben mit Stärke oder Geschicklichkeit, und Zaubern geht nicht</b>`:''};
+Object.assign(A,{
+ ugd:()=>{const d=bog(),a=ugA(d),x=ugX(d),ck=([k,n,s])=>`<label class="ck"><input type="checkbox" data-ug="${k}"${a.has(k)||x.has(k)?' checked':''}${a.has(k)?' disabled':''}><span>${n}${a.has(k)?`<small>durch ${esc(a.get(k))}</small>`:s?`<small>${s}</small>`:''}</span></label>`,E=Object.entries(WAF).sort((p,q)=>p[1].n.localeCompare(q[1].n,'de')),ew=E.filter(([k])=>x.has(k)&&!a.has(k)).length;
+  show('Übung',`<p class="sub">Was aus Klasse und Volk kommt, ist schon angehakt. Kreuz an, was ${esc(nm(wer()))} zusätzlich gelernt hat. Es bleibt stehen, auch wenn sich die Klasse ändert.</p><h3>Rüstungen</h3><div class="ugc">${UGR.map(ck).join('')}</div><h3>Waffen</h3><div class="ugc">${UGW.map(ck).join('')}</div><details class="wfm"${ew?' open':''}><summary>Einzelne Waffen</summary><div class="wfe" role="group" aria-label="Einzelne Waffen">${E.map(([k,w])=>`<button data-a="ugw" data-ug="${k}" aria-pressed="${a.has(k)||x.has(k)}"${a.has(k)?' disabled':''}>${w.n}</button>`).join('')}</div></details><label class="f">Woher kommt das Zusätzliche? (freiwillig)<input id="ugz" maxlength="60" value="${esc(ugG(d))}" placeholder="Zum Beispiel aus der Kriegsdomäne"></label><button class="go" data-a="ugs">Speichern</button>`,{k:'ug'})},
+ ugw:(_,e)=>{const b=[...document.querySelectorAll('.wfe [data-ug]')].find(x=>x.dataset.ug===_.ug);b?.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true')},
+ ugs:()=>{const d=bog(),a=ugA(d),alt=ugX(d),x=[...document.querySelectorAll('#dc [data-ug]')].filter(e=>e.disabled?alt.has(e.dataset.ug):e.matches('input')?e.checked:e.getAttribute('aria-pressed')==='true').map(e=>e.dataset.ug),L=ugL(d),z=$('ugz').value.trim();dlg.close();
+  bset({ug:{x,z},...(L.some(e=>e.k.length)?{li:{uebg:L.filter(e=>!e.k.length).map(e=>e.x)}}:{})},'Übung gespeichert')}
+});
 
 /* Privater Bereich: Gegenstände, die nur der Charakter selbst und die Spielleitung sehen. Sie liegen verschlüsselt in meta/pp-<Charakter>
    und stehen nie in items, inv oder log. So fehlen sie bei allen anderen auch in „Gegenstände“, in der Suche und im Protokoll. */
@@ -1317,6 +1345,7 @@ Object.assign(A,{ansm:()=>{miniM(!mini);kurz=false;try{localStorage.setItem('gi-
 /* Versionen, neueste zuerst: Nummer, Neuerungen. build.py liest die oberste Nummer aus und setzt Datum und Uhrzeit dazu.
    Zählweise: große Umbauten 2.0.0, neue Funktionen 1.3.0, kleine Korrekturen 1.2.1 */
 const NEU=[
+ ['1.12.0',['Übung: Im Charakterbogen unter „Merkmale“ steht jetzt, mit welchen Waffen und Rüstungen jemand geübt ist. Klasse und Volk sind schon eingetragen, Zusätzliches kreuzt du über den Stift an. Der Angriff rechnet damit, und bei einer ungeübten Rüstung erscheint ein Hinweis auf der Karte']],
  ['1.11.2',['Bei Notizen und Regeln ist die Charakterleiste ausgeblendet, weil sie dort nichts ändert']],
  ['1.11.1',['Eine Leiste für alle Charaktere: In Inventar, Charakter und Zauber sitzt sie an derselben Stelle und sieht gleich aus','Die Auswahl bleibt beim Wechsel zwischen Charakter und Zauber erhalten','„Taschen“ und „Gegenstände“ stehen jetzt unter der Leiste']],
  ['1.11.0',['Würfel: Der runde Knopf unten rechts öffnet einen Würfler für W4 bis W100, mit Bonus, Vorteil und Nachteil. Die Würfel rollen mit Geräuschen über ein Tablett, in zwei Varianten: „Strahds Salon“ und „Schattenleder“. Wer mag, schaltet auf „Nur Zahlen“ oder den Ton aus. Nach einer 20 kannst du gleich den Schaden mit doppelten Würfeln werfen. Ausblenden geht im Menü','Eine neue Kampagne begrüßt dich jetzt mit dem richtigen Logo','Feinschliff in der ganzen App: gleiche Abstände, Haken, Auswahlfelder und Knöpfe überall, und auf kleinen Handys überlappt nichts mehr']],

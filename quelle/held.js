@@ -102,7 +102,7 @@ ${UKN[d.kl]&&!d.ukl?`<button class="breit" data-a="bgrund">${UKN[d.kl]} auswähl
 <section class="bag mk" data-l="kl"><div class="kt"><h3>Klassenmerkmale</h3></div>
 ${mL(M.filter(x=>!ukM(x)))||'<p class="empty">Noch keine Merkmale</p>'}
 <button class="addl" data-a="emd" data-i="">Eigenes Merkmal hinzufügen</button></section>
-${['mrk','uebg','nt'].map(k=>liH(d,k)).join('')}${d.atk?'':txs('atk')}`}</div>`}
+${liH(d,'mrk')}${ugH(d)}${liH(d,'uebg')}${liH(d,'nt')}${d.atk?'':txs('atk')}`}</div>`}
 
 /* Zauber */
 /* Diese Klassen bereiten täglich vor (2014): Attribut und Stufenanteil. zb = gesammelt oder im Zauberbuch, vb = heute vorbereitet.
