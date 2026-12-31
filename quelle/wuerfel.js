@@ -53,5 +53,5 @@ wuD.addEventListener('click',e=>{if(e.target===wuD)return wuD.close();const b=e.
 wuD.addEventListener('close',()=>{wHs();clearTimeout(wT);wRo=false;KLANG.stumm();TAB.leer(wCa())});
 /* Das Tablett füllt den freien Platz. Ändert er sich, etwa beim Drehen, wird neu gemalt */
 const wuO=new ResizeObserver(()=>{if(wuD.open&&wTab())TAB.neu(wCa())});wuO.observe(wuD.querySelector('.wtab'));
-wuB.onclick=()=>{WUA.neu();$('wsag').textContent='';if(wTo)KLANG.bereit();wuD.showModal();const K=wuD.querySelector('.wkopf');TAB.kopf(K.offsetTop+K.offsetHeight);TAB.stil(wOp);wuR();TAB.leer(wCa());TAB.bereit();wuD.querySelector('[data-w=los]').focus({preventScroll:true})};
+wuB.onclick=()=>{WUA.neu();$('wsag').textContent='';if(wTo)KLANG.bereit();wuD.showModal();const K=wuD.querySelector('.wkopf');TAB.kopf(K.offsetTop+K.offsetHeight);TAB.stil(wOp);wuR();TAB.leer(wCa());TAB.bereit();/* Mit Tastatur würfelt Enter sofort. Am Handy bliebe davon nur ein störender Rand */wuD.tabIndex=-1;(matchMedia('(hover:hover) and (pointer:fine)').matches?wuD.querySelector('[data-w=los]'):wuD).focus({preventScroll:true})};
 Object.assign(A,{wuan:()=>{wAn=!wAn;try{localStorage.setItem('gi-wu',wAn?'1':'0')}catch{}render();toast(wAn?'Der Würfel ist wieder da':'Würfel ausgeblendet')}});
