@@ -74,6 +74,12 @@ if(/^[A-Za-z0-9]{20,}$/.test(code)&&window.GI_CONFIG?.projectId){
     listen(meta.where('pk','==',1),s=>{if(!s.docs.some(d=>d.id==='pk-da')){if(!s.metadata.fromCache)umzug();return}
       const X={chars:[],items:[],inv:[]};for(const d of s.docs){const x=d.data();X[x.c]?.push(...lies(x.l))}
       for(const c in X){PK[c]={docs:X[c],metadata:s.metadata};PS[c]?.n(PK[c])}},e=>Object.values(PS).forEach(x=>x.e(e)))};
+  /* Privater Bereich je Charakter: meta/pp-<Charakter> = {pp:1,l:{<Kennung>:<verschlüsselt>}}, große Bilder in meta/pb-<Bild> = {v}.
+     Der Schlüssel leitet sich aus Gruppencode und Charakter ab: Die App zeigt es nur dem Charakter und der Spielleitung, und im Speicher steht kein Klartext */
+  const PPK=new Map,PPB=new Map,ppGes=new Map,ppK=h=>{if(!PPK.has(h))PPK.set(h,crypto.subtle.digest('SHA-256',new TextEncoder().encode('privat:'+code+':'+kz+h)).then(b=>crypto.subtle.importKey('raw',b,'AES-GCM',false,['encrypt','decrypt'])));return PPK.get(h)};
+  const ppLies=async(h,l)=>{const r=[];for(const[id,v]of Object.entries(l||{}))try{if(!ppGes.has(v))ppGes.set(v,await dec(v,ppK(h)));const d=ppGes.get(v);if(d.img)PPB.set(d.img,h);r.push([id,d])}catch{}return r};
+  const ppW=async(h,id,d)=>[meta.doc('pp-'+h),{pp:1,l:{[id]:d?await enc(d,ppK(h)):WEG}},{merge:true}];
+  const ppBild=async k=>{const h=PPB.get(k),x=h&&(await meta.doc('pb-'+k).get()).data();return x?dec(x.v,ppK(h)):''};
   const offenMit=f=>(PK.items?.docs||[]).some(d=>f(d.id,d.data()));
   /* Neu gewählte Bilder warten hier, bis der Gegenstand gespeichert wird: offen in ihrem eigenen Dokument, bei geheimen nur verschlüsselt */
   const itemDoc=id=>({
@@ -103,12 +109,30 @@ if(/^[A-Za-z0-9]{20,}$/.test(code)&&window.GI_CONFIG?.projectId){
   db={doc:p=>{const[k,i]=p.split('/');return k==='items'?itemDoc(i):k==='log'?plDoc(i):PZ[k]?pkDoc(k,i):samm(k).doc(i)},
     /* In meta liegen auch die großen Bilder, die werden erst beim Aufklappen geholt */
     collection:k=>({onSnapshot:(n,e)=>k==='items'?listenItems(n,e):k==='meta'?listen(meta.doc('runde'),d=>n({docs:d.exists?[{id:'runde',data:()=>d.data()}]:[],metadata:d.metadata}),e):pkAn(k,n,e)}),
-    bild:async k=>N.get(k)||[...H.values()].find(h=>h.big&&h.d.img===k)?.big||(await meta.doc('bild-'+k).get()).data()?.d,
+    bild:async k=>N.get(k)||[...H.values()].find(h=>h.big&&h.d.img===k)?.big||await ppBild(k)||(await meta.doc('bild-'+k).get()).data()?.d,
+    privAn:(w,n,e)=>{let run=0;const auf=async L=>{const r=++run,m=new Map;for(const[h,l]of L)m.set(h,await ppLies(h,l));if(r===run)n(m)};
+      return w==='dm'?listen(meta.where('pp','==',1),s=>auf(s.docs.map(d=>[d.id.slice(3),d.data().l])),e):listen(meta.doc('pp-'+w),d=>auf([[w,d.data()?.l]]),e)},
+    privSet:async(h,id,d,alt)=>{const b=fs.batch(),nb=d?.img&&N.get(d.img);if(nb)b.set(meta.doc('pb-'+d.img),{v:await enc(nb,ppK(h))});if(alt?.img&&alt.img!==d?.img){if(d&&!N.has(alt.img)){const x=await ppBild(alt.img);if(x)N.set(alt.img,x)}b.delete(meta.doc('pb-'+alt.img))}b.set(...await ppW(h,id,d));await b.commit()},
+    /* Zwischen Tasche und privatem Bereich wechseln, alles in einem Schritt: Eintrag, Gegenstand, Bild und die Zeilen im Protokoll */
+    privTausch:async({h,id,d,ops,rein,namen=[]})=>{const b=fs.batch(),G=[];
+      const weg=ops.filter(([p,x])=>!x&&p.startsWith('items/')).map(([p])=>p.slice(6));
+      if(rein){const g=weg.map(i=>H.get(i)).find(Boolean),log=[...(g?.log||[])];d={...d};
+        if(d.img){const big=await db.bild(d.img).catch(()=>'');if(big){N.set(d.img,big);b.set(meta.doc('pb-'+d.img),{v:await enc(big,ppK(h))})}}
+        /* Heißt ein sichtbarer Gegenstand genauso, bleibt das Protokoll, wie es ist */
+        const NA_=new Set(g?[]:namen.filter(n=>!offenMit((i,x)=>!weg.includes(i)&&x.name===n)));
+        if(NA_.size)for(const p of(await meta.where('pl','==',1).get()).docs)for(const x of lies(p.data().l)){const y=x.data();if(NA_.has(y.item)&&log.length<200){log.push([x.id,y]);b.set(...plW(y.s,x.id));b.delete(log_.doc(x.id))}}
+        if(log.length)d.log=log;b.set(...await ppW(h,id,d));
+        if(d.img&&weg.length&&!offenMit((i,x)=>!weg.includes(i)&&x.img===d.img))b.delete(meta.doc('bild-'+d.img))}
+      else{if(d.img){const big=await db.bild(d.img).catch(()=>'');if(big){N.set(d.img,big);b.set(meta.doc('bild-'+d.img),{d:big})}b.delete(meta.doc('pb-'+d.img))}
+        (d.log||[]).forEach(([i,x])=>{LGS.set(i,x.s||0);b.set(...plW(x.s,i,x))});b.set(...await ppW(h,id))}
+      for(const[p,x]of ops){const[c,i]=p.split('/');if(c==='log'){LGS.set(i,x.s||0);b.set(...plW(x.s,i,x));continue}b.set(...pkW(c,i,x));if(!x){if(H.has(i))b.delete(H.get(i).ref);/* auch die Sicherung von vor dem Umzug */b.delete((c==='items'?items:samm(c)).doc(i))}}
+      await b.commit();weg.forEach(i=>H.delete(i));if(!rein&&d.img)PPB.delete(d.img)},
     bogen:(id,n,e)=>listen(meta.doc('bogen-'+id),d=>n(d.data(),d.metadata.fromCache),e),
     bogenSet:(id,d,ganz)=>meta.doc('bogen-'+id).set(d,ganz?{}:{merge:true}),
     /* Endgültig: Charakter, Bogen und seine privaten Notizen, alles oder nichts */
     charWeg:async id=>{const nk=await meta.doc('nk-'+id).get(),b=fs.batch(),K=[...new Set([...Object.keys(nk.data()?.nk||{}).filter(k=>nkR.test(k)),...nks(id)])];
       for(const k of K)for(const d of(await meta.where('pn','==',(await nkA(k)).i).get()).docs)b.delete(d.ref);
+      for(const[,x]of await ppLies(id,(await meta.doc('pp-'+id).get()).data()?.l))if(x.img)b.delete(meta.doc('pb-'+x.img));b.delete(meta.doc('pp-'+id));
       b.delete(meta.doc('bogen-'+id));b.delete(meta.doc('nk-'+id));b.set(...pkW('chars',id));await b.commit()},
     zauber:(n,e)=>listen(meta.where('z','==',1),s=>n(new Map(s.docs.map(d=>[d.id.slice(2),d.data()]))),e),
     zauberSet:(id,d)=>d?meta.doc('z-'+id).set(d):meta.doc('z-'+id).delete(),
