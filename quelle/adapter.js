@@ -146,6 +146,7 @@ if(/^[A-Za-z0-9]{20,}$/.test(code)&&window.GI_CONFIG?.projectId){
       listen(meta.doc('nk-'+w),d=>{const r=Object.keys(d.data()?.nk||{}).filter(k=>nkR.test(k));if(d.metadata.fromCache&&!r.length)return;r.filter(k=>!nks(w).includes(k)).forEach(k=>nkDazu(w,k));
         const fehlt=nks(w).filter(k=>!r.includes(k));if(fehlt.length&&!d.metadata.fromCache)nkOben(w,fehlt).catch(()=>{});if(nks(w).length)nks(w).forEach(k=>pLies(w,k));else n(new Map)},e)},
     /* Nur die Reihenfolge, damit ein gleichzeitig geänderter Text stehen bleibt. l: [[Kennung, r]] */
+    notizMark:(i,p)=>meta.doc('n-'+i).update(p),
     notizOrd:l=>{const b=fs.batch();for(const[i,r]of l)b.update(meta.doc('n-'+i),{r:r??WEG});return b.commit()},
     privatSet:async(w,id,d)=>{if(!d)return meta.doc('p-'+id).delete();if(!nks(w).length){const k=nkGen();nkDazu(w,k);if(w!=='dm')await nkOben(w,[k])}const k=nks(w)[0],a=await nkA(k);pLies(w,k);return meta.doc('p-'+id).set({pn:a.i,v:await enc(d,a.k)})},
     privatTeil:(w,id,nid,d)=>{const b=fs.batch();b.delete(meta.doc('p-'+id));b.set(meta.doc('n-'+nid),{...d,nb:1});return b.commit()},
