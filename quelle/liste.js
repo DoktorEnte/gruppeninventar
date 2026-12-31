@@ -18,8 +18,10 @@ const erkl=(k,n)=>{const s=slug(n);if(k==='mrk')return DAT?.t?.find(x=>slug(x.n)
  let r=s,l=(DAT?.g||[]).filter(x=>{const R=new RegExp(`(^|-)(${x.k})(?=-|$)`);if(!R.test(r))return false;r=r.replace(R,'');return true});const w=l.filter(x=>x.n!=='Handwerkszeug');if(w.length)l=w;
  return l.length===1?l[0].t:l.map(x=>`**${x.n}**\n${x.t}`).join('\n')};
 const liK=(k,x,i)=>{const key=`l:${k}:${i==null?'a':'e'}${slug(x.n)}`,o=open.has(key),t=x.t||erkl(k,x.n);
- return`<article class="za"><button class="zn" data-a="open" data-i="${esc(key)}" aria-expanded="${o}"><span><b>${esc(x.n)}</b>${x.z?`<small>${esc(x.z)}</small>`:''}</span>${STI}</button>${o?`<div class="zt"><div class="rt">${t?blks(t):'<p class="sub">Hier steht noch keine Beschreibung.</p>'}</div>${i==null?'':`<button data-a="led" data-x="${k}" data-i="${i}">Ändern</button>`}</div>`:''}</article>`};
-const liH=(d,k)=>{const L=liL(d,k),eig=new Set(L.map(x=>slug(x.n))),V=k==='nt'?[]:volkM(d).filter(x=>(k==='uebg')===/sprache/i.test(x.n)&&!eig.has(slug(x.n)));
+ return`<article class="za"><button class="zn" data-a="open" data-i="${esc(key)}" aria-expanded="${o}"><span><b>${esc(x.n)}</b>${x.z?`<small>${esc(x.z)}</small>`:''}</span>${STI}</button>${o?`<div class="zt"><div class="rt">${t?blks(t):fremd()?'<p class="sub">Ohne Beschreibung</p>':''}</div>${i==null?'':`<button${t?'':' class="addl"'} data-a="led" data-x="${k}" data-i="${i}">${t?'Ändern':'Beschreibung hinzufügen'}</button>`}</div>`:''}</article>`};
+/* Stehen Sprachen schon einzeln da, wäre der allgemeine Eintrag „Sprachen“ des Volks doppelt */
+const SPR=/(^|-)(gemeinsprache|handelssprache|diebessprache|zwergisch|elfisch|gnomisch|halblingisch|orkisch|riesisch|goblinisch|drakonisch|celestisch|himmlisch|infernalisch|abyssisch|urtuemlich|sylvanisch|tiefensprache|unterirdisch|druidisch|sprachen?)(-|$)/;
+const liH=(d,k)=>{const L=liL(d,k),eig=new Set(L.map(x=>slug(x.n))),V=k==='nt'?[]:volkM(d).filter(x=>(k==='uebg')===/sprache/i.test(x.n)&&!eig.has(slug(x.n))&&!(k==='uebg'&&L.some(y=>SPR.test(slug(y.n)))));
  return`<section class="bag mk" data-l="${k}"><div class="kt"><h3>${LT[k][0]}</h3></div>${L.map((x,i)=>liK(k,x,i)).join('')}${V.map(x=>liK(k,x)).join('')}<button class="addl" data-a="led" data-x="${k}" data-i="">${LT[k][1]}</button></section>`};
 Object.assign(A,{
  led:d=>{const k=d.x,neu=d.i==='',x=neu?{}:liL(bog(),k)[+d.i];if(!x)return;const e=neu?'':erkl(k,x.n);
