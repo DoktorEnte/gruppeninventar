@@ -137,10 +137,10 @@ function grundD(neu){const d=bog();show(neu?'Charakterbogen anlegen':'Charakter 
 function ukF(v){const k=$('bkl').value,L=Object.keys(DAT?.m[k]?.u||{}),frei=v&&!L.includes(v),f=x=>{$('bukl').parentElement.hidden=!x};$('buk_').innerHTML=`<label class="f">${UKN[k]||'Unterklasse'}<select id="buk"><option value="">Noch keine</option>${L.map(n=>`<option${n===v?' selected':''}>${n}</option>`).join('')}<option value="-"${frei?' selected':''}>Andere, selbst eintragen</option></select></label>${tf('bukl','Name',frei?v:'')}<p class="sub">Fertige Texte gibt es nur für die Auswahl hier. Merkmale von anderen könnt ihr selbst eintragen.</p>`;f(frei);$('buk').onchange=e=>f(e.target.value==='-')}
 const rast=(p,d,k)=>{for(const x of plaetze(d))if(!k||d.kl==='hexenmeister')p.slu={...p.slu,[x.g]:0};for(const x of auto_(d))if(!k||x.s)p.aru={...p.aru,[x.k]:0};if(d.res)p.res=d.res.map(r=>!k||r.k?{...r,u:0}:r);return p};
 Object.assign(A,{
- area:d=>{grp_(false);const gl=area===d.i;if(!gl)BL[area]=me!=='dm'&&held&&held!==me?0:scrollY;area=d.i;if(!['held','zaub'].includes(area))hEd='';try{localStorage.setItem('gi-ar',area)}catch{}render();scrollTo(0,gl?0:BL[area]||0)},werd:()=>werD(),
+ area:d=>{grp_(false);const gl=area===d.i;if(!gl)BL[area]=scrollY;area=d.i;if(!['held','zaub'].includes(area))hEd='';try{localStorage.setItem('gi-ar',area)}catch{}render();scrollTo(0,gl?0:BL[area]||0)},werd:()=>werD(),
  hedit:()=>{hEd=fremd()?wer():'';render()},
  bt:d=>{bt=d.i;render()},zfr:()=>{zfr=!zfr;render()},zfk:()=>{zfk=!zfk;render()},
- hwahl:d=>{if(held!==d.i)hEd='';held=d.i;if(holders().includes(d.i)){if(selT!=='all')selT=d.i;if(get('chars/'+sel)&&!isT(sel))sel=d.i}zk='';render()},
+ hwahl:d=>{if(held!==d.i){hEd='';BL={}}held=d.i;if(holders().includes(d.i)){if(selT!=='all')selT=d.i;if(get('chars/'+sel)&&!isT(sel))sel=d.i}zk='';render()},
  bogneu:()=>{if(me==='dm')hEd=wer();grundD(true)},bgrund:()=>grundD(false),
  bgrunds:()=>{const d=bog(),neu=mode.neu,kl=$('bkl').value,tpm=zahl('btpm',1,999,0);if(!tpm)return toast('Trag deine maximalen Trefferpunkte ein.');
   const p={kl,st:zahl('bst',1,20,1),tpm,...(neu?{rk:zahl('brk',1,40,0)}:{}),ukl:$('buk').value==='-'?$('bukl').value.trim():$('buk').value,volk:$('bvolk').value.trim(),hg:$('bhg').value.trim(),...(neu?{bew:meter('bbew',9)}:{})};
