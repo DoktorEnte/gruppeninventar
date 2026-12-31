@@ -51,5 +51,7 @@ for(const x of['pointerup','pointercancel','pointerleave'])wuD.addEventListener(
 wuD.addEventListener('contextmenu',e=>e.preventDefault());
 wuD.addEventListener('click',e=>{if(e.target===wuD)return wuD.close();const b=e.target.closest('[data-w]');if(!b||b.disabled)return;if(wHn&&b.dataset.w==='b'){wHn=0;return}if(wTo)KLANG.bereit();/* Wer schon weitertippt, will nicht mehr zusehen */if(wRo&&!['los','los_','ton','zu'].includes(b.dataset.w))wuDa(true);WUA[b.dataset.w](b.dataset.i)});
 wuD.addEventListener('close',()=>{wHs();clearTimeout(wT);wRo=false;KLANG.stumm();TAB.leer(wCa())});
-wuB.onclick=()=>{WUA.neu();$('wsag').textContent='';if(wTo)KLANG.bereit();wuD.showModal();TAB.stil(wOp);wuR();TAB.leer(wCa());TAB.bereit();wuD.querySelector('[data-w=los]').focus({preventScroll:true})};
+/* Das Tablett füllt den freien Platz. Ändert er sich, etwa beim Drehen, wird neu gemalt */
+const wuO=new ResizeObserver(()=>{if(wuD.open&&wTab())TAB.neu(wCa())});wuO.observe(wuD.querySelector('.wtab'));
+wuB.onclick=()=>{WUA.neu();$('wsag').textContent='';if(wTo)KLANG.bereit();wuD.showModal();const K=wuD.querySelector('.wkopf');TAB.kopf(K.offsetTop+K.offsetHeight);TAB.stil(wOp);wuR();TAB.leer(wCa());TAB.bereit();wuD.querySelector('[data-w=los]').focus({preventScroll:true})};
 Object.assign(A,{wuan:()=>{wAn=!wAn;try{localStorage.setItem('gi-wu',wAn?'1':'0')}catch{}render();toast(wAn?'Der Würfel ist wieder da':'Würfel ausgeblendet')}});

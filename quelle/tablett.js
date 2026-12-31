@@ -27,7 +27,7 @@ const form=s=>{if(K[s])return K[s];const k=K[s]=KP[s]();k.s=s;if(s===4){k.z=[1,2
 /* Alle Drehungen, die Fläche a auf Fläche b legen und den Körper in sich überführen: als Liste „Fläche i zeigt danach die Zahl von Fläche j“ */
 const sym=(k,a,b)=>{const A=k.F[a],B=k.F[b],r=(F,e)=>{const u=norm(sub(k.E[e],F.c));return[u,krz(F.n,u),F.n]},fa=r(A,A.l[0]),o=[];for(const e of B.l){const fb=r(B,e),dreh=v=>{const c=fa.map(x=>dot(x,v));return[0,1,2].map(i=>fb[0][i]*c[0]+fb[1][i]*c[1]+fb[2][i]*c[2])};
   const E=k.E.map(v=>{const w=dreh(v);return k.E.findIndex(x=>len(sub(x,w))<1e-3)});if(E.includes(-1))continue;o.push({E,F:k.F.map(f=>{const w=dreh(f.n);return k.F.findIndex(x=>dot(x.n,w)>.999)}),dreh})}return o};
-const KOPF=54,gross=n=>n<=2?40:n<=4?34:n<=7?28:24;/* Höhe der Überschrift über dem Tablett, Größe der Würfel */
+let KOPF=58;const gross=n=>n<=2?40:n<=4?34:n<=7?28:24;/* Höhe der Überschrift über dem Tablett, Größe der Würfel */
 const GEW=2100,DT=1/240,zf=(a,b)=>a+Math.random()*(b-a);
 /* Rechnet den Wurf durch. W,H = Fläche des Tabletts. Liefert Bilder (60 je Sekunde), Geräusche und die Lage am Ende */
 function rechne(D,W,H){const n=D.length,r=gross(n),sei=Math.random()<.5?-1:1,B=D.map((d,i)=>{const k=form(d.s),E=k.E.map(e=>mal(e,r));return{d,k,E,r,I:.4*r*r,p:[sei*(-W/2-r*1.6-(i>>1)*r*1.5),(n===1?zf(-.2,.2):(i%2?-.24:.24)+zf(-.1,.1))*H,zf(50,95)],v:[sei*zf(720,1000),zf(-260,260),zf(-60,120)],w:[zf(-14,14),sei*zf(10,24),zf(-9,9)],q:qn([zf(-1,1),zf(-1,1),zf(-1,1),zf(-1,1)]),innen:false}});
@@ -77,7 +77,7 @@ function male(c,bild,ende){const W=akt,[x,w,h,d]=grund(c),s=ST[stil];if(!w)retur
  if(ende)W.B.forEach((b,i)=>{if(!b.d.licht)return;const e=bild[i],a=w/2+e[0],y=h/2+tief()-(e[1]*Z.cK+b.r*.35),R=b.r*2.5,G=x.createRadialGradient(a,y,b.r*.7,a,y,R),f=b.d.licht>0?'255,206,92':'0,0,0';G.addColorStop(0,`rgba(${f},.9)`);G.addColorStop(.45,`rgba(${f},.35)`);G.addColorStop(1,`rgba(${f},0)`);x.save();x.beginPath();x.rect(0,0,w,h-s.g.rand);x.clip();x.fillStyle=G;x.fillRect(a-R,y-R,2*R,2*R);x.restore()});
  Z.wuerfel(x,w,h,d,W,bild,s.w,s.g,s.f,tief(),ende)}
 const halt=()=>{cancelAnimationFrame(lauf);lauf=0},letzt=()=>akt.bilder[akt.bilder.length-1];
-return{rechne,oben,ST,bereit,liegt:()=>!!akt,kann:()=>!!zeichner(),stil:s=>{stil=ST[s]?s:'salon'},
+return{rechne,oben,ST,bereit,kopf:h=>{KOPF=h},liegt:()=>!!akt,kann:()=>!!zeichner(),stil:s=>{stil=ST[s]?s:'salon'},
  leer(c){halt();if(akt&&Z)Z.frei(akt);akt=null;grund(c)},
  /* nach einem Wechsel der Optik oder der Größe: dieselben Würfel noch einmal malen */
  neu(c){if(lauf)return;akt?male(c,letzt(),true):grund(c)},
