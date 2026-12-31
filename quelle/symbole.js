@@ -43,11 +43,10 @@ document.body.insertAdjacentHTML('beforeend',`<svg width="0" height="0" style="p
 /* Ein Bild heißt: Die Karte ist fertig. Rot ist, was noch keine hat. Die Spielleitung bekommt dazu eine Liste */
 const hatB=i=>!!(bk(i)&&i.th),ohneK=i=>me==='dm'&&!hatB(i)&&!i.nk,karten=()=>all('items').filter(x=>ohneK(x[1])).length;
 const symH=i=>`<i class="pi sy${i.nk?' nk':''}" aria-hidden="true"><svg><use href="#sy-${symK(i)}"/></svg></i>`;
-const symF=i=>me==='dm'?`<label class="ck"><input id="ink" type="checkbox"${i.nk?' checked':''}> Braucht keine Karte</label>`:'';
 /* Auswahl direkt unter dem Bild: leer heißt automatisch nach dem Namen */
 const symW=i=>`<input type="hidden" id="isym" value="${SYM[i.sy]?i.sy:''}"><div id="syw" class="syw" role="group" aria-label="Symbol" hidden><button data-a="symn" data-i="">Automatisch nach dem Namen</button>${Object.entries(SYM).map(([k,v])=>`<button data-a="symn" data-i="${k}" aria-label="${v[0]}" title="${v[0]}"><svg aria-hidden="true"><use href="#sy-${k}"/></svg></button>`).join('')}</div>`;
-const symP=()=>({...wafP(),...($('isym')?{sy:$('isym').value}:{}),...($('ink')?{nk:$('ink').checked}:{})});
+const symP=()=>({...wafP(),...($('isym')?{sy:$('isym').value}:{})});
 /* Vorschau im Formular läuft mit */
 const symV=()=>{const v=$('ivor');if(!v||!$('isym'))return;const b=mode.pic?!!mode.pic.th:!$('ibx').hidden;$('syb').hidden=b;if(b)$('syw').hidden=true;for(const x of $('syw').children)x.setAttribute('aria-pressed',x.dataset.i===$('isym').value);if(!b)v.innerHTML=symH({name:$('iname').value,type:$('itype').value,...symP()})};
-for(const t of['input','change'])dc.addEventListener(t,e=>{if(['iname','itype','ink'].includes(e.target.id))symV()});
+for(const t of['input','change'])dc.addEventListener(t,e=>{if(['iname','itype'].includes(e.target.id))symV()});
 Object.assign(A,{symz:()=>{const w=$('syw');w.hidden=!w.hidden;$('syb').setAttribute('aria-expanded',!w.hidden);symV()},symn:d=>{$('isym').value=d.i;$('syw').hidden=true;$('syb').setAttribute('aria-expanded',false);symV()},karten:()=>{kkf=true;if(area!=='inv')A.area({i:'inv'});A.tab({h:'kom'})}});
