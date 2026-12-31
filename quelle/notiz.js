@@ -7,7 +7,7 @@ P.person='M12 3a4.500 4.500 0 1 0 0 9 4.500 4.500 0 0 0 0-9zM3 21c.5-5 4-7.500 9
 try{const a=localStorage.getItem('gi-nv');if(NA[a])nv=a}catch{}
 const nF=()=>toast('Nicht gespeichert. Prüfe die Verbindung und versuch es noch einmal.');
 const noLad=()=>{if(noOn||!db?.notiz)return;noOn=true;db.notiz((m,c)=>{if(m.size||!c){NO=m;draw()}},()=>{noOn=false;toast('Die Notizen lassen sich gerade nicht laden.')})};
-const npLad=()=>{if(npOn.has(me)||!db?.privat)return;const w=me;npOn.add(w);db.privat(w,m=>{NP.set(w,m);draw()},()=>npOn.delete(w))};
+const npLad=()=>{if(alsS||npOn.has(me)||!db?.privat)return;const w=me;npOn.add(w);db.privat(w,m=>{NP.set(w,m);draw()},()=>npOn.delete(w))};
 const nGet=(a,i)=>a==='m'?NP.get(me)?.get(i):NO?.get(i);
 /* Namen von NPCs, Quests und Gegenständen werden im Text antippbar */
 let nlK=[],nlR=null;
@@ -26,7 +26,7 @@ function nKart(i,x){if(nv==='q')return qKart(i,x);const priv=nv==='m',k='n:'+i,o
 function notH(){noLad();nlNeu();const kopf=`<div class="sort nt" role="group" aria-label="Notizen">${Object.entries(NA).map(([k,[n]])=>`<button data-a="nv" data-i="${k}" aria-pressed="${nv===k}">${n}</button>`).join('')}</div>`,priv=nv==='m',ende=h=>`<div class="one reg notz">${kopf}${h}</div>`;
  if(!db?.notiz)return ende('<p class="empty">Notizen gibt es nur in der Web-Fassung.</p>');
  if(priv){if(!me||me!=='dm'&&!get('chars/'+me))return ende('<p class="empty">Sag der App zuerst, wer du bist.</p><button class="go" data-a="werd">Charakter wählen</button>');
-  if(me==='dm'&&!GI.dm)return ende('<p class="empty">Private Notizen der Spielleitung gibt es nur mit dem Link der Spielleitung.</p>');npLad()}
+  if(me==='dm'&&!GI.dm)return ende('<p class="empty">Private Notizen der Spielleitung gibt es nur mit dem Link der Spielleitung.</p>');if(alsS)return ende(`<p class="empty">Hier stehen die privaten Notizen von ${esc(nm(me))}. Die kann nur der Spieler selbst lesen.</p>`);npLad()}
  const M=priv?NP.get(me):NO;if(!M)return ende('<p class="empty">Notizen werden geladen …</p>');
  const l=[...M].filter(([,x])=>priv||x.a===nv).sort(nv==='p'?(a,b)=>a[1].t.localeCompare(b[1].t,'de'):nv==='s'?(a,b)=>(b[1].s||0)-(a[1].s||0)||(b[1].c||0)-(a[1].c||0):(a,b)=>qz(a[1])-qz(b[1])||(b[1].c||0)-(a[1].c||0));
  const leer={s:'Noch kein Eintrag. Haltet hier fest, was an euren Abenden passiert.',p:'Noch niemand eingetragen. Sammelt hier, wen ihr trefft.',q:'Noch keine Quest eingetragen.',m:'Noch keine private Notiz.'}[nv];

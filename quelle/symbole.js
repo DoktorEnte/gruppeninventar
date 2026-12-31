@@ -46,7 +46,7 @@ const symH=i=>`<i class="pi sy${i.nk?' nk':''}" aria-hidden="true"><svg><use hre
 const symF=i=>me==='dm'?`<label class="ck"><input id="ink" type="checkbox"${i.nk?' checked':''}> Braucht keine Karte</label>`:'';
 /* Auswahl direkt unter dem Bild: leer heißt automatisch nach dem Namen */
 const symW=i=>`<input type="hidden" id="isym" value="${SYM[i.sy]?i.sy:''}"><div id="syw" class="syw" role="group" aria-label="Symbol" hidden><button data-a="symn" data-i="">Automatisch nach dem Namen</button>${Object.entries(SYM).map(([k,v])=>`<button data-a="symn" data-i="${k}" aria-label="${v[0]}" title="${v[0]}"><svg aria-hidden="true"><use href="#sy-${k}"/></svg></button>`).join('')}</div>`;
-const symP=()=>({...($('isym')?{sy:$('isym').value}:{}),...($('ink')?{nk:$('ink').checked}:{})});
+const symP=()=>({...wafP(),...($('isym')?{sy:$('isym').value}:{}),...($('ink')?{nk:$('ink').checked}:{})});
 /* Vorschau im Formular läuft mit */
 const symV=()=>{const v=$('ivor');if(!v||!$('isym'))return;const b=mode.pic?!!mode.pic.th:!$('ibx').hidden;$('syb').hidden=b;if(b)$('syw').hidden=true;for(const x of $('syw').children)x.setAttribute('aria-pressed',x.dataset.i===$('isym').value);if(!b)v.innerHTML=symH({name:$('iname').value,type:$('itype').value,...symP()})};
 for(const t of['input','change'])dc.addEventListener(t,e=>{if(['iname','itype','ink'].includes(e.target.id))symV()});

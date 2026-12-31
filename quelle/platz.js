@@ -27,3 +27,13 @@ Object.assign(A,{
  plos:()=>GI.ein(mode.url.split('#')[1]),
  regv:async()=>{try{const t=await db.vorlage();if(!t)return toast('Die Vorlage ist leer.');rSet(t);toast('Hausregeln übernommen',()=>{rSet('');toast('Rückgängig gemacht')})}catch{toast('Das hat nicht geklappt. Prüfe die Verbindung.')}}
 });
+/* Die Spielleitung öffnet die App so, wie ein Spieler sie sieht. Gilt nur bis „Beenden“ oder bis zum Neuladen, auf dem Gerät wird nichts umgestellt.
+   Änderungen sind echt. Private Notizen des Spielers bleiben zu, ausgeblendete Charaktere erscheinen wie bei ihm */
+let alsS=null;
+function alsZ(){const h=alsS?.h;let b=$('als');dcm.classList.toggle('als',!!h);if(!h)return b?.remove();if(!b){b=document.createElement('div');b.id='als';b.setAttribute('role','status');document.querySelector('.top').before(b)}
+ b.innerHTML=`<span>Du siehst die App wie <b>${esc(nm(h))}</b></span><button data-a="alsx">Beenden</button>`}
+const dcm=document.body,alsG=(m,a,s)=>{BL={};me=m;held='';hEd='';open.clear();if(such)such=false;area=a;sel=s;grp_(false);render();alsZ();scrollTo(0,0)};
+Object.assign(A,{
+ als:()=>show('Als Spieler ansehen',`<p>Du siehst die App dann genau wie dieser Spieler, mit denselben Knöpfen.</p><div class="wer">${chars().map(([i,c])=>`<button data-a="alsj" data-i="${esc(i)}">${crest(i,c)}<span><b>${esc(c.name)}</b>${c.player?`<small style="display:block">${esc(c.player)}</small>`:''}</span></button>`).join('')}</div><p class="sub">Achtung: Was du dort änderst, gilt wirklich, auch für den Spieler. Seine privaten Notizen bleiben für dich zu.</p>`,{k:'als'}),
+ alsj:d=>{if(!dmOn()||!get('chars/'+d.i))return;dlg.close();undo=null;alsS={h:d.i,area,sel,hid:[...hid]};hid.clear();alsG(d.i,'inv',d.i)},
+ alsx:()=>{if(!alsS)return;const a=alsS;alsS=null;if(dlg.open)dlg.close();undo=null;hid.clear();a.hid.forEach(h=>hid.add(h));alsG('dm',a.area,a.sel)}});

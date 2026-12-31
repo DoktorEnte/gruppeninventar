@@ -4,7 +4,7 @@ R=pathlib.Path(__file__).parent;s=(R/'index.html').read_text()
 def r(a,b):
     global s
     assert s.count(a)==1,(s.count(a),a[:100]); s=s.replace(a,b)
-r('/*HELD*/',(R/'held.js').read_text()+(R/'werte.js').read_text()+(R/'liste.js').read_text());r('/*EIGEN*/',(R/'eigen.js').read_text());r('/*KAMPAGNE*/',(R/'kampagne.js').read_text());r('/*BILD*/',(R/'bild.js').read_text())
+r('/*HELD*/',(R/'held.js').read_text()+(R/'werte.js').read_text()+(R/'liste.js').read_text());r('/*WAFFE*/',(R/'waffe.js').read_text());r('/*EIGEN*/',(R/'eigen.js').read_text());r('/*KAMPAGNE*/',(R/'kampagne.js').read_text());r('/*BILD*/',(R/'bild.js').read_text())
 for f in('symbole','notiz','mini','neu','tour','platz'):r(f'/*{f.upper()}*/',(R/f'{f}.js').read_text())
 s=re.sub(r'<meta name="claude:search"[^>]*>\n','',s)
 r('<link href="https://fonts.googleapis','''<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#a51c2c">
@@ -22,7 +22,7 @@ const loadLog=s=>{if(logs.has(s))return;logs.set(s,0);db.session(s,q=>{for(const
 function logH(){const s=logS||S();loadLog(s);const """)
 r("'<li>In dieser Session wurde noch nichts eingetragen.</li>'","(logs.get(s)?'<li>In dieser Session wurde noch nichts eingetragen.</li>':'<li>Wird geladen …</li>')")
 # Persönliche Links verschicken
-r("""<div class="mz">""","""<div class="mz">${GI.dm&&me!=='dm'?mzB('leit','Zur Spielleitung wechseln','M4 8l4 4 4-7 4 7 4-4-1.500 10h-13zM5.500 21h13'):''}${cs.length&&me==='dm'?mzB('links','Links für die Spieler','M10 14a4 4 0 0 0 6 .5l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6-.5l-3 3a4 4 0 0 0 6 6l1-1'):''}""")
+r("""<div class="mz">""","""<div class="mz">${GI.dm&&me!=='dm'&&!alsS?mzB('leit','Zur Spielleitung wechseln','M4 8l4 4 4-7 4 7 4-4-1.500 10h-13zM5.500 21h13'):''}${cs.length&&me==='dm'?mzB('links','Links für die Spieler','M10 14a4 4 0 0 0 6 .5l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6-.5l-3 3a4 4 0 0 0 6 6l1-1'):''}""")
 r("const A={\n","""const linkD=()=>show('Links für die Spieler',`<p>Jeder Link öffnet direkt die Tasche des Charakters. Wer einen Link hat, kann alles sehen und ändern, also nur in der Runde verschicken.</p>${[...(GI.dm?[['dm',{name:'Spielleitung',player:'Geheim, nur für dich selbst'}]]:[]),...chars()].map(([i,c])=>`<div class="hit"><div>${esc(c.name)}${c.player?`<small>${esc(c.player)}</small>`:''}</div><button data-a="send1" data-i="${esc(i)}">${navigator.share?'Senden':'Kopieren'}</button></div>`).join('')}`,{k:'links'});
 const A={
  links:()=>linkD(),

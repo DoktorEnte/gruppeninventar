@@ -6,7 +6,7 @@ const kList=()=>[['haupt',{at:0,...KL?.haupt}],...Object.entries(KL||{}).filter(
 /* „Meine Kampagnen“: jede Kampagne, die dieses Gerät schon offen hatte, auch bei anderen Spielleitungen. Nur auf diesem Gerät gespeichert:
    gi-hub {<Code>:{at,k:{<Kampagne>:{n:Name,w:Charakter oder dm,c:{name,bild,ring,farb,color}}}}} */
 let HB={};try{HB=JSON.parse(localStorage.getItem('gi-hub')||'{}')||{}}catch{}
-const hMerk=()=>{const co=window.GI?.code;if(!co||GI.neu&&!GI.dm||!ready&&!KL)return;const g=HB[co]||{at:Date.now(),k:{}},alt=JSON.stringify(HB[co]);
+const hMerk=()=>{const co=window.GI?.code;if(!co||alsS||GI.neu&&!GI.dm||!ready&&!KL)return;const g=HB[co]||{at:Date.now(),k:{}},alt=JSON.stringify(HB[co]);
  for(const i of Object.keys(g.k))if(KL&&i!=='haupt'&&i!==kId()&&(!KL[i]||KL[i].weg))delete g.k[i];
  if(KL)for(const[i]of kList())g.k[i]={...g.k[i],n:kN(i)};
  const c=me&&me!=='dm'&&get('chars/'+me),e=g.k[kId()]={n:kN(kId()),...g.k[kId()]};if(ready||c){if(me==='dm'){e.w='dm';delete e.c}else if(c){e.w=me;e.c={name:c.name};for(const f of['bild','ring','farb','color'])if(c[f]!=null)e.c[f]=c[f]}}
