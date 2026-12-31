@@ -12,31 +12,44 @@ const wuD=document.createElement('dialog');wuD.id='wud';wuD.setAttribute('aria-l
 const wuB=document.createElement('button');wuB.id='wub';wuB.hidden=true;wuB.setAttribute('aria-label','Würfeln');wuB.innerHTML=`<svg viewBox="0 0 40 40" aria-hidden="true"><path d="${WUF[20]}"/><path d="M20 11l9 15.500H11zM20 3v8M35 11.500L29 26.500l6 2M5 11.500l6 15-6 2M11 26.500L20 37l9-10.500"/></svg>`;document.body.append(wuB);
 /* Erst da, wenn die App geladen ist */
 const wuZ=()=>{wuB.hidden=!wAn;document.body.classList.toggle('wan',wAn)};
-wuD.innerHTML=`<div class="wkopf"><h2>Würfeln</h2><button class="x" data-w="zu" aria-label="Schließen">×</button></div><div class="wli"></div><div id="wer" class="wer"><b></b><p></p><div class="wch"></div></div><div aria-live="polite" class="nurv" id="wsag"></div><div class="sort" role="group" aria-label="Vorteil oder Nachteil">${[[0,'Normal'],[1,'Vorteil'],[-1,'Nachteil']].map(([v,n])=>`<button data-w="v" data-i="${v}">${n}</button>`).join('')}</div><div class="wwl" role="group" aria-label="Würfel">${Object.entries(WUF).map(([s,p])=>`<button data-w="w" data-i="${s}"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="${p}"/></svg><span>W${s}</span><i></i></button>`).join('')}</div><div class="wbo"><span>Bonus</span><button data-w="b" data-i="-1" aria-label="Bonus kleiner">−</button><b></b><button data-w="b" data-i="1" aria-label="Bonus größer">+</button><button data-w="neu" class="wre">Zurücksetzen</button></div><button class="go" data-w="los"></button>`;
-function wuR(){const q=s=>wuD.querySelector(s),n=Object.keys(wP).length,e=wE,E=q('#wer');
- E.className='wer'+(e?e.z===20?' gold':e.z===1?' rot':'':' leer');q('#wer>b').textContent=e?e.sum:'–';
- q('#wer>p').textContent=wK&&!e?'Kritischer Treffer: Wähl die Schadenswürfel, sie zählen doppelt.':e?(e.z===20?'Natürliche 20! ':e.z===1?'Natürliche 1. ':'')+wTxt(e):'Wähl deine Würfel und tippe auf „Würfeln“.';
- q('.wch').innerHTML=!e?'':(e.l.length>1||e.b?e.l.map(d=>`<span class="${d.weg?'weg':d.x===d.s?'max':''}">${d.x}</span>`).join('')+(e.b?`<em>${wBo(e.b).trim()}</em>`:''):'')+(e.z===20?'<button data-w="krit">Schaden würfeln, doppelte Würfel</button>':'');
+wuD.innerHTML=`<div class="wkopf"><h2>Würfeln</h2><button data-w="art" class="wart"></button><button data-w="ton" class="wton" aria-label="Geräusche"></button><button class="x" data-w="zu" aria-label="Schließen">×</button></div><div class="wli"></div><div class="wtab" data-w="los_"><canvas aria-hidden="true"></canvas><p></p></div><div id="wer" class="wer"><b></b><p></p><div class="wch"></div></div><div aria-live="polite" class="nurv" id="wsag"></div><div class="sort" role="group" aria-label="Vorteil oder Nachteil">${[[0,'Normal'],[1,'Vorteil'],[-1,'Nachteil']].map(([v,n])=>`<button data-w="v" data-i="${v}">${n}</button>`).join('')}</div><div class="wwl" role="group" aria-label="Würfel">${Object.entries(WUF).map(([s,p])=>`<button data-w="w" data-i="${s}"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="${p}"/></svg><span>W${s}</span><i></i></button>`).join('')}</div><div class="wbo"><span>Bonus</span><button data-w="b" data-i="-1" aria-label="Bonus kleiner">−</button><b></b><button data-w="b" data-i="1" aria-label="Bonus größer">+</button><button data-w="neu" class="wre">Zurücksetzen</button></div><button class="go" data-w="los"></button>`;
+/* Tablett mit rollenden Würfeln oder nur Zahlen, Ton an oder aus: merkt sich das Gerät. Ab elf Würfeln gibt es immer nur Zahlen */
+let wTa=true,wTo=true,wRo=false;try{wTa=localStorage.getItem('gi-wa')!=='zahl';wTo=localStorage.getItem('gi-wt')!=='0'}catch{}
+const wAz=(P,k,v)=>Object.entries(P).reduce((s,[n,z])=>s+(+n===100?2:1)*z*(k?2:1),v&&wEin(P)?1:0),wTab=()=>wTa&&(wE?wAz(wE.P,wE.k,wE.v):wAz(wP,wK,wV))<=10,wCa=()=>wuD.querySelector('canvas');
+const wKor=e=>e.l.flatMap(d=>{const x={s:d.s,x:d.x,weg:d.weg,licht:d.s===20&&!d.weg&&e.z===20?1:d.s===20&&!d.weg&&e.z===1?-1:0};return d.s===100?[{...x,s:10,x:Math.floor(d.x/10)%10,zehn:1},{...x,s:10,x:d.x%10,eins:1}]:[x]});
+const wIc={ton:'<path d="M4 9.500v5h3.500L12 19V5L7.500 9.500z"/><path d="M15.500 9a4.500 4.500 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>',aus:'<path d="M4 9.500v5h3.500L12 19V5L7.500 9.500z"/><path d="M16 9.500l5 5M21 9.500l-5 5"/>'};
+function wuR(){const q=s=>wuD.querySelector(s),n=Object.keys(wP).length,e=wE,E=q('#wer'),r=wRo,tab=wTab();
+ wuD.classList.toggle('tabl',tab);q('.wtab p').textContent=e?'':wK?'Wähl die Schadenswürfel, sie zählen doppelt.':'Tippe auf „Würfeln“.';
+ const bt=q('[data-w=ton]');bt.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${wTo?wIc.ton:wIc.aus}</svg>`;bt.setAttribute('aria-pressed',wTo);q('[data-w=art]').textContent=wTa?'Nur Zahlen':'Tablett';
+ E.className='wer'+(!e?' leer':r?' roll':e.z===20?' gold':e.z===1?' rot':'');if(!r||tab)q('#wer>b').textContent=!e?'–':r?'…':e.sum;
+ q('#wer>p').textContent=wK&&!e?'Kritischer Treffer: Wähl die Schadenswürfel, sie zählen doppelt.':e?(r?'':e.z===20?'Natürliche 20! ':e.z===1?'Natürliche 1. ':'')+wTxt(e):tab?'Noch nicht gewürfelt':'Wähl deine Würfel und tippe auf „Würfeln“.';
+ q('.wch').innerHTML=!e||r?'':(e.l.length>1||e.b?e.l.map(d=>`<span class="${d.weg?'weg':d.x===d.s?'max':''}">${d.x}</span>`).join('')+(e.b?`<em>${wBo(e.b).trim()}</em>`:''):'')+(e.z===20?'<button data-w="krit">Schaden würfeln, doppelte Würfel</button>':'');
  for(const b of wuD.querySelectorAll('[data-w=v]')){b.disabled=!wVf();b.setAttribute('aria-pressed',+b.dataset.i===(wVf()?wV:0))}
  for(const b of wuD.querySelectorAll('[data-w=w]')){const z=wP[b.dataset.i]||0;b.setAttribute('aria-pressed',!!z);b.lastChild.textContent=z>1?z+'×':'';b.setAttribute('aria-label',`W${b.dataset.i}${z?`, ${z} gewählt`:''}`)}
  q('.wbo b').textContent=wB?wBo(wB).trim().replace(' ',''):'0';const L=q('[data-w=los]');L.disabled=!n;L.textContent=n?`${wF(wP,wK)}${wBo(wB)} würfeln`:'Würfel wählen';
  q('.wli').innerHTML=wL.length>1||wL.length&&!e?wL.slice(e?1:0,e?4:3).map((w,i)=>`<button data-w="alt" data-i="${i+(e?1:0)}" aria-label="${wTxt(w)} noch einmal, zuletzt ${w.sum}"><span>${wTxt(w)}</span><b>${w.sum}</b></button>`).reverse().join(''):''}
-function wuLos(){if(!Object.keys(wP).length)return;clearInterval(wT);wE=wWurf(wP,wB,wVf()?wV:0,wK);wL=[wE,...wL].slice(0,6);wNeu=true;wuR();$('wer').scrollIntoView({block:'nearest'});const e=wE,sag=()=>$('wsag').textContent=`${e.sum}, ${wTxt(e)}`;
- if(matchMedia('(prefers-reduced-motion:reduce)').matches)return sag();
- /* Das Ergebnis steht schon fest, die Zahl rollt nur kurz */
- const b=wuD.querySelector('#wer>b'),mx=Object.entries(e.P).reduce((s,[k,n])=>s+k*n*(e.k?2:1),0),t=Date.now();$('wer').classList.add('roll');wT=setInterval(()=>{if(Date.now()-t<420)return b.textContent=Math.max(1,wW(mx)+e.b);clearInterval(wT);$('wer').classList.remove('roll');b.textContent=e.sum;sag()},55)}
+const wRu=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+/* Ergebnis zeigen. Läuft noch etwas, springt es ans Ende */
+function wuDa(still){if(!wRo)return;wRo=false;clearTimeout(wT);KLANG.stumm();TAB.ende(wCa());wuR();const E=$('wer');E.classList.add('plopp');if(!still&&wTo&&(!wTab()||wE.z===1||wE.z===20))KLANG.ende(wE.z);$('wsag').textContent=`${wE.sum}, ${wTxt(wE)}`;if(wE.z===20)E.scrollIntoView({block:'nearest'})}
+function wuLos(){if(wRo)return wuDa();if(!Object.keys(wP).length)return;wE=wWurf(wP,wB,wVf()?wV:0,wK);wL=[wE,...wL].slice(0,6);wNeu=true;wRo=true;$('wsag').textContent='';wuR();const tab=wTab();(tab?wuD.querySelector('.wtab'):$('wer')).scrollIntoView({block:'nearest'});
+ if(tab)return TAB.wurf(wCa(),wKor(wE),()=>wuDa(),wTo?l=>KLANG.wurf(l):null,wRu());if(wRu())return wuDa();
+ /* Nur Zahlen: Das Ergebnis steht schon fest. Die Zahlen laufen erst schnell, dann immer zögerlicher */
+ const b=wuD.querySelector('#wer>b'),e=wE,mi=Object.values(e.P).reduce((s,n)=>s+n*(e.k?2:1),0),mx=Object.entries(e.P).reduce((s,[k,n])=>s+k*n*(e.k?2:1),0);let i=0,alt=null;const N=20;
+ const f=()=>{if(i>=N)return wuDa();const k=i/(N-1);let x;do x=mi-1+wW(mx-mi+1)+e.b;while(mx>mi+1&&(x===alt||i===N-1&&x===e.sum));alt=x;b.textContent=x;if(wTo)KLANG.tick(k);i++;wT=setTimeout(f,32+270*k**3)};f()}
 const wBon=d=>{wB=Math.max(-99,Math.min(99,wB+d));wuR()};
-const WUA={zu:()=>wuD.close(),los:wuLos,neu:()=>{clearInterval(wT);wP={20:1};wB=wV=0;wK=false;wNeu=true;wE=null;wuR()},
+const WUA={zu:()=>wuD.close(),los:wuLos,los_:()=>{if(wRo)wuDa()},
+ art:()=>{wTa=!wTa;try{localStorage.setItem('gi-wa',wTa?'tab':'zahl')}catch{}wuR();if(!wTab())return;if(wE)TAB.wurf(wCa(),wKor(wE),()=>{},null,true);else TAB.leer(wCa())},
+ ton:()=>{wTo=!wTo;try{localStorage.setItem('gi-wt',wTo?'1':'0')}catch{}wuR();if(wTo)KLANG.ende(0);else KLANG.stumm()},neu:()=>{clearTimeout(wT);TAB.leer(wCa());wP={20:1};wB=wV=0;wK=false;wNeu=true;wE=null;wuR()},
  v:i=>{wV=+i;wuR()},b:i=>wBon(+i),
  w:i=>{if(wNeu){if(wK&&wE)wK=false;wP={};wNeu=false}wP[i]=Math.min(40,(wP[i]||0)+1);wuR()},
- krit:()=>{wK=true;wP={};wB=0;wE=null;wNeu=false;wuR()},
+ krit:()=>{wK=true;wP={};wB=0;wE=null;wNeu=false;wuR();TAB.leer(wCa())},
  alt:i=>{const w=wL[i];if(!w)return;wP={...w.P};wB=w.b;wV=w.v;wK=w.k;wuLos()}};
 /* Gedrückt halten zählt beim Bonus weiter */
 let wH=0,wHn=0;const wHs=()=>{clearTimeout(wH);wH=0};
 wuD.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-w=b]');wHn=0;if(!b)return;const f=()=>{wHn++;wBon(+b.dataset.i);wH=setTimeout(f,90)};wH=setTimeout(f,420)});
 for(const x of['pointerup','pointercancel','pointerleave'])wuD.addEventListener(x,wHs);
 wuD.addEventListener('contextmenu',e=>e.preventDefault());
-wuD.addEventListener('click',e=>{if(e.target===wuD)return wuD.close();const b=e.target.closest('[data-w]');if(!b||b.disabled)return;if(wHn&&b.dataset.w==='b'){wHn=0;return}WUA[b.dataset.w](b.dataset.i)});
-wuD.addEventListener('close',()=>{wHs();clearInterval(wT)});
-wuB.onclick=()=>{WUA.neu();$('wsag').textContent='';wuD.showModal();wuD.querySelector('[data-w=los]').focus({preventScroll:true})};
+wuD.addEventListener('click',e=>{if(e.target===wuD)return wuD.close();const b=e.target.closest('[data-w]');if(!b||b.disabled)return;if(wHn&&b.dataset.w==='b'){wHn=0;return}if(wTo)KLANG.bereit();/* Wer schon weitertippt, will nicht mehr zusehen */if(wRo&&!['los','los_','ton','zu'].includes(b.dataset.w))wuDa(true);WUA[b.dataset.w](b.dataset.i)});
+wuD.addEventListener('close',()=>{wHs();clearTimeout(wT);wRo=false;KLANG.stumm();TAB.leer(wCa())});
+wuB.onclick=()=>{WUA.neu();$('wsag').textContent='';if(wTo)KLANG.bereit();wuD.showModal();TAB.leer(wCa());wuD.querySelector('[data-w=los]').focus({preventScroll:true})};
 Object.assign(A,{wuan:()=>{wAn=!wAn;try{localStorage.setItem('gi-wu',wAn?'1':'0')}catch{}render();toast(wAn?'Der Würfel ist wieder da':'Würfel ausgeblendet')}});

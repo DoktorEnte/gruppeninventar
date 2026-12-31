@@ -3,7 +3,7 @@
 <title>Abenteuerbuch</title>
 <meta name="author" content="DoktorEnterich">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="fassung" content="5b67b5087d9d"><meta name="stand" content="31.12.2026, 18:07"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#a51c2c">
+<meta name="fassung" content="eec963eef566"><meta name="stand" content="31.12.2026, 18:17"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#a51c2c">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Abenteuerbuch">
 <link rel="apple-touch-icon" href="icon.png?2"><link rel="icon" href="icon.png?2"><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="preload" href="schrift/alegreya-sans-400.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="schrift/grenze-gotisch-600.woff2" as="font" type="font/woff2" crossorigin><style>@font-face{font-family:"Alegreya Sans";font-weight:400;font-display:swap;src:url(schrift/alegreya-sans-400.woff2) format("woff2")}@font-face{font-family:"Alegreya Sans";font-weight:500;font-display:swap;src:url(schrift/alegreya-sans-500.woff2) format("woff2")}@font-face{font-family:"Alegreya Sans";font-weight:700;font-display:swap;src:url(schrift/alegreya-sans-700.woff2) format("woff2")}@font-face{font-family:"Grenze Gotisch";font-weight:600;font-display:swap;src:url(schrift/grenze-gotisch-600.woff2) format("woff2")}</style>
 <style>
@@ -180,10 +180,12 @@ main{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}body>#toast{bo
 #wub{position:fixed;z-index:29;right:max(14px,calc(50vw - 560px));bottom:calc(76px + env(safe-area-inset-bottom,0px));width:54px;height:54px;min-height:0;padding:0;border-radius:50%;background:var(--act);color:var(--onact);box-shadow:0 3px 12px #0005;transition:transform .2s}#wub svg{display:block;width:32px;height:32px;margin:auto;fill:none;stroke:currentColor;stroke-width:2.200;stroke-linejoin:round}
 body:has(#toast:not([hidden])) #wub{transform:translateY(-64px)}.mof #wub,.drag #wub,.nzz #wub,body:has(input:not([type=checkbox]):focus,textarea:focus) #wub{display:none}
 #wud{margin:auto auto 0;width:min(560px,100vw);max-width:100vw;max-height:calc(100dvh - 40px);border-radius:18px 18px 0 0;overflow:auto;overscroll-behavior:contain;padding:14px 16px calc(16px + env(safe-area-inset-bottom,0px));user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#wud[open]{display:grid;gap:12px;animation:wauf .22s ease-out}#wud::backdrop{background:#2b0a1066}@keyframes wauf{from{transform:translateY(100%)}}@media(prefers-reduced-motion:reduce){#wud[open]{animation:none}}
-.wkopf{display:flex;align-items:center;justify-content:space-between}.wer{display:grid;justify-items:center;align-content:start;gap:4px;min-height:158px;text-align:center}.wer>b{font-size:68px;line-height:1;font-variant-numeric:tabular-nums}.wer.leer>b{color:var(--line)}.wer.gold>b{color:#c98a00}.wer.rot>b{color:var(--bad)}.wer.roll>b{color:var(--soft)}.wer.roll>p,.wer.roll .wch{visibility:hidden}.wer p{margin:0;color:var(--soft);font-size:16px;line-height:1.25}
+.wkopf{display:flex;align-items:center;gap:6px}.wkopf h2{flex:1}.wkopf .wart{padding:0 6px;background:none;color:var(--act);font-size:16px;font-weight:400}.wkopf .wton{width:44px;padding:0;background:none}.wton svg{display:block;width:24px;height:24px;margin:auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.wton[aria-pressed=false]{color:var(--soft)}
+.wtab{display:none;position:relative;height:210px;border-radius:14px;border:9px solid #7a4a26;background:radial-gradient(ellipse at 45% 35%,#a8283a,#7c1424 75%);box-shadow:inset 0 3px 12px #0009,0 0 0 1px #4a2511;overflow:hidden;cursor:pointer}.wtab canvas{display:block;width:100%;height:100%}.wtab p{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:0 20px;color:#ffffffb0;text-align:center;pointer-events:none}.tabl .wtab{display:block}
+.tabl .wer{grid-template-columns:minmax(78px,auto) 1fr;justify-items:start;align-items:center;column-gap:14px;min-height:64px!important;text-align:left}.tabl .wer>b{font-size:52px!important;grid-row:1/3;justify-self:center}.tabl .wer p{align-self:end}.tabl .wer:not(:has(.wch *))>p{align-self:center;grid-row:1/3}.tabl .wch{justify-content:flex-start;align-self:start;margin:0;gap:4px}.tabl .wch span{min-width:26px;padding:1px 5px;font-size:15px}.tabl .wli button:not(:last-child){display:none}.plopp>b{animation:wplo .28s ease-out}@keyframes wplo{50%{transform:scale(1.22)}}.wer{display:grid;justify-items:center;align-content:start;gap:4px;min-height:158px;text-align:center}.wer>b{font-size:68px;line-height:1;font-variant-numeric:tabular-nums}.wer.leer>b{color:var(--line)}.wer.gold>b{color:#c98a00}.wer.rot>b{color:var(--bad)}.wer.roll>b{color:var(--soft)}.wer.roll .wch{visibility:hidden}.wer p{margin:0;color:var(--soft);font-size:16px;line-height:1.25}
 .wch{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;margin-top:4px}.wch span{min-width:32px;padding:3px 6px;border-radius:8px;background:var(--slot);font-weight:700;font-variant-numeric:tabular-nums}.wch .max{box-shadow:inset 0 0 0 2px var(--am)}.wch .weg{opacity:.4;text-decoration:line-through}.wch em{font-style:normal;font-weight:700;white-space:nowrap}.wch button{flex:0 0 100%;min-height:44px;background:none;border:2px solid var(--am);font-size:16px}
 #wud .sort{margin:0}#wud .sort button:disabled{opacity:.45}.wwl{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}@media(max-width:359px){.wwl{grid-template-columns:repeat(4,1fr)}}.wwl button{position:relative;display:grid;justify-items:center;gap:1px;min-height:64px;min-width:0;padding:6px 0 4px;background:none;border:2px solid transparent;font-size:14px;line-height:1.1}.wwl svg{width:30px;height:30px;fill:var(--slot);stroke:var(--soft);stroke-width:2.500;stroke-linejoin:round}.wwl [aria-pressed=true]{border-color:var(--act);font-weight:700}.wwl [aria-pressed=true] svg{fill:var(--act);stroke:var(--act)}.wwl i{position:absolute;top:12px;left:0;right:0;font-style:normal;font-weight:700;font-size:14px;color:var(--onact)}.wwl [data-i="4"] i{top:16px;font-size:12px}
-.wbo{display:flex;align-items:center;gap:8px}.wbo b{min-width:44px;text-align:center;font-size:20px;font-variant-numeric:tabular-nums}.wbo button{min-width:46px;padding:0;font-size:22px;font-weight:700}.wbo .wre{margin-left:auto;padding:0 4px;background:none;color:var(--act);font-size:16px;font-weight:400}#wud .go{min-height:52px;margin:0;position:sticky;bottom:0;z-index:1}@media(max-height:719px){.wer{min-height:128px!important}.wer>b{font-size:54px!important}.wli button:not(:last-child){display:none!important}}@media(max-width:359px){#wud .wbo{gap:5px}#wud .wbo button{min-width:42px}#wud .wbo b{min-width:36px}#wud .wbo .wre{font-size:15px;padding:0}}#wud .go:disabled{background:var(--slot);color:var(--soft)}
+.wbo{display:flex;align-items:center;gap:8px}.wbo b{min-width:44px;text-align:center;font-size:20px;font-variant-numeric:tabular-nums}.wbo button{min-width:46px;padding:0;font-size:22px;font-weight:700}.wbo .wre{margin-left:auto;padding:0 4px;background:none;color:var(--act);font-size:16px;font-weight:400}#wud .go{min-height:52px;margin:0;position:sticky;bottom:0;z-index:1}@media(max-height:719px){.wtab{height:160px}.wer{min-height:128px!important}.wer>b{font-size:54px!important}.wli button:not(:last-child){display:none!important}}@media(max-width:359px){#wud .wbo{gap:5px}#wud .wbo button{min-width:42px}#wud .wbo b{min-width:36px}#wud .wbo .wre{font-size:15px;padding:0}}#wud .go:disabled{background:var(--slot);color:var(--soft)}
 .wli{display:grid}.wli button{display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:40px;padding:0 4px;background:none;border-radius:0;border-bottom:1px solid var(--line);font-size:15px;font-weight:400;color:var(--soft);text-align:left}.wli b{color:var(--ink);font-variant-numeric:tabular-nums}.nurv{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .nk_[data-n] h3,.gr[data-n]{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.nk_[data-n].press,.gr[data-n].press{opacity:.8}.nzz{cursor:grabbing}.nzz .nk_ .rt,.nzz .nk_ .kx,.nzz .nk_ .qa{display:none}.nzz .nk_,.nzz .gr{transition:transform .18s}.nzz .hebt.hebt{transition:none;position:relative;z-index:5;box-shadow:0 10px 28px #0006}
 .mof>nav,.mof>main{display:none}.mof .top{min-height:100dvh;padding-bottom:calc(90px + env(safe-area-inset-bottom,0px))}
@@ -198,7 +200,7 @@ body:has(#toast:not([hidden])) #wub{transform:translateY(-64px)}.mof #wub,.drag 
 <dialog id="tour" aria-labelledby="tt_"><div id="tl"></div><div id="tk_"><button id="tb" class="x" aria-label="Führung beenden">×</button><h2 id="tt_"></h2><div id="tx" aria-live="polite"></div><div class="tf"><span id="tn"></span><button id="tz"></button><button id="tw" class="go"></button></div></div></dialog>
 <dialog id="dlg"><div id="dc"></div></dialog>
 <div id="toast" role="status" hidden></div>
-<script src="firebase-app-compat.js"></script><script src="firebase-firestore-compat.js"></script><script src="config.js"></script><script src="adapter.js?v=5b67b5087d9d"></script>
+<script src="firebase-app-compat.js"></script><script src="firebase-firestore-compat.js"></script><script src="config.js"></script><script src="adapter.js?v=eec963eef566"></script>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -1288,7 +1290,7 @@ Object.assign(A,{ansm:()=>{miniM(!mini);kurz=false;try{localStorage.setItem('gi-
 /* Versionen, neueste zuerst: Nummer, Neuerungen. build.py liest die oberste Nummer aus und setzt Datum und Uhrzeit dazu.
    Zählweise: große Umbauten 2.0.0, neue Funktionen 1.3.0, kleine Korrekturen 1.2.1 */
 const NEU=[
- ['1.11.0',['Würfel: Der runde Knopf unten rechts öffnet einen Würfler für W4 bis W100, mit Bonus, Vorteil und Nachteil. Nach einer 20 kannst du gleich den Schaden mit doppelten Würfeln werfen. Ausblenden geht im Menü','Eine neue Kampagne begrüßt dich jetzt mit dem richtigen Logo']],
+ ['1.11.0',['Würfel: Der runde Knopf unten rechts öffnet einen Würfler für W4 bis W100, mit Bonus, Vorteil und Nachteil. Die Würfel rollen mit Geräuschen über ein Tablett. Wer mag, schaltet auf „Nur Zahlen“ oder den Ton aus. Nach einer 20 kannst du gleich den Schaden mit doppelten Würfeln werfen. Ausblenden geht im Menü','Eine neue Kampagne begrüßt dich jetzt mit dem richtigen Logo']],
  ['1.10.1',['Gegenstände: Jede Kategorie lässt sich zuklappen, auch „Geheim“, oder alle auf einmal. Dein Gerät merkt sich das','Spielleitung: Im Menü öffnest du die App „Als Spieler ansehen“. Dann siehst du genau, was ein Spieler sieht und wie er seinen Charakter bearbeitet','Waffen und Rüstungen: Klappst du die Karte auf, siehst du Angriff, Schadenswürfel, Eigenschaften und Rüstungsklasse, schon mit den Werten deines Charakters gerechnet. Ändern kannst du alles über den Stift','Schild: Ein kleines Schild auf der Rüstungsklasse zeigt, dass er gerade mitzählt. Tippe darauf und schalte ihn mit einem Tipp aus, zum Beispiel für eine zweihändige Waffe','Werte auf dem Bogen: Das Fenster ist aufgeräumt. Rüstung, Schild, Ringe und Zauber stehen in einer Liste und haben alle denselben Schalter. Alles gilt sofort, ohne Speichern','Klassenmerkmale: Der Knopf für kommende Merkmale ist weg. Was neu dazukommt, siehst du beim Stufenaufstieg','Übung und Sprachen: Sprachen stehen nicht mehr doppelt da','Gegenstände ohne Beschreibung: Dort steht nur noch ein Knopf „Beschreibung hinzufügen“','Woher Zauber und Symbole stammen, steht jetzt gesammelt im Menü unter „Quellen“','Das aufgeklappte Menü füllt jetzt die ganze Seite. Alles andere ist erst wieder da, wenn du es zuklappst','Notizen: Sessions, NPCs, laufende Quests und private Notizen lassen sich sortieren. Gedrückt halten und an die richtige Stelle ziehen','Menü: Dort lassen sich genauso die Charaktere sortieren. Die Reihenfolge gilt überall in der App, aber nur bei dir','Zauber: Domänen-, Schwur- und Zirkelzauber kannst du als „Immer vorbereitet“ ankreuzen. Dann zählen sie nicht mehr zur erlaubten Anzahl. Tippe dafür den Zauber an','Auf dem iPhone ist der Rand ganz oben jetzt auf allen Seiten rot, nicht nur beim Inventar']],
  ['1.10.0',['Privater Bereich: Ganz unten in deiner Tasche ist Platz für Gegenstände, die nur du und die Spielleitung sehen. Bei allen anderen fehlen sie überall, auch unter „Gegenstände“','Meine Kampagnen: Tippe oben auf den Namen der Kampagne. Dort wechselst du zwischen allen deinen Kampagnen, auch bei anderen Spielleitungen. Deren Link fügst du nur einmal ein','Quests haben jetzt einen Stand: laufend, erfüllt oder gescheitert, jeweils mit eigener Farbe. Tippe auf den Kreis, um ihn zu ändern, und schreib dazu, wie es gelaufen ist','Charakterbogen: Tippe einen Wert an und sieh, woraus er besteht, zum Beispiel Rüstung, Geschicklichkeit und Schild. Eigene Boni und Abzüge trägst du dort ein','Kampfarchetyp, Domäne, Schwur und Co. haben einen eigenen Block über den Klassenmerkmalen, passend zu jeder Klasse','Volksmerkmale, Talente, Übung, Sprachen und Notizen auf dem Bogen klappst du jetzt einzeln auf. Bekannte Völker, Sprachen und Waffenarten erklärt die App von selbst','Der Stift neben dem Namen ändert nur noch Klasse, Stufe und Herkunft. Alles unter „Werte“ änderst du durch Antippen','Vorübergehende Boni sind golden umrandet und mit einer Uhr markiert, damit niemand sie vergisst. Tippe den Wert an, dort beendest du sie. Bei Fertigkeiten und Rettungswürfen kannst du auch „Vorübergehend geübt“ sowie Vorteil und Nachteil eintragen']],
  ['1.9.0',['Traglast: An jeder Tasche siehst du, wie viel dein Charakter trägt und wie viel er tragen kann. Die Stärke kommt vom Charakterbogen','Mehrere Truhen: Jeder kann im Menü weitere anlegen, zum Beispiel für das Gasthaus oder ein Versteck im Wald','Truhen blendest du jetzt wie Charaktere mit dem Auge ein und aus','Truhen haben ein neues Bild, passend zu den Charakteren','Die Suche über alle Taschen steckt jetzt hinter der Lupe']],
@@ -1395,6 +1397,112 @@ Object.assign(A,{
  alsj:d=>{if(!dmOn()||!get('chars/'+d.i))return;dlg.close();undo=null;alsS={h:d.i,area,sel,hid:[...hid]};hid.clear();alsG(d.i,'inv',d.i)},
  alsx:()=>{if(!alsS)return;const a=alsS;alsS=null;if(dlg.open)dlg.close();undo=null;hid.clear();a.hid.forEach(h=>hid.add(h));alsG('dm',a.area,a.sel)}});
 
+/* Geräusche des Würflers, im Gerät erzeugt, keine Tondateien. iPhones erlauben Ton erst nach einem Tipp, darum bereit() bei jedem Knopf */
+const KLANG=(()=>{let a=null,rausch=null,ist=null;
+ const bereit=()=>{try{if(!a){const C=window.AudioContext||window.webkitAudioContext;if(!C)return false;a=new C();rausch=a.createBuffer(1,a.sampleRate*.25,a.sampleRate);const d=rausch.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}if(a.state!=='running')a.resume().catch(()=>{});return true}catch{return false}};
+ const bus=()=>{const g=a.createGain();g.gain.value=.8;const k=a.createDynamicsCompressor();g.connect(k);k.connect(a.destination);return g};
+ const ton=(z,t,f,l,v,art='sine',f2)=>{const o=a.createOscillator(),g=a.createGain();o.type=art;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+l);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,v),t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+l);o.connect(g);g.connect(z);o.start(t);o.stop(t+l+.02)};
+ const zisch=(z,t,f,q,l,v)=>{const s=a.createBufferSource(),b=a.createBiquadFilter(),g=a.createGain();s.buffer=rausch;b.type='bandpass';b.frequency.value=f;b.Q.value=q;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+l);s.connect(b);b.connect(g);g.connect(z);s.start(t,Math.random()*.1,l+.02)};
+ const w=(m,s)=>m*(1+(Math.random()-.5)*s);
+ /* art: 0 Filz (dumpf), 1 Holzrand (hohl), 2 Würfel an Würfel (hell) */
+ const schlag=(z,t,art,v)=>{if(art===0){zisch(z,t,w(1500,.3),1,.05,v*.8);ton(z,t,w(170,.2),.07,v*.55,'sine',90)}else if(art===1){zisch(z,t,w(1100,.2),2.500,.06,v*.9);ton(z,t,w(430,.15),.09,v*.45,'triangle',300)}else{zisch(z,t,w(4200,.25),3,.03,v*1.1);ton(z,t,w(2500,.2),.025,v*.18,'triangle')}};
+ const stumm=()=>{if(ist&&a){const g=ist;ist=null;g.gain.setTargetAtTime(0,a.currentTime,.015);setTimeout(()=>g.disconnect(),150)}};
+ return{bereit,stumm,
+  wurf(l){if(!bereit())return;stumm();ist=bus();const t=a.currentTime+.02;let n=0;for(const[s,art,v]of l){if(n++>90)break;schlag(ist,t+s,art,.08+.6*v*v+.2*v)}},
+  tick(k){if(!bereit())return;const z=ist||=bus(),t=a.currentTime;zisch(z,t,2300-900*k,2.500,.03,.35+.25*k);ton(z,t,520-160*k,.035,.1+.1*k,'triangle')},
+  ende(z){if(!bereit())return;const b=ist||=bus(),t=a.currentTime+.03;if(z===20)[523,659,784,1047].forEach((f,i)=>ton(b,t+i*.085,f,i===3?.7:.28,.2,'triangle'));else if(z===1){ton(b,t,220,.35,.24,'triangle',150);ton(b,t+.24,150,.6,.26,'triangle',75)}else{zisch(b,t,900,1.500,.06,.35);ton(b,t,300,.1,.25,'triangle',210)}}}})();
+
+/* Würfeltablett: echte Körper mit Schwerkraft, Reibung und Stößen, gezeichnet auf eine Leinwand, ohne fremde Bibliothek.
+   Der ganze Wurf wird vorab durchgerechnet. Welche Fläche oben landet, steht damit fest, und die Zahlen werden so auf den Würfel
+   gesetzt, dass dort das schon ausgeloste Ergebnis liegt. Die Drehung dafür ist eine Symmetrie des Körpers, gegenüberliegende Zahlen passen also weiter zusammen.
+   Achsen: x rechts, y nach hinten, z nach oben. Würfel: {s:Seiten, x:Ergebnis, weg:zählt nicht, zehn:Zehnerwürfel beim W100} */
+const TAB=(()=>{
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],krz=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],mal=(a,k)=>[a[0]*k,a[1]*k,a[2]*k],len=a=>Math.hypot(a[0],a[1],a[2]),norm=a=>mal(a,1/(len(a)||1));
+/* Drehung als Quaternion w,x,y,z, zum Rechnen als Matrix in Zeilen */
+const qM=([w,x,y,z])=>[1-2*(y*y+z*z),2*(x*y-w*z),2*(x*z+w*y),2*(x*y+w*z),1-2*(x*x+z*z),2*(y*z-w*x),2*(x*z-w*y),2*(y*z+w*x),1-2*(x*x+y*y)],mv=(m,v)=>[m[0]*v[0]+m[1]*v[1]+m[2]*v[2],m[3]*v[0]+m[4]*v[1]+m[5]*v[2],m[6]*v[0]+m[7]*v[1]+m[8]*v[2]];
+const qn=q=>{const l=Math.hypot(...q)||1;return q.map(x=>x/l)},qq=(a,b)=>[a[0]*b[0]-a[1]*b[1]-a[2]*b[2]-a[3]*b[3],a[0]*b[1]+a[1]*b[0]+a[2]*b[3]-a[3]*b[2],a[0]*b[2]-a[1]*b[3]+a[2]*b[0]+a[3]*b[1],a[0]*b[3]+a[1]*b[2]-a[2]*b[1]+a[3]*b[0]];
+/* kürzeste Drehung von Richtung a nach b, davon den Anteil k */
+const qVon=(a,b,k=1)=>{const x=krz(a,b),l=len(x),w=Math.atan2(l,dot(a,b))*k/2,s=l>1e-9?Math.sin(w)/l:0;return[Math.cos(w),x[0]*s,x[1]*s,x[2]*s]};
+/* Flächen eines konvexen Körpers aus seinen Ecken */
+const bau=(E,um)=>{const m=Math.max(...E.map(len));E=E.map(e=>mal(e,um/m));const F=[];
+ for(let i=0;i<E.length;i++)for(let j=i+1;j<E.length;j++)for(let k=j+1;k<E.length;k++){let n=norm(krz(sub(E[j],E[i]),sub(E[k],E[i])));let d=dot(n,E[i]);if(d<0){n=mal(n,-1);d=-d}if(d<1e-6||E.some(e=>dot(n,e)>d+1e-4)||F.some(f=>dot(f.n,n)>.9999))continue;
+  const l=E.map((e,x)=>x).filter(x=>dot(n,E[x])>d-1e-4),c=mal(l.reduce((s,x)=>[s[0]+E[x][0],s[1]+E[x][1],s[2]+E[x][2]],[0,0,0]),1/l.length),u=norm(sub(E[l[0]],c)),v=krz(n,u);l.sort((a,b)=>{const w=x=>{const r=sub(E[x],c);return Math.atan2(dot(r,v),dot(r,u))};return w(a)-w(b)});F.push({n,l,c,d})}
+ return{E,F}};
+const vz=(l)=>l.flatMap(([a,b,c])=>{const o=[];for(const x of a?[a,-a]:[0])for(const y of b?[b,-b]:[0])for(const z of c?[c,-c]:[0])o.push([x,y,z]);return o}),g=(1+Math.sqrt(5))/2,K={};
+const KP={4:()=>bau([[1,1,1],[1,-1,-1],[-1,1,-1],[-1,-1,1]],1.18),6:()=>bau(vz([[1,1,1]]),1.2),8:()=>bau(vz([[1,0,0],[0,1,0],[0,0,1]]),1.12),
+ 10:()=>{const c=(1-Math.cos(Math.PI/5))/(1+Math.cos(Math.PI/5));return bau([[0,0,1.05],[0,0,-1.05],...Array.from({length:10},(_,i)=>[Math.cos(i*Math.PI/5),Math.sin(i*Math.PI/5),(i%2?-1:1)*c*1.05])],1.1)},
+ 12:()=>bau(vz([[1,1,1],[0,1/g,g],[1/g,g,0],[g,0,1/g]]),1.08),20:()=>bau(vz([[0,1,g],[1,g,0],[g,0,1]]),1.06)};
+/* Zahlen: Gegenseiten ergeben zusammen immer dasselbe. Beim W4 stehen sie an den Ecken, oben zählt */
+const form=s=>{if(K[s])return K[s];const k=K[s]=KP[s]();k.s=s;if(s===4){k.z=[1,2,3,4];return k}k.z=Array(s).fill(null);const nul=s===10?0:1,summe=s===10?9:s+1,hoch=[];for(let i=0;i<s/2;i++)hoch.push(i%2?nul+i:summe-nul-i);
+ k.F.forEach((f,i)=>{if(k.z[i]!=null)return;const o=k.F.findIndex(h=>dot(h.n,f.n)<-.999),a=hoch.shift();k.z[i]=a;k.z[o]=summe-a});
+ /* Schreibrichtung je Fläche: zur Ecke hin, beim W6 zur Kante, beim W10 zur Spitze */
+ for(const f of k.F){const e=s===10?f.l.find(x=>Math.abs(k.E[x][0])+Math.abs(k.E[x][1])<1e-6):f.l[0],p=s===6?mal([0,1,2].map(i=>k.E[f.l[0]][i]+k.E[f.l[1]][i]),.5):k.E[e];f.o=norm(sub(p,f.c));f.o=norm(sub(f.o,mal(f.n,dot(f.o,f.n))))}
+ return k};
+/* Alle Drehungen, die Fläche a auf Fläche b legen und den Körper in sich überführen: als Liste „Fläche i zeigt danach die Zahl von Fläche j“ */
+const sym=(k,a,b)=>{const A=k.F[a],B=k.F[b],r=(F,e)=>{const u=norm(sub(k.E[e],F.c));return[u,krz(F.n,u),F.n]},fa=r(A,A.l[0]),o=[];for(const e of B.l){const fb=r(B,e),dreh=v=>{const c=fa.map(x=>dot(x,v));return[0,1,2].map(i=>fb[0][i]*c[0]+fb[1][i]*c[1]+fb[2][i]*c[2])};
+  const E=k.E.map(v=>{const w=dreh(v);return k.E.findIndex(x=>len(sub(x,w))<1e-3)});if(E.includes(-1))continue;o.push({E,F:k.F.map(f=>{const w=dreh(f.n);return k.F.findIndex(x=>dot(x.n,w)>.999)}),dreh})}return o};
+const GEW=2100,DT=1/240,zf=(a,b)=>a+Math.random()*(b-a);
+/* Rechnet den Wurf durch. W,H = Fläche des Tabletts. Liefert Bilder (60 je Sekunde), Geräusche und die Lage am Ende */
+function rechne(D,W,H){const n=D.length,r=n<=2?33:n<=4?29:n<=7?25:22,sei=Math.random()<.5?-1:1,B=D.map((d,i)=>{const k=form(d.s),E=k.E.map(e=>mal(e,r));return{d,k,E,r,I:.4*r*r,p:[sei*(-W/2-r*1.6-(i>>1)*r*1.5),(n===1?zf(-.2,.2):(i%2?-.24:.24)+zf(-.1,.1))*H,zf(50,95)],v:[sei*zf(720,1000),zf(-260,260),zf(-60,120)],w:[zf(-14,14),sei*zf(10,24),zf(-9,9)],q:qn([zf(-1,1),zf(-1,1),zf(-1,1),zf(-1,1)]),innen:false}});
+ const Wd=[[[0,0,1],0,0],[[1,0,0],-W/2,1],[[-1,0,0],-W/2,2],[[0,1,0],-H/2,3],[[0,-1,0],-H/2,3]],bilder=[],ton=[];let ruhe=0,t=0,s=0;
+ const stoss=(b,rr,N,e,mu)=>{const u=krz(b.w,rr),x=[b.v[0]+u[0],b.v[1]+u[1],b.v[2]+u[2]],vn=dot(x,N);if(vn>=0)return 0;const rn=krz(rr,N),j=-(1+(vn<-70?e:0))*vn/(1+dot(rn,rn)/b.I),T=sub(x,mal(N,vn)),tl=len(T);let J=mal(N,j);
+  if(tl>1e-6){const td=mal(T,1/tl),rt=krz(rr,td),jt=Math.min(mu*j,tl/(1+dot(rt,rt)/b.I));J=sub(J,mal(td,jt))}
+  const a=krz(rr,J);for(let i=0;i<3;i++){b.v[i]+=J[i];b.w[i]+=a[i]/b.I}return-vn};
+ const laut=(a,v,x)=>{if(v>90)ton.push([t,a,Math.min(1,v/800),x/W])};
+ for(;t<3.4;t+=DT,s++){
+  if(s%4===0)bilder.push(B.map(b=>[...b.p,...b.q]));
+  for(const b of B){b.v[2]-=GEW*DT;for(let i=0;i<3;i++)b.p[i]+=b.v[i]*DT;const dq=qq([0,...b.w],b.q);b.q=qn(b.q.map((x,i)=>x+dq[i]*DT/2));if(!b.innen&&Math.abs(b.p[0])<W/2-b.r*1.25)b.innen=true;
+   const m=qM(b.q),R=b.E.map(e=>mv(m,e));let hart=0,wand=0;
+   for(const[N,d,a]of Wd){if((a===1||a===2)&&!b.innen&&(a===1?sei>0:sei<0))continue;let tief=0;const c=[];for(const e of R){const h=dot(N,e)+dot(N,b.p)-d;if(h<0){c.push(e);tief=Math.min(tief,h)}}if(!c.length)continue;
+    for(let i=0;i<3;i++)for(const e of c){const v=stoss(b,e,N,a?.45:.36,a?.12:.5);if(!i){if(a)wand=Math.max(wand,v);else hart=Math.max(hart,v)}}
+    for(let i=0;i<3;i++)b.p[i]-=N[i]*tief*.7}
+   if(t-(b.tb||-1)>.045&&hart>90){laut(0,hart,b.p[0]);b.tb=t}if(t-(b.tw||-1)>.06&&wand>90){laut(1,wand,b.p[0]);b.tw=t}
+   const df=1-(b.p[2]<b.r*1.2?1.5:.25)*DT;b.w=mal(b.w,df);b.v[0]*=1-.35*DT;b.v[1]*=1-.35*DT}
+  /* Würfel gegen Würfel: als Kugeln, das genügt fürs Auge und nichts stapelt sich */
+  for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const a=B[i],b=B[j],x=sub(b.p,a.p),l=len(x),z=(a.r+b.r)*1.03-l;if(z<=0)continue;let N=mal(x,1/(l||1));if(Math.abs(N[2])>.6)N=norm([N[0]+zf(-.2,.2),N[1]+zf(-.2,.2),N[2]*.5]);const ab=sub(b.v,a.v),vn=dot(ab,N);for(let c=0;c<3;c++){a.p[c]-=N[c]*z*.25;b.p[c]+=N[c]*z*.25}
+   if(vn<0){const J=-(1.45)*vn/2;for(let c=0;c<3;c++){a.v[c]-=N[c]*J;b.v[c]+=N[c]*J}const dr=krz(N,ab);for(let c=0;c<3;c++){a.w[c]+=dr[c]*.004;b.w[c]+=dr[c]*.004}laut(2,-vn,a.p[0])}}
+  ruhe=B.every(b=>b.innen&&len(b.v)<16&&len(b.w)<.55)?ruhe+DT:0;if(ruhe>.12)break}
+ /* Letzter Schliff: jede liegt am Ende ganz flach, die Korrektur verteilt sich auf die letzten Bilder */
+ let kipp=0;bilder.push(B.map(b=>[...b.p,...b.q]));const N=bilder.length,Z=Math.min(16,N-1);
+ B.forEach((b,i)=>{const m=qM(b.q);let u=0,best=2;b.k.F.forEach((f,j)=>{const z=mv(m,f.n)[2];if(z<best){best=z;u=j}});const n0=mv(m,b.k.F[u].n);kipp=Math.max(kipp,Math.acos(Math.min(1,-n0[2])));const zi=b.k.F[u].d*b.r;
+  for(let f=0;f<=Z;f++){const x=(f/Z)**2*(3-2*f/Z),e=bilder[N-1-Z+f][i],q=qq(qVon(n0,[0,0,-1],x),e.slice(3));e[2]+=(zi-b.p[2])*x;for(let c=0;c<4;c++)e[3+c]=q[c]}
+  b.q=bilder[N-1][i].slice(3);b.u=u;b.m=qM(b.q);
+  /* Welche Zahl liegt wo? Von allen passenden Drehungen die, bei der die Zahl am ehesten aufrecht steht */
+  const k=b.k,ziel=b.d.s===4?k.F.findIndex(f=>!f.l.includes(k.z.indexOf(b.d.x))):k.F.findIndex(f=>dot(f.n,k.F[k.z.indexOf(b.d.s===10?b.d.x%10:b.d.x)].n)<-.999);
+  const L=sym(k,u,ziel);if(b.d.s===4){b.z=L[0].E.map(x=>k.z[x])}else{const o=k.F.findIndex(f=>dot(f.n,k.F[u].n)<-.999);let bs=-2;for(const l of L){const h=k.F[l.F[o]].o,a=k.F[o];/* Schreibrichtung zurückdrehen */const inv=mitInv(l.dreh,h),y=mv(b.m,inv)[1];if(y>bs){bs=y;b.z=l.F.map(x=>k.z[x]);b.o=l.F.map(x=>norm(mitInv(l.dreh,k.F[x].o)))}}}});
+ return{B,bilder,ton,dauer:(N-1)/60,kipp,r}}
+/* Umkehrung einer Drehung, die nur als Funktion vorliegt */
+const mitInv=(f,v)=>{const a=f([1,0,0]),b=f([0,1,0]),c=f([0,0,1]);return[dot(a,v),dot(b,v),dot(c,v)]};
+const oben=b=>{let j=0,h=-9;if(b.d.s===4){b.k.E.forEach((e,i)=>{const z=mv(b.m,e)[2];if(z>h){h=z;j=i}});return b.z[j]}b.k.F.forEach((f,i)=>{const z=mv(b.m,f.n)[2];if(z>h){h=z;j=i}});return b.z[j]};
+/* Farben je Würfel: Fläche, Schrift */
+const FA={4:[46,139,98,'#fff'],6:[244,232,208,'#4a2511'],8:[58,112,170,'#fff'],10:[122,72,150,'#fff'],12:[24,128,138,'#fff'],20:[240,186,66,'#4a2511'],0:[70,60,74,'#fff']};
+const KI=.5,cK=Math.cos(KI),sK=Math.sin(KI),FERN=1000,LI=norm([-.45,.35,.95]);
+let lauf=0,akt=null;
+const mass=c=>{const w=c.clientWidth,h=c.clientHeight,d=Math.min(3,devicePixelRatio||1);if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}return[w,h,d]};
+const text=(b,z)=>b.d.s===10?(b.d.zehn?z+'0':b.d.eins?''+z:z===0?'10':''+z):''+z;
+function male(c,W,bild,ende){const[w,h,d]=mass(c),x=c.getContext('2d'),mx=w/2,my=h/2+W.r*.42;x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);
+ const P=p=>{const t=p[2]*cK-p[1]*sK,s=FERN/(FERN-t);return[mx+p[0]*s,my-(p[1]*cK+p[2]*sK)*s]};
+ const A=W.B.map((b,i)=>{const e=bild[i],m=qM(e.slice(3)),E=b.E.map(v=>{const r=mv(m,v);return[r[0]+e[0],r[1]+e[1],r[2]+e[2]]});return{b,e,m,E,S:E.map(P)}});
+ x.lineJoin='round';
+ for(const{E,e,b}of A){const S=E.map(p=>P([p[0]+p[2]*.42,p[1]-p[2]*.3,0])).sort((a,b)=>a[0]-b[0]||a[1]-b[1]),hu=[],l=(q,p)=>{while(q.length>1&&(q[q.length-1][0]-q[q.length-2][0])*(p[1]-q[q.length-2][1])-(q[q.length-1][1]-q[q.length-2][1])*(p[0]-q[q.length-2][0])<=0)q.pop();q.push(p)},u=[],o=[];S.forEach(p=>l(u,p));S.reverse().forEach(p=>l(o,p));hu.push(...u.slice(0,-1),...o.slice(0,-1));
+  const f=Math.max(.12,.36-e[2]/520)*(ende&&b.d.weg?.4:1);x.beginPath();hu.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));x.closePath();x.fillStyle=`rgba(20,0,4,${f})`;x.strokeStyle=`rgba(20,0,4,${f*.35})`;x.lineWidth=7;x.stroke();x.fill()}
+ if(ende)for(const{b,e}of A)if(b.d.licht){const[a,c_]=P([e[0],e[1],b.r*.3]),R=b.r*2.1,G=x.createRadialGradient(a,c_,b.r*.6,a,c_,R);G.addColorStop(0,b.d.licht>0?'rgba(255,214,92,.95)':'rgba(0,0,0,.75)');G.addColorStop(1,b.d.licht>0?'rgba(255,214,92,0)':'rgba(0,0,0,0)');x.fillStyle=G;x.fillRect(a-R,c_-R,2*R,2*R)}
+ A.sort((a,b)=>(a.e[2]*cK-a.e[1]*sK)-(b.e[2]*cK-b.e[1]*sK));
+ for(const{b,m,E,S,e}of A){const fa=FA[b.d.zehn?0:b.d.s];x.globalAlpha=ende&&b.d.weg?.38:1;
+  b.k.F.forEach((f,i)=>{const L=f.l.map(j=>S[j]);let a=0;L.forEach((p,j)=>{const q=L[(j+1)%L.length];a+=p[0]*q[1]-q[0]*p[1]});if(a>=0)return;const n=mv(m,f.n),li=Math.max(0,dot(n,LI)),k=.5+.56*li,rgb=v=>`rgb(${fa.slice(0,3).map(c=>Math.min(255,Math.round(c*v+(li>.9?14:0)))).join()})`;
+   x.beginPath();L.forEach((p,j)=>j?x.lineTo(...p):x.moveTo(...p));x.closePath();x.fillStyle=rgb(k);x.fill();x.strokeStyle=rgb(k*.8);x.lineWidth=1.6;x.stroke();if(n[2]<.02&&b.d.s!==4&&n[1]>.2)return;
+   const setz=(c,o,g,t)=>{/* c Mitte, o oben, je im Körper */const M=mv(m,mal(c,b.r)),up=mv(m,o),re=krz(up,n),p0=[M[0]+e[0],M[1]+e[1],M[2]+e[2]],a=P(p0),h=1,rr=P([p0[0]+re[0]*h,p0[1]+re[1]*h,p0[2]+re[2]*h]),uu=P([p0[0]+up[0]*h,p0[1]+up[1]*h,p0[2]+up[2]*h]);x.save();x.transform(rr[0]-a[0],rr[1]-a[1],a[0]-uu[0],a[1]-uu[1],a[0],a[1]);x.font=`800 ${g}px "Alegreya Sans",system-ui,sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillStyle=fa[3];x.fillText(t,0,g*.04);if(b.d.s>8&&(t==='6'||t==='9'))x.fillRect(-g*.2,g*.36,g*.4,g*.07);x.restore()};
+   if(b.d.s===4)for(const v of f.l){const o=norm(sub(b.k.E[v],f.c));setz([0,1,2].map(i=>f.c[i]+(b.k.E[v][i]-f.c[i])*.46),o,b.r*.52,text(b,b.z[v]))}
+   else{const t=text(b,b.z[i]);setz(f.c,b.o[i],b.r*({6:1.05,8:.72,10:.56,12:.62,20:.5}[b.d.s])*(t.length>1?.88:1),t)}});
+  x.globalAlpha=1}}
+const halt=()=>{cancelAnimationFrame(lauf);lauf=0};
+return{rechne,oben,leer:c=>{halt();akt=null;const[w,h,d]=mass(c),x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h)},
+ /* Spielt den Wurf ab, fertig() kommt am Ende. sofort = gleich das Endbild */
+ wurf(c,D,fertig,ton,sofort){halt();const[w,h]=mass(c),rr=D.length<=2?33:D.length<=4?29:D.length<=7?25:22,W=akt=rechne(D,w-14,(h-rr*1.25)/cK-6);const N=W.bilder.length;if(sofort)return male(c,W,W.bilder[N-1],true),fertig();ton?.(W.ton);const t0=performance.now();
+  const z=()=>{const f=(performance.now()-t0)*.06,i=Math.floor(f);if(i>=N-1){lauf=0;male(c,W,W.bilder[N-1],true);return fertig()}const k=f-i,A=W.bilder[i],B=W.bilder[i+1];male(c,W,A.map((a,j)=>{const b=B[j],s=a[3]*b[3]+a[4]*b[4]+a[5]*b[5]+a[6]*b[6]<0?-1:1,o=a.map((x,l)=>x+((l>2?s:1)*b[l]-x)*k);return[...o.slice(0,3),...qn(o.slice(3))]}));lauf=requestAnimationFrame(z)};z()},
+ ende(c){if(!lauf||!akt)return;halt();male(c,akt,akt.bilder[akt.bilder.length-1],true)}}
+})();
+
 /* Würfler: runder Knopf über der Leiste, das Fenster kommt von unten. Alles bleibt auf diesem Gerät, gespeichert wird nichts.
    wP = gewählte Würfel {Seiten:Anzahl}, wB = Bonus, wV = 1 Vorteil, -1 Nachteil, wK = Schaden nach einem kritischen Treffer (Würfel zählen doppelt),
    wNeu = der nächste Würfel fängt eine neue Auswahl an, wE = letztes Ergebnis, wL = letzte Würfe */
@@ -1409,33 +1517,46 @@ const wuD=document.createElement('dialog');wuD.id='wud';wuD.setAttribute('aria-l
 const wuB=document.createElement('button');wuB.id='wub';wuB.hidden=true;wuB.setAttribute('aria-label','Würfeln');wuB.innerHTML=`<svg viewBox="0 0 40 40" aria-hidden="true"><path d="${WUF[20]}"/><path d="M20 11l9 15.500H11zM20 3v8M35 11.500L29 26.500l6 2M5 11.500l6 15-6 2M11 26.500L20 37l9-10.500"/></svg>`;document.body.append(wuB);
 /* Erst da, wenn die App geladen ist */
 const wuZ=()=>{wuB.hidden=!wAn;document.body.classList.toggle('wan',wAn)};
-wuD.innerHTML=`<div class="wkopf"><h2>Würfeln</h2><button class="x" data-w="zu" aria-label="Schließen">×</button></div><div class="wli"></div><div id="wer" class="wer"><b></b><p></p><div class="wch"></div></div><div aria-live="polite" class="nurv" id="wsag"></div><div class="sort" role="group" aria-label="Vorteil oder Nachteil">${[[0,'Normal'],[1,'Vorteil'],[-1,'Nachteil']].map(([v,n])=>`<button data-w="v" data-i="${v}">${n}</button>`).join('')}</div><div class="wwl" role="group" aria-label="Würfel">${Object.entries(WUF).map(([s,p])=>`<button data-w="w" data-i="${s}"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="${p}"/></svg><span>W${s}</span><i></i></button>`).join('')}</div><div class="wbo"><span>Bonus</span><button data-w="b" data-i="-1" aria-label="Bonus kleiner">−</button><b></b><button data-w="b" data-i="1" aria-label="Bonus größer">+</button><button data-w="neu" class="wre">Zurücksetzen</button></div><button class="go" data-w="los"></button>`;
-function wuR(){const q=s=>wuD.querySelector(s),n=Object.keys(wP).length,e=wE,E=q('#wer');
- E.className='wer'+(e?e.z===20?' gold':e.z===1?' rot':'':' leer');q('#wer>b').textContent=e?e.sum:'–';
- q('#wer>p').textContent=wK&&!e?'Kritischer Treffer: Wähl die Schadenswürfel, sie zählen doppelt.':e?(e.z===20?'Natürliche 20! ':e.z===1?'Natürliche 1. ':'')+wTxt(e):'Wähl deine Würfel und tippe auf „Würfeln“.';
- q('.wch').innerHTML=!e?'':(e.l.length>1||e.b?e.l.map(d=>`<span class="${d.weg?'weg':d.x===d.s?'max':''}">${d.x}</span>`).join('')+(e.b?`<em>${wBo(e.b).trim()}</em>`:''):'')+(e.z===20?'<button data-w="krit">Schaden würfeln, doppelte Würfel</button>':'');
+wuD.innerHTML=`<div class="wkopf"><h2>Würfeln</h2><button data-w="art" class="wart"></button><button data-w="ton" class="wton" aria-label="Geräusche"></button><button class="x" data-w="zu" aria-label="Schließen">×</button></div><div class="wli"></div><div class="wtab" data-w="los_"><canvas aria-hidden="true"></canvas><p></p></div><div id="wer" class="wer"><b></b><p></p><div class="wch"></div></div><div aria-live="polite" class="nurv" id="wsag"></div><div class="sort" role="group" aria-label="Vorteil oder Nachteil">${[[0,'Normal'],[1,'Vorteil'],[-1,'Nachteil']].map(([v,n])=>`<button data-w="v" data-i="${v}">${n}</button>`).join('')}</div><div class="wwl" role="group" aria-label="Würfel">${Object.entries(WUF).map(([s,p])=>`<button data-w="w" data-i="${s}"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="${p}"/></svg><span>W${s}</span><i></i></button>`).join('')}</div><div class="wbo"><span>Bonus</span><button data-w="b" data-i="-1" aria-label="Bonus kleiner">−</button><b></b><button data-w="b" data-i="1" aria-label="Bonus größer">+</button><button data-w="neu" class="wre">Zurücksetzen</button></div><button class="go" data-w="los"></button>`;
+/* Tablett mit rollenden Würfeln oder nur Zahlen, Ton an oder aus: merkt sich das Gerät. Ab elf Würfeln gibt es immer nur Zahlen */
+let wTa=true,wTo=true,wRo=false;try{wTa=localStorage.getItem('gi-wa')!=='zahl';wTo=localStorage.getItem('gi-wt')!=='0'}catch{}
+const wAz=(P,k,v)=>Object.entries(P).reduce((s,[n,z])=>s+(+n===100?2:1)*z*(k?2:1),v&&wEin(P)?1:0),wTab=()=>wTa&&(wE?wAz(wE.P,wE.k,wE.v):wAz(wP,wK,wV))<=10,wCa=()=>wuD.querySelector('canvas');
+const wKor=e=>e.l.flatMap(d=>{const x={s:d.s,x:d.x,weg:d.weg,licht:d.s===20&&!d.weg&&e.z===20?1:d.s===20&&!d.weg&&e.z===1?-1:0};return d.s===100?[{...x,s:10,x:Math.floor(d.x/10)%10,zehn:1},{...x,s:10,x:d.x%10,eins:1}]:[x]});
+const wIc={ton:'<path d="M4 9.500v5h3.500L12 19V5L7.500 9.500z"/><path d="M15.500 9a4.500 4.500 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>',aus:'<path d="M4 9.500v5h3.500L12 19V5L7.500 9.500z"/><path d="M16 9.500l5 5M21 9.500l-5 5"/>'};
+function wuR(){const q=s=>wuD.querySelector(s),n=Object.keys(wP).length,e=wE,E=q('#wer'),r=wRo,tab=wTab();
+ wuD.classList.toggle('tabl',tab);q('.wtab p').textContent=e?'':wK?'Wähl die Schadenswürfel, sie zählen doppelt.':'Tippe auf „Würfeln“.';
+ const bt=q('[data-w=ton]');bt.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${wTo?wIc.ton:wIc.aus}</svg>`;bt.setAttribute('aria-pressed',wTo);q('[data-w=art]').textContent=wTa?'Nur Zahlen':'Tablett';
+ E.className='wer'+(!e?' leer':r?' roll':e.z===20?' gold':e.z===1?' rot':'');if(!r||tab)q('#wer>b').textContent=!e?'–':r?'…':e.sum;
+ q('#wer>p').textContent=wK&&!e?'Kritischer Treffer: Wähl die Schadenswürfel, sie zählen doppelt.':e?(r?'':e.z===20?'Natürliche 20! ':e.z===1?'Natürliche 1. ':'')+wTxt(e):tab?'Noch nicht gewürfelt':'Wähl deine Würfel und tippe auf „Würfeln“.';
+ q('.wch').innerHTML=!e||r?'':(e.l.length>1||e.b?e.l.map(d=>`<span class="${d.weg?'weg':d.x===d.s?'max':''}">${d.x}</span>`).join('')+(e.b?`<em>${wBo(e.b).trim()}</em>`:''):'')+(e.z===20?'<button data-w="krit">Schaden würfeln, doppelte Würfel</button>':'');
  for(const b of wuD.querySelectorAll('[data-w=v]')){b.disabled=!wVf();b.setAttribute('aria-pressed',+b.dataset.i===(wVf()?wV:0))}
  for(const b of wuD.querySelectorAll('[data-w=w]')){const z=wP[b.dataset.i]||0;b.setAttribute('aria-pressed',!!z);b.lastChild.textContent=z>1?z+'×':'';b.setAttribute('aria-label',`W${b.dataset.i}${z?`, ${z} gewählt`:''}`)}
  q('.wbo b').textContent=wB?wBo(wB).trim().replace(' ',''):'0';const L=q('[data-w=los]');L.disabled=!n;L.textContent=n?`${wF(wP,wK)}${wBo(wB)} würfeln`:'Würfel wählen';
  q('.wli').innerHTML=wL.length>1||wL.length&&!e?wL.slice(e?1:0,e?4:3).map((w,i)=>`<button data-w="alt" data-i="${i+(e?1:0)}" aria-label="${wTxt(w)} noch einmal, zuletzt ${w.sum}"><span>${wTxt(w)}</span><b>${w.sum}</b></button>`).reverse().join(''):''}
-function wuLos(){if(!Object.keys(wP).length)return;clearInterval(wT);wE=wWurf(wP,wB,wVf()?wV:0,wK);wL=[wE,...wL].slice(0,6);wNeu=true;wuR();$('wer').scrollIntoView({block:'nearest'});const e=wE,sag=()=>$('wsag').textContent=`${e.sum}, ${wTxt(e)}`;
- if(matchMedia('(prefers-reduced-motion:reduce)').matches)return sag();
- /* Das Ergebnis steht schon fest, die Zahl rollt nur kurz */
- const b=wuD.querySelector('#wer>b'),mx=Object.entries(e.P).reduce((s,[k,n])=>s+k*n*(e.k?2:1),0),t=Date.now();$('wer').classList.add('roll');wT=setInterval(()=>{if(Date.now()-t<420)return b.textContent=Math.max(1,wW(mx)+e.b);clearInterval(wT);$('wer').classList.remove('roll');b.textContent=e.sum;sag()},55)}
+const wRu=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+/* Ergebnis zeigen. Läuft noch etwas, springt es ans Ende */
+function wuDa(still){if(!wRo)return;wRo=false;clearTimeout(wT);KLANG.stumm();TAB.ende(wCa());wuR();const E=$('wer');E.classList.add('plopp');if(!still&&wTo&&(!wTab()||wE.z===1||wE.z===20))KLANG.ende(wE.z);$('wsag').textContent=`${wE.sum}, ${wTxt(wE)}`;if(wE.z===20)E.scrollIntoView({block:'nearest'})}
+function wuLos(){if(wRo)return wuDa();if(!Object.keys(wP).length)return;wE=wWurf(wP,wB,wVf()?wV:0,wK);wL=[wE,...wL].slice(0,6);wNeu=true;wRo=true;$('wsag').textContent='';wuR();const tab=wTab();(tab?wuD.querySelector('.wtab'):$('wer')).scrollIntoView({block:'nearest'});
+ if(tab)return TAB.wurf(wCa(),wKor(wE),()=>wuDa(),wTo?l=>KLANG.wurf(l):null,wRu());if(wRu())return wuDa();
+ /* Nur Zahlen: Das Ergebnis steht schon fest. Die Zahlen laufen erst schnell, dann immer zögerlicher */
+ const b=wuD.querySelector('#wer>b'),e=wE,mi=Object.values(e.P).reduce((s,n)=>s+n*(e.k?2:1),0),mx=Object.entries(e.P).reduce((s,[k,n])=>s+k*n*(e.k?2:1),0);let i=0,alt=null;const N=20;
+ const f=()=>{if(i>=N)return wuDa();const k=i/(N-1);let x;do x=mi-1+wW(mx-mi+1)+e.b;while(mx>mi+1&&(x===alt||i===N-1&&x===e.sum));alt=x;b.textContent=x;if(wTo)KLANG.tick(k);i++;wT=setTimeout(f,32+270*k**3)};f()}
 const wBon=d=>{wB=Math.max(-99,Math.min(99,wB+d));wuR()};
-const WUA={zu:()=>wuD.close(),los:wuLos,neu:()=>{clearInterval(wT);wP={20:1};wB=wV=0;wK=false;wNeu=true;wE=null;wuR()},
+const WUA={zu:()=>wuD.close(),los:wuLos,los_:()=>{if(wRo)wuDa()},
+ art:()=>{wTa=!wTa;try{localStorage.setItem('gi-wa',wTa?'tab':'zahl')}catch{}wuR();if(!wTab())return;if(wE)TAB.wurf(wCa(),wKor(wE),()=>{},null,true);else TAB.leer(wCa())},
+ ton:()=>{wTo=!wTo;try{localStorage.setItem('gi-wt',wTo?'1':'0')}catch{}wuR();if(wTo)KLANG.ende(0);else KLANG.stumm()},neu:()=>{clearTimeout(wT);TAB.leer(wCa());wP={20:1};wB=wV=0;wK=false;wNeu=true;wE=null;wuR()},
  v:i=>{wV=+i;wuR()},b:i=>wBon(+i),
  w:i=>{if(wNeu){if(wK&&wE)wK=false;wP={};wNeu=false}wP[i]=Math.min(40,(wP[i]||0)+1);wuR()},
- krit:()=>{wK=true;wP={};wB=0;wE=null;wNeu=false;wuR()},
+ krit:()=>{wK=true;wP={};wB=0;wE=null;wNeu=false;wuR();TAB.leer(wCa())},
  alt:i=>{const w=wL[i];if(!w)return;wP={...w.P};wB=w.b;wV=w.v;wK=w.k;wuLos()}};
 /* Gedrückt halten zählt beim Bonus weiter */
 let wH=0,wHn=0;const wHs=()=>{clearTimeout(wH);wH=0};
 wuD.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-w=b]');wHn=0;if(!b)return;const f=()=>{wHn++;wBon(+b.dataset.i);wH=setTimeout(f,90)};wH=setTimeout(f,420)});
 for(const x of['pointerup','pointercancel','pointerleave'])wuD.addEventListener(x,wHs);
 wuD.addEventListener('contextmenu',e=>e.preventDefault());
-wuD.addEventListener('click',e=>{if(e.target===wuD)return wuD.close();const b=e.target.closest('[data-w]');if(!b||b.disabled)return;if(wHn&&b.dataset.w==='b'){wHn=0;return}WUA[b.dataset.w](b.dataset.i)});
-wuD.addEventListener('close',()=>{wHs();clearInterval(wT)});
-wuB.onclick=()=>{WUA.neu();$('wsag').textContent='';wuD.showModal();wuD.querySelector('[data-w=los]').focus({preventScroll:true})};
+wuD.addEventListener('click',e=>{if(e.target===wuD)return wuD.close();const b=e.target.closest('[data-w]');if(!b||b.disabled)return;if(wHn&&b.dataset.w==='b'){wHn=0;return}if(wTo)KLANG.bereit();/* Wer schon weitertippt, will nicht mehr zusehen */if(wRo&&!['los','los_','ton','zu'].includes(b.dataset.w))wuDa(true);WUA[b.dataset.w](b.dataset.i)});
+wuD.addEventListener('close',()=>{wHs();clearTimeout(wT);wRo=false;KLANG.stumm();TAB.leer(wCa())});
+wuB.onclick=()=>{WUA.neu();$('wsag').textContent='';if(wTo)KLANG.bereit();wuD.showModal();TAB.leer(wCa());wuD.querySelector('[data-w=los]').focus({preventScroll:true})};
 Object.assign(A,{wuan:()=>{wAn=!wAn;try{localStorage.setItem('gi-wu',wAn?'1':'0')}catch{}render();toast(wAn?'Der Würfel ist wieder da':'Würfel ausgeblendet')}});
 
 

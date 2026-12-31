@@ -5,7 +5,7 @@ def r(a,b):
     global s
     assert s.count(a)==1,(s.count(a),a[:100]); s=s.replace(a,b)
 r('/*HELD*/',(R/'held.js').read_text()+(R/'werte.js').read_text()+(R/'liste.js').read_text());r('/*WAFFE*/',(R/'waffe.js').read_text());r('/*EIGEN*/',(R/'eigen.js').read_text());r('/*KAMPAGNE*/',(R/'kampagne.js').read_text());r('/*BILD*/',(R/'bild.js').read_text())
-for f in('symbole','notiz','mini','neu','tour','platz','wuerfel'):r(f'/*{f.upper()}*/',(R/f'{f}.js').read_text())
+for f in('symbole','notiz','mini','neu','tour','platz','klang','tablett','wuerfel'):r(f'/*{f.upper()}*/',(R/f'{f}.js').read_text())
 # Startseite: dasselbe Buch wie im App-Symbol, ohne roten Grund
 r('<!--BUCH-->',re.sub(r'<rect[^>]*/>','',(R/'icon.svg').read_text().strip()).replace('viewBox="0 0 180 180"','viewBox="12 14 156 146" aria-hidden="true"'))
 s=re.sub(r'<meta name="claude:search"[^>]*>\n','',s)
