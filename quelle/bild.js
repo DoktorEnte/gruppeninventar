@@ -21,7 +21,7 @@ const zus=(k,rund)=>new Promise(ok=>{const z=$('zus'),c=$('zc'),R=$('zr_'),x=c.g
  let gut=false;$('zok').onclick=()=>{gut=true;z.close()};$('zab').onclick=()=>z.close();
  z.onclose=()=>ok(gut?n=>{const t=document.createElement('canvas');t.width=t.height=n;mal(t.getContext('2d'),n);return t}:null);z.showModal();neu()});
 /* Bildfeld im Gegenstand. mode.pic: undefined = unverändert, sonst {img,th,big} */
-const bildF=i=>`<div class="cb ib"><span id="ivor">${pic(i)}</span><label class="btn">${bk(i)&&i.th?'Anderes Bild':'Bild wählen'}<input id="ibild" type="file" accept="image/*"></label><button data-a="ibx" id="ibx"${bk(i)&&i.th?'':' hidden'}>Entfernen</button>${i.type!=='person'?`<button data-a="symz" id="syb" aria-expanded="false"${bk(i)&&i.th?' hidden':''}>Symbol ändern</button>`:''}</div>`;
+const bildF=i=>`<div class="cb ib"><span id="ivor">${pic(i)}</span><div class="cbb"><label class="btn">${bk(i)&&i.th?'Anderes Bild':'Bild wählen'}<input id="ibild" type="file" accept="image/*"></label><button data-a="ibx" id="ibx"${bk(i)&&i.th?'':' hidden'}>Entfernen</button>${i.type!=='person'?`<button data-a="symz" id="syb" aria-expanded="false"${bk(i)&&i.th?' hidden':''}>Symbol ändern</button>`:''}</div></div>`;
 const bildP=()=>{const p=mode.pic;if(!p)return{};if(p.big)window.GI?.bildNeu?.(p.img,p.big);return{img:p.img,th:p.th}};
 Object.assign(A,{ibx:()=>{mode.pic={img:'',th:''};$('ibx').hidden=true;if($('itype'))symV();else $('ivor').innerHTML=ico('person')}});
 dc.addEventListener('change',async e=>{if(e.target.id!=='ibild')return;const f=e.target.files[0],m=mode;if(!f)return;let k;try{k=await ladB(f)}catch{return toast('Dieses Bild lässt sich nicht öffnen.')}finally{e.target.value=''}
