@@ -4,7 +4,7 @@ R=pathlib.Path(__file__).parent;s=(R/'index.html').read_text()
 def r(a,b):
     global s
     assert s.count(a)==1,(s.count(a),a[:100]); s=s.replace(a,b)
-r('/*HELD*/',(R/'held.js').read_text()+(R/'werte.js').read_text());r('/*KAMPAGNE*/',(R/'kampagne.js').read_text());r('/*BILD*/',(R/'bild.js').read_text())
+r('/*HELD*/',(R/'held.js').read_text()+(R/'werte.js').read_text()+(R/'liste.js').read_text());r('/*KAMPAGNE*/',(R/'kampagne.js').read_text());r('/*BILD*/',(R/'bild.js').read_text())
 for f in('symbole','notiz','mini','neu','tour','platz'):r(f'/*{f.upper()}*/',(R/f'{f}.js').read_text())
 s=re.sub(r'<meta name="claude:search"[^>]*>\n','',s)
 r('<link href="https://fonts.googleapis','''<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#a51c2c">

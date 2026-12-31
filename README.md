@@ -14,4 +14,4 @@ Gemeinsames Inventar für eine D&D-Runde. Die Daten liegen in Firestore, nicht i
 
 ## Zaubertexte
 
-`zauber.json` enthält Zauber, Zustände und Klassentabellen in umformatierter Form. Dieses Werk enthält Material aus dem Systemreferenzdokument 5.1 („SRD 5.1“) von Wizards of the Coast LLC, das unter https://dnd.wizards.com/de/resources/systems-reference-document verfügbar ist. Das SRD 5.1 ist lizenziert gemäß der Lizenz Creative Commons Namensnennung 4.0 International, die unter https://creativecommons.org/licenses/by/4.0/legalcode.de verfügbar ist. Als Textquelle diente https://github.com/blueteamer/dnd-srd-de.
+`zauber.json` enthält Zauber, Zustände, Klassentabellen, Volksmerkmale sowie Sprachen und Werkzeuge in umformatierter Form. Dieses Werk enthält Material aus dem Systemreferenzdokument 5.1 („SRD 5.1“) von Wizards of the Coast LLC, das unter https://dnd.wizards.com/de/resources/systems-reference-document verfügbar ist. Das SRD 5.1 ist lizenziert gemäß der Lizenz Creative Commons Namensnennung 4.0 International, die unter https://creativecommons.org/licenses/by/4.0/legalcode.de verfügbar ist. Als Textquelle diente https://github.com/blueteamer/dnd-srd-de.
