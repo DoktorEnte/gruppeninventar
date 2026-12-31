@@ -4,7 +4,7 @@ const TOUR=[
  ['inv','','Willkommen im Abenteuerbuch','Das Buch gehört eurer ganzen Gruppe. Was jemand einträgt, sehen alle anderen sofort.'],
  ['inv','.bag .addl','Etwas gefunden?','Tippe auf „Hinzufügen“ und such den Gegenstand. Gibt es ihn noch nicht, legst du ihn dort neu an.'],
  ['inv','.bag .it','Ansehen und weitergeben','Antippen zeigt, was der Gegenstand kann. Gedrückt halten und ziehen gibt ihn an andere weiter.'],
- ['inv','#tabs [data-h=kom]','Alle Gegenstände','Hier steht alles, was es in eurer Welt gibt. Im Ordner „Geheim“ bereitest du Dinge vor, die noch niemand sehen soll.','dm'],
+ ['inv','#ber [data-h=kom]','Alle Gegenstände','Hier steht alles, was es in eurer Welt gibt. Im Ordner „Geheim“ bereitest du Dinge vor, die noch niemand sehen soll.','dm'],
  ['held','#fuss [data-i=held]','Charakter','Oben stehen die Werte für den Kampf, darunter dein Stand: Trefferpunkte, Zustände, Zauberplätze. Er bleibt bis zur nächsten Session gespeichert. „Lange Rast“ füllt alles auf. Oben kannst du dir auch die Bögen der anderen ansehen.','sp'],
  ['held','#fuss [data-i=held]','Charakter','Oben wählst du, wessen Bogen du siehst. Hier stehen Kampfwerte, Trefferpunkte und Zauberplätze. Zum Ändern tippst du erst auf „Bearbeiten“.','dm'],
  ['zaub','#fuss [data-i=zaub]','Zauber','Unter „Alle“ sammelst du deine Zauber mit dem Plus. Wer Zauber vorbereitet, hakt sie danach in der eigenen Liste an. „Wirken“ zieht den Zauberplatz gleich ab.'],
