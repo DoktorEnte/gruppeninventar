@@ -15,8 +15,8 @@ const RUW={schild:['',0,0,/schild(-|$)/],beschlagen:['leichte',0,0,/beschlagen/]
 const WAE={fin:'Finesse',lei:'leicht',sch:'schwer',zwe:'zweihändig',wur:'Wurfwaffe',lad:'laden',lang:'Reichweite 3\u00a0m'},WAT=['Hieb','Stich','Wucht','Blitz','Donner','Feuer','Gift','Gleißend','Kälte','Nekrotisch','Psychisch','Säure','Energie'];
 const waE=(s,k)=>(s.e||'').split(' ').includes(k),istW=i=>i.type==='waffe',istR=i=>i.type==='ruestung';
 /* Selbst erkennen. Nur die erste Zeile der Beschreibung zählt, damit Geschichten über andere Waffen nicht stören */
-function waAuto(i){const z=(i.desc||'').trim().split('\n')[0],kopf=/^\S*\s*(waffe|rüstung|schild)/i.test(z)?z:'',s=slug(i.name||'')+' ',s2=slug(kopf),bo=+((((i.name||'').match(/(?:^|[\s,(])\+([1-3])(?!\d|\s*W\d)/)||kopf.match(/(?:^|[\s,(])\+([1-3])(?!\d|\s*W\d)/)||[])[1])||0),T=istW(i)?WAF:RUW,rx=k=>istW(i)?WAF[k].x:RUW[k][3],f=x=>x.trim()&&Object.keys(T).find(k=>rx(k).test(x.trim())),b=f(s)||f(s2)||'';
- if(istR(i))return b?{b,bo}:null;const w=WAF[b],o=w?{b,d:w.d,v:w.v,t:w.t,e:w.e,r:w.r,bo,z:'',a:''}:null,m=(i.desc||'').match(/^\s*(\d*W\d+)(?:\s*\((\d*W\d+)[^)]*\))?[^\n+]*?(Hieb|Stich|Wucht)[^\n+]*(?:\+\s*(\d*W\d+\s+[A-ZÄÖÜa-zäöüß]+))?/m);
+function waAuto(i){const z=kaP(i.desc).trim().split('\n')[0],kopf=/^\S*\s*(waffe|rüstung|schild)/i.test(z)?z:'',s=slug(i.name||'')+' ',s2=slug(kopf),bo=+((((i.name||'').match(/(?:^|[\s,(])\+([1-3])(?!\d|\s*W\d)/)||kopf.match(/(?:^|[\s,(])\+([1-3])(?!\d|\s*W\d)/)||[])[1])||0),T=istW(i)?WAF:RUW,rx=k=>istW(i)?WAF[k].x:RUW[k][3],f=x=>x.trim()&&Object.keys(T).find(k=>rx(k).test(x.trim())),b=f(s)||f(s2)||'';
+ if(istR(i))return b?{b,bo}:null;const w=WAF[b],o=w?{b,d:w.d,v:w.v,t:w.t,e:w.e,r:w.r,bo,z:'',a:''}:null,m=kaP(i.desc).match(/^\s*(\d*W\d+)(?:\s*\((\d*W\d+)[^)]*\))?[^\n+]*?(Hieb|Stich|Wucht)[^\n+]*(?:\+\s*(\d*W\d+\s+[A-ZÄÖÜa-zäöüß]+))?/m);
  return m?{...(o||{b:'',v:'',e:'',r:'',bo,a:''}),d:m[1],t:m[3],z:m[4]||'',...(m[2]?{v:m[2]}:{})}:o}
 const waS=i=>istW(i)||istR(i)?i.wa||waAuto(i):null;
 /* Geübt laut uebung.js, am Eintrag umstellbar */
