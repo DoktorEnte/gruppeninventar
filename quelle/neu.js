@@ -32,8 +32,12 @@ const NEU=[
  ['1.0.0',['Inventar, Charakterbogen, Zauber, Hausregeln und Kampagnen']]];
 const verZ=document.querySelector('meta[name=stand]')?.content||'';
 if(verZ){$('ver').textContent=`Version ${NEU[0][0]} vom ${verZ} Uhr`;$('ver').hidden=false;
- try{const a=localStorage.getItem('gi-ver');if(a?a!==NEU[0][0]:localStorage.getItem('gi-stand'))setTimeout(()=>{if(!dlg.open&&$('toast').hidden)toast(`Neue Version ${NEU[0][0]}. Was neu ist, steht ganz unten im Menü.`)},1200);localStorage.setItem('gi-ver',NEU[0][0])}catch{}}
-Object.assign(A,{neues:()=>show('Was ist neu?',NEU.map(([n,l],i)=>`<div><h3>Version ${n}</h3>${i?'':`<p class="sub">vom ${esc(verZ)} Uhr</p>`}<ul class="neul">${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join(''),{k:'vers'})});
+ /* Nach einem Update einmal je Gerät ein Fenster. Es wartet, bis alles geladen und nichts anderes offen ist, und bleibt stehen, bis man es bestätigt. Kleine Korrekturen (1.20.1) melden sich nur unten */
+ try{const a=localStorage.getItem('gi-ver'),n=NEU[0][0],gr=v=>v.split('.').slice(0,2).join('.'),da=()=>localStorage.setItem('gi-ver',n);
+  if(a?a===n:!localStorage.getItem('gi-stand'))da();else{const auf=()=>{if(!ready||document.hidden||document.querySelector('dialog[open]')||!$('toast').hidden||!$('grp').hidden)return setTimeout(auf,800);
+   if(a&&gr(a)===gr(n)){da();return toast(`Neue Version ${n}. Was neu ist, steht ganz unten im Menü.`)}
+   show('Neue Version ist da',`<p>Das Abenteuerbuch wurde aktualisiert. Ihr habt jetzt <b>Version ${n}</b>.</p><p>Schau dir gern an, was alles neu ist. Du findest es auch später jederzeit <b>ganz unten im Menü</b>, wenn du dort auf die Version tippst.</p><div class="yn"><button class="go" data-a="neuok">Verstanden</button><button data-a="neuok" data-i="1">Was ist neu?</button></div>`,{k:'neuv'});dc.querySelector('.x').remove()};setTimeout(auf,1200)}}catch{}}
+Object.assign(A,{neuok:d=>{try{localStorage.setItem('gi-ver',NEU[0][0])}catch{}if(d.i)A.neues();else dlg.close()},neues:()=>show('Was ist neu?',NEU.map(([n,l],i)=>`<div><h3>Version ${n}</h3>${i?'':`<p class="sub">vom ${esc(verZ)} Uhr</p>`}<ul class="neul">${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join(''),{k:'vers'})});
 
 /* Zuletzt geändert, je Tasche: meta/stand {l:{<Tasche>:{at,by}}}. Ältere Taschen ohne Eintrag zeigen den jüngsten Gegenstand. */
 let ST=null,stOn=false;

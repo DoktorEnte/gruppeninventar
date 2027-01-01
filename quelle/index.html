@@ -621,7 +621,7 @@ const DOS=new Set('efs bgrunds battrs btexts zds ems ress slots zsave prs kneus 
 function dochS(){const g=mode&&doS();if(!g||mode.aus===undefined||mode.aus===auS()&&!mode.pic)return null;const m=mode,K=[...dc.childNodes],w=wer();return()=>toast('Nicht gespeichert',()=>{if(wer()!==w)return toast('Nicht gespeichert, weil jetzt ein anderer Charakter offen ist.');$('toast').hidden=true;mode=m;dc.replaceChildren(...K);if(!dlg.open)dlg.showModal();A[g.dataset.a](g.dataset)},'Doch speichern')}
 function show(title,html,m){mode=m||null;$('toast').hidden=true;dc.innerHTML=`<div class="dh"><h2>${esc(title)}</h2><button class="x" data-a="close" aria-label="Schließen">×</button></div>`+html;if(!dlg.open)dlg.showModal();dc.scrollTop=0;if(mode&&(mode.auto||doS()))mode.aus=auS()}
 dlg.addEventListener('close',()=>{if(dlg.open)return;/* gleich wieder geöffnet, z. B. für eine Rückfrage */const zu=mode?.k==='zub';mode=null;document.body.append($('toast'));if(zu)zubOn=false;else if(zubOn)return zubD();draw()});
-dlg.addEventListener('click',e=>{if(e.target===dlg)A.close()});dlg.addEventListener('cancel',e=>{if(e.target===dlg){e.preventDefault();A.close()}});
+dlg.addEventListener('click',e=>{if(e.target===dlg&&mode?.k!=='neuv')A.close()});dlg.addEventListener('cancel',e=>{if(e.target===dlg){e.preventDefault();if(mode?.k!=='neuv')A.close()}});
 const kgIn=()=>{const t=$('ikg').value.trim().replace(',','.'),n=+t;return!t?null:n>=0&&n<=99999?n:NaN};
 const num=(id,max=99999)=>Math.max(0,Math.min(max,Math.floor(+$(id).value||0)));
 const qn=()=>$('n')?num('n'):1;
