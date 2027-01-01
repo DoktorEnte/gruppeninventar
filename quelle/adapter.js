@@ -140,7 +140,7 @@ if(/^[A-Za-z0-9]{20,}$/.test(code)&&window.GI_CONFIG?.projectId){
     session:(s,n,e)=>listen(meta.doc('pl-'+(s||0)),d=>{const l=lies(d.data()?.l);l.forEach(x=>LGS.set(x.id,s||0));n({docs:l,metadata:d.metadata})},e),
     regelnSet:t=>meta.doc('regeln').set({t}),regelnHaupt:async()=>(await root.collection('meta').doc('regeln').get()).data()?.t||'',
     notiz:(n,e)=>listen(meta.where('nb','==',1),s=>n(new Map(s.docs.map(d=>[d.id.slice(2),d.data()])),s.metadata.fromCache),e),
-    notizSet:(id,d)=>{const b=fs.batch();if(d){if(N.get(d.img))b.set(meta.doc('bild-'+d.img),{d:N.get(d.img)});b.set(meta.doc('n-'+id),{...d,nb:1})}else b.delete(meta.doc('n-'+id));return b.commit()},
+    notizSet:(id,d)=>{const b=fs.batch();if(d){for(const p of[d,...(d.b||[])])if(N.get(p.img))b.set(meta.doc('bild-'+p.img),{d:N.get(p.img)});b.set(meta.doc('n-'+id),{...d,nb:1})}else b.delete(meta.doc('n-'+id));return b.commit()},
     privat:(w,n,e)=>{const V={k:new Map,n,e};PV.set(w,V);if(w==='dm'){if(!nks(w).length)return n(new Map);return void nks(w).forEach(k=>pLies(w,k))}
       /* Die Schlüssel eines Charakters liegen in meta/nk-<Charakter>, so öffnet jedes Gerät mit seinem Link dieselben Notizen */
       listen(meta.doc('nk-'+w),d=>{const r=Object.keys(d.data()?.nk||{}).filter(k=>nkR.test(k));if(d.metadata.fromCache&&!r.length)return;r.filter(k=>!nks(w).includes(k)).forEach(k=>nkDazu(w,k));

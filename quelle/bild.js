@@ -10,6 +10,8 @@ function randB(k){const n=160,s=n/Math.max(k.width,k.height),w=Math.max(1,Math.r
 /* Zuschneiden: Bild schieben, mit zwei Fingern oder dem Regler vergrößern. Liefert eine Funktion, die das Ergebnis in einer Größe malt, oder null. */
 const zus=(k,rund)=>new Promise(ok=>{const z=$('zus'),c=$('zc'),R=$('zr_'),x=c.getContext('2d'),N=600,BG=rund?'#ffffff':'#f8e9cf';c.width=c.height=N;z.classList.toggle('rund',!!rund);
  const min=N/Math.max(k.width,k.height),deck=N/Math.min(k.width,k.height),max=deck*5,g=randB(k);let s=deck,X=(N-k.width*s)/2,Y=(N-k.height*s)*(rund&&k.height>k.width?.2:.5);
+ /* Fertiges Token mit eigenem Rand: so weit hineinzoomen, dass nur der Rahmen der App übrig bleibt */
+ if(g&&rund===2&&Math.abs(g.w-g.h)<g.w*.08){s=Math.min(max,N/(Math.min(g.w,g.h)*.89));X=N/2-(g.x+g.w/2)*s;Y=N/2-(g.y+g.h/2)*s}
  if(g&&!rund){s=Math.min(max,Math.max(min,N*.94/Math.max(g.w,g.h)));X=N/2-(g.x+g.w/2)*s;Y=N/2-(g.y+g.h/2)*s}
  const auf=v=>Math.log(v/min)/Math.log(max/min)*100,halt=()=>{const f=(p,l)=>l*s>=N?Math.min(0,Math.max(N-l*s,p)):Math.min(N-l*s,Math.max(0,p));X=f(X,k.width);Y=f(Y,k.height)},mal=(t,n)=>{t.fillStyle=BG;t.fillRect(0,0,n,n);t.imageSmoothingQuality='high';t.drawImage(k,X*n/N,Y*n/N,k.width*s*n/N,k.height*s*n/N)},neu=()=>{halt();mal(x,N);R.value=auf(s)},zoom=(v,a,b)=>{v=Math.max(min,Math.min(max,v));X=a-(a-X)*v/s;Y=b-(b-Y)*v/s;s=v;neu()};
  const F=new Map,ort=e=>{const b=c.getBoundingClientRect();return[(e.clientX-b.left)*N/b.width,(e.clientY-b.top)*N/b.height]};
