@@ -159,6 +159,8 @@ if(/^[A-Za-z0-9]{20,}$/.test(code)&&window.GI_CONFIG?.projectId){
     notizOrd:l=>{const b=fs.batch();for(const[i,r]of l)b.update(meta.doc('n-'+i),{r:r??WEG});return b.commit()},
     privatSet:async(w,id,d)=>{if(!d)return meta.doc('p-'+id).delete();if(!nks(w).length){const k=nkGen();nkDazu(w,k);if(w!=='dm')await nkOben(w,[k])}const k=nks(w)[0],a=await nkA(k);pLies(w,k);return meta.doc('p-'+id).set({pn:a.i,v:await enc(d,a.k)})},
     privatTeil:(w,id,nid,d)=>{const b=fs.batch();b.delete(meta.doc('p-'+id));b.set(meta.doc('n-'+nid),{...d,nb:1});return b.commit()},
+    /* Gesperrte Spieler: meta/zu = {l:{<Charakter>:1}}. Die App schließt sich auf deren Geräten, der Gruppencode selbst bleibt gültig */
+    zu:(n,e)=>listen(meta.doc('zu'),d=>n(d.data()?.l||{},d.metadata.fromCache),e),zuSet:(id,an)=>meta.doc('zu').set({l:{[id]:an?1:WEG}},{merge:true}),
     stand:(n,e)=>listen(meta.doc('stand'),d=>n(d.data()?.l),e),standSet:l=>meta.doc('stand').set({l},{merge:true}),
     kamps:(n,e)=>listen(root.collection('meta').doc('kampagnen'),d=>n(d.data()?.l,d.metadata.fromCache),e),
     belegt:async()=>!!(await root.collection('meta').doc('kampagnen').get({source:'server'})).data()?.l?.haupt,
@@ -167,7 +169,7 @@ if(/^[A-Za-z0-9]{20,}$/.test(code)&&window.GI_CONFIG?.projectId){
   /* Sicherung der offenen Kampagne: alle Dokumente aus meta (auch die Pakete). Die Schlüssel der privaten Notizen (nk-…) kommen nur mit dem
      Schlüssel der Spielleitung verschlüsselt in die Datei. g erkennt die Kampagne, ohne den Gruppencode zu verraten */
   if(dmk){const kg=async()=>b64(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('sicherung:'+code+':'+kz)))).slice(0,22),
-    alles=async()=>{const s=await rng(root.collection('meta')).get({source:'server'});return Object.fromEntries(s.docs.map(d=>[d.id.slice(kz.length),d.data()]).filter(([i])=>i!=='akt'))},
+    alles=async()=>{const s=await rng(root.collection('meta')).get({source:'server'});return Object.fromEntries(s.docs.map(d=>[d.id.slice(kz.length),d.data()]).filter(([i])=>i!=='akt'&&i!=='zu'))},
     /* Firestore ordnet Felder um, für den Vergleich zählt die Reihenfolge nicht */
     fest=x=>Array.isArray(x)?'['+x.map(fest).join()+']':x&&typeof x==='object'?'{'+Object.keys(x).sort().map(k=>JSON.stringify(k)+':'+fest(x[k])).join()+'}':JSON.stringify(x),
     fehler=t=>Object.assign(new Error(t),{sicher:t});
@@ -214,7 +216,7 @@ let busy=null;const neu=()=>fs0?busy||(busy=fs0.disableNetwork().then(()=>fs0.en
 const ses=(k,v)=>{try{return v===undefined?sessionStorage.getItem(k)||'':sessionStorage.setItem(k,v)}catch{return v===undefined?String(Date.now()):''}};
 let w1,w2;const wach=()=>{if(!fs0||da)return;clearTimeout(w1);clearTimeout(w2);w1=setTimeout(()=>{if(!da&&!document.hidden)neu()},5000);
   w2=setTimeout(()=>{if(da||document.hidden||!navigator.onLine||Date.now()-ses('gi-neu')<60000)return;ses('gi-neu',Date.now());store('gi-lp',Date.now());location.reload()},12000)};
-window.GI.da=()=>{if(!da)aktA();da=true;nkMit();clearTimeout(w1);clearTimeout(w2)};wach();
+window.GI.da=zu=>{if(!da&&!zu)aktA();da=true;if(!zu)nkMit();clearTimeout(w1);clearTimeout(w2)};wach();
 /* Neue Fassung holen: Der Stand steht in der Seite selbst, so fällt auch eine veraltete Kopie im Zwischenspeicher auf */
 let ver=document.querySelector('meta[name=fassung]')?.content||null;
 const check=async()=>{try{const v=(await(await fetch('version.json',{cache:'no-store'})).json()).v;if(!ver){ver=v;return}
