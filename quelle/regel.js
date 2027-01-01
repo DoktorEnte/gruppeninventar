@@ -43,7 +43,10 @@ const regE=()=>{const r=kFeld('r','gi-reg')==='24'?'24':'';try{r?localStorage.se
 /* Aussehen: n Name, t Untertitel, h Farben hell, d Farben dunkel, f Überschriften, g Text, m Muster der Kopfzeile. Ohne Eintrag gilt „Gotisch“ aus index.html */
 const muS=(w,h,p)=>`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" fill="none" stroke="#fff" stroke-opacity=".13" stroke-width="1.500" stroke-linecap="round">${p}</svg>`).replace(/'/g,'%27')}")`;
 const OPT={
- '':{n:'Gotisch',t:'Dunkelrot, düster',z:['#a51c2c','#f7eeee','#0b6b75'],f:'"Grenze Gotisch",Georgia,serif'},
+ '':{n:'Gotisch',t:'Weinrot, Pergament',z:['#6e1220','#f0e6d8','#c79a4b'],f:'"Grenze Gotisch",Georgia,serif'},
+ schl:{n:'Vampirschloss',t:'Immer dunkel, Blutrot',p:19,f:'"Grenze Gotisch",Georgia,serif',g:'"Alegreya Sans",system-ui,sans-serif',nacht:1,z:['#1c1215','#3a2b30','#b3202f'],m:'linear-gradient(var(--deep),var(--deep))',wf:'#f0c66b',zier:'#b3202f',
+  h:'bg:#120e10 ink:#f3eaea soft:#bfacae slot:#211a1d line:#45343a red:#1c1215 deep:#6b0f1d act:#ff8d8d onact:#2b0508 bad:#ffa27a ok:#7ccb90 am:#edb954 bagc:#c9b0f5 bagb:#2c2338 icon:#e5969a',
+  d:'bg:#120e10 ink:#f3eaea soft:#bfacae slot:#211a1d line:#45343a red:#1c1215 deep:#6b0f1d act:#ff8d8d onact:#2b0508 bad:#ffa27a ok:#7ccb90 am:#edb954 bagc:#c9b0f5 bagb:#2c2338 icon:#e5969a'},
  hf:{n:'High Fantasy',t:'Pergament und Gold',w:700,f:'Almendra,Georgia,serif',g:'Alegreya,Georgia,serif',m:muS(48,28,'<path d="M24 3l9 11-9 11-9-11zM0 3l9 11L0 25M48 3l-9 11 9 11"/>'),zier:'#d3a94a',
   h:'bg:#fbf5e4 ink:#2a2110 soft:#675836 slot:#f2e7c9 line:#dccb9c red:#1e5b3c deep:#123f28 act:#1f4f8f onact:#fff bad:#a3241c ok:#2a6b38 am:#8c5a00 bagc:#63409a bagb:#eee4f3 icon:#7a5200',
   d:'bg:#16160f ink:#f5ecd2 soft:#c8b98c slot:#25241a line:#47422b red:#174a30 deep:#0d3320 act:#e3bd5d onact:#241a00 bad:#ff9488 ok:#82cf8f am:#f2bd4f bagc:#cdb0f7 bagb:#2f2740 icon:#e3bd5d'},
@@ -60,9 +63,9 @@ const OPT={
   h:'bg:#fff ink:#1b1d20 soft:#5b6068 slot:#f2f3f5 line:#d8dbe0 red:#3b4451 deep:#282f39 act:#1d5fb8 onact:#fff bad:#b3262e ok:#22703f am:#8a5a00 bagc:#6440a8 bagb:#efeaf8 icon:#3f5f8a',
   d:'bg:#131416 ink:#f1f2f4 soft:#adb2ba slot:#202226 line:#3c4047 red:#2d343e deep:#1c2128 act:#8cbcff onact:#06213f bad:#ff979c ok:#7acb93 am:#efbc5d bagc:#c8b3ff bagb:#2c2740 icon:#a9c3e6'}
 };
-for(const[,o]of Object.entries(OPT))if(o.h){const w=paare(o.h);o.z=[w.red,w.slot,w.act]}
+for(const[,o]of Object.entries(OPT))if(o.h&&!o.z){const w=paare(o.h);o.z=[w.red,w.slot,w.act]}
 const opCss=k=>{const o=OPT[k];if(!o?.h)return'';const v=s=>s.split(' ').map(x=>'--'+x).join(';'),z=o.zier||'transparent',D=v(o.d);
- return`html:root{${v(o.h)};--fh:${o.f};--ft:${o.g};--mu:${o.m};--zier:${z};--wu:radial-gradient(circle at 35% 28%,color-mix(in srgb,var(--red) 78%,#fff),var(--red) 45%,var(--deep));--wug:linear-gradient(var(--red),var(--deep));--wur:${o.zier||'var(--line)'};--wuf:#fff;--wuk:var(--red);--hg:color-mix(in srgb,color-mix(in srgb,var(--deep) 55%,#000) 70%,transparent)}@media(prefers-color-scheme:dark){html:root:not([data-theme=light]){${D}}}html:root[data-theme=dark]{${D}}`};
+ return`html:root{${o.nacht?'color-scheme:dark;':''}${v(o.h)};--fh:${o.f};--ft:${o.g};--mu:${o.m};--zier:${z};--wu:radial-gradient(circle at 35% 28%,color-mix(in srgb,var(--red) 78%,#fff),var(--red) 45%,var(--deep));--wug:linear-gradient(var(--red),var(--deep));--wur:${o.zier||'var(--line)'};--wuf:${o.wf||'#fff'};--wuk:var(--red);--hg:color-mix(in srgb,color-mix(in srgb,var(--deep) 55%,#000) 70%,transparent)}@media(prefers-color-scheme:dark){html:root:not([data-theme=light]){${D}}}html:root[data-theme=dark]{${D}}`};
 let oJetzt=null;
 const optE=()=>{const a=kFeld('o','gi-ok'),k=OPT[a]?a:'';try{k?localStorage.setItem(LS('gi-ok'),k):localStorage.removeItem(LS('gi-ok'))}catch{}if(k===oJetzt)return;oJetzt=k;const c=opCss(k);let e=$('opt');if(!e){e=document.createElement('style');e.id='opt'}e.textContent=c;document.head.append(e);document.documentElement.dataset.o=k;
  try{c?localStorage.setItem('gi-opt',c):localStorage.removeItem('gi-opt')}catch{}opF()};
@@ -73,10 +76,15 @@ matchMedia('(prefers-color-scheme:dark)').addEventListener('change',opF);
 const regN=()=>{optE();if(regE()){datLad();if(dlg.open&&mode?.k!=='einst')return draw();render()}if(mode?.k==='einst'&&dlg.open)einD()};
 const einT=()=>`${OPT[kFeld('o','gi-ok')]?.n||OPT[''].n}, D&amp;D-Regeln ${R24()?'2024':'2014'}`;
 const einB=()=>me==='dm'&&db?.kampSet&&KL?mzB('einst',`<span>Aussehen und Regeln<small>${einT()}</small></span>`,'M4 7h9M17 7h3M4 17h3M11 17h9M15 4.500v5M9 14.500v5'):'';
+/* Auswahlkacheln, auch beim Anlegen einer Kampagne */
+const opB=(o,a='opt')=>`<div class="opts" role="group" aria-label="Aussehen">${Object.entries(OPT).map(([k,x])=>`<button data-a="${a}" data-i="${k}" aria-pressed="${k===o}"><i aria-hidden="true">${x.z.map(c=>`<u style="background:${c}"></u>`).join('')}</i><b style='font:${x.w||600} ${x.p||21}px/1.15 ${x.f}'>${x.n}</b><small>${x.t}</small></button>`).join('')}</div>`;
+const rgB=(r,a='regw')=>`<div class="regs" role="group" aria-label="Regeln">${[['','D&amp;D 5e','Regeln von 2014'],['24','D&amp;D 5.5e','Regeln von 2024']].map(([k,n,t])=>`<button data-a="${a}" data-g="r" data-i="${k}" aria-pressed="${k===r}"><b>${n}</b><small>${t}</small></button>`).join('')}</div>`;
+const wahlB=()=>`<h3>Aussehen</h3>${opB('','wahl')}<h3>Regeln</h3>${rgB('','wahl')}`,wahlO=()=>Object.fromEntries([['o','.opts'],['r','.regs']].map(([k,q])=>[k,dc.querySelector(q+' [aria-pressed=true]')?.dataset.i]).filter(x=>x[1]));
 const einD=()=>{const o=OPT[kFeld('o','gi-ok')]?kFeld('o','gi-ok'):'',r=kFeld('r','gi-reg')==='24'?'24':'',y=dc.scrollTop;
- show('Einstellungen',`<p class="sub">Gilt für alle in „${esc(kN(kId()))}“ und sofort auf jedem Gerät.</p><h3>Aussehen</h3><div class="opts" role="group" aria-label="Aussehen">${Object.entries(OPT).map(([k,x])=>`<button data-a="opt" data-i="${k}" aria-pressed="${k===o}"><i aria-hidden="true">${x.z.map(c=>`<u style="background:${c}"></u>`).join('')}</i><b style='font:${x.w||600} ${x.p||21}px/1.15 ${x.f}'>${x.n}</b><small>${x.t}</small></button>`).join('')}</div><h3>Regeln</h3><div class="regs" role="group" aria-label="Regeln">${[['','D&amp;D 5e','Regeln von 2014'],['24','D&amp;D 5.5e','Regeln von 2024']].map(([k,n,t])=>`<button data-a="regw" data-i="${k}" aria-pressed="${k===r}"><b>${n}</b><small>${t}</small></button>`).join('')}</div><p class="sub">Beim Wechsel bleiben alle Bögen erhalten, und du kannst jederzeit zurück. Zauber, Klassenmerkmale, Waffen und Zustände zeigen dann die gewählten Regeln.</p>`,{k:'einst'});dc.scrollTop=y};
+ show('Einstellungen',`<p class="sub">Gilt für alle in „${esc(kN(kId()))}“ und sofort auf jedem Gerät.</p><h3>Aussehen</h3>${opB(o)}<h3>Regeln</h3>${rgB(r)}<p class="sub">Beim Wechsel bleiben alle Bögen erhalten, und du kannst jederzeit zurück. Zauber, Klassenmerkmale, Waffen und Zustände zeigen dann die gewählten Regeln.</p>`,{k:'einst'});dc.scrollTop=y};
 const einS=(p,t)=>{const i=kId(),alt=KL?.[i]||{};KL={...KL,[i]:{...alt,...p}};regN();db.kampSet(i,p).then(()=>toast(t)).catch(()=>{KL={...KL,[i]:alt};regN();toast('Nicht gespeichert. Prüfe die Verbindung und versuch es noch einmal.')})};
 Object.assign(A,{einst:()=>einD(),
+ wahl:d=>{for(const x of dc.querySelectorAll((d.g==='r'?'.regs':'.opts')+' [data-a=wahl]'))x.setAttribute('aria-pressed',x.dataset.i===d.i)},
  opt:d=>{if((kFeld('o','gi-ok')||'')!==d.i)einS({o:d.i},`Aussehen: ${OPT[d.i].n}`)},
  regw:d=>{if((R24()?'24':'')!==d.i)einS({r:d.i},d.i?'Es gelten die Regeln von 2024':'Es gelten die Regeln von 2014')},
  wmz:d=>{const b=BG.get(d.h)||{},an=!b.wm?.[d.i];bset({wm:{[d.i]:an?1:0}},'',d.h);const n=wmL(BG.get(d.h)).length,m=wmM(BG.get(d.h));if(an&&n>m)toast(`Das sind ${n} gemeisterte Waffen, erlaubt ${m===1?'ist':'sind'} ${m}.`)}});

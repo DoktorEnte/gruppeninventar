@@ -9,7 +9,7 @@ for f in('symbole','notiz','mini','neu','tour','platz','sicher','klang','glanz',
 # Startseite: dasselbe Buch wie im App-Symbol, ohne roten Grund
 r('<!--BUCH-->',re.sub(r'<rect[^>]*/>','',(R/'icon.svg').read_text().strip()).replace('viewBox="0 0 180 180"','viewBox="12 14 156 146" aria-hidden="true"'))
 s=re.sub(r'<meta name="claude:search"[^>]*>\n','',s)
-r('<link href="https://fonts.googleapis','''<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#a51c2c">
+r('<link href="https://fonts.googleapis','''<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#6e1220">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Abenteuerbuch">
 <link rel="apple-touch-icon" href="icon.png?2"><link rel="icon" href="icon.png?2"><link href="https://fonts.googleapis''')
 r('<script>\n{','<script src="firebase-app-compat.js"></script><script src="firebase-auth-compat.js"></script><script src="firebase-firestore-compat.js"></script><script src="config.js"></script><script src="adapter.js"></script>\n<script>\n{')
