@@ -3,7 +3,7 @@
 <title>Abenteuerbuch</title>
 <meta name="author" content="DoktorEnterich">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="fassung" content="09da4aeafffb"><meta name="stand" content="01.01.2027, 10:03"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#a51c2c">
+<meta name="fassung" content="4a4a9af2a257"><meta name="stand" content="01.01.2027, 10:44"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#a51c2c">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Abenteuerbuch">
 <link rel="apple-touch-icon" href="icon.png?2"><link rel="icon" href="icon.png?2"><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="preload" href="schrift/alegreya-sans-400.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="schrift/grenze-gotisch-600.woff2" as="font" type="font/woff2" crossorigin><style>@font-face{font-family:"Alegreya Sans";font-weight:400;font-display:swap;src:url(schrift/alegreya-sans-400.woff2) format("woff2")}@font-face{font-family:"Alegreya Sans";font-weight:500;font-display:swap;src:url(schrift/alegreya-sans-500.woff2) format("woff2")}@font-face{font-family:"Alegreya Sans";font-weight:700;font-display:swap;src:url(schrift/alegreya-sans-700.woff2) format("woff2")}@font-face{font-family:"Grenze Gotisch";font-weight:600;font-display:swap;src:url(schrift/grenze-gotisch-600.woff2) format("woff2")}</style>
 <style>
@@ -257,7 +257,7 @@ dialog:has(.ans){margin:auto 0 0;width:100%;max-width:100%;border-radius:18px 18
 .wrt{grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:4px;margin:0}.wrt>*{background:none;padding:6px 2px}.wrt b{font-size:24px;white-space:nowrap}.wrt span{font-size:13px;white-space:nowrap;hyphens:none}.wrt>*{padding-inline:0}
 .atb{font-variant-numeric:tabular-nums}.atb>*{display:grid;grid-template-columns:1fr 74px}.atb>p{grid-template-columns:1fr 52px 58px 74px;font-size:14px;color:var(--soft);text-align:center}.atb>p span:first-child{grid-column:2}
 .atb>div{border-top:1px solid var(--fein)}.atb button{min-height:46px;padding:0;background:none;border-radius:6px;color:inherit;font-weight:400}.at1{display:grid;grid-template-columns:1fr 52px 58px;align-items:center;text-align:center}.at1 span{text-align:left;display:flex;align-items:center;gap:6px}.at1 small{color:var(--soft);font-size:16px}.at1 b{font-size:20px}.at2{display:flex;align-items:center;justify-content:center;gap:5px}.at2 b{font-weight:400}.at2 i{display:none}.at2.ge b{font-weight:700;color:var(--act)}.at2.ge i{display:block;width:8px;height:8px;border-radius:50%;background:var(--act)}.at2.gt i{background:var(--am)}.atb .zt_ b{color:var(--am)}
-.za{background:none;border-radius:0;margin:0;border-top:1px solid var(--fein)}.kt+.za,.zgk+.za{border-top:0}.za .zn{padding-left:0}.za .zn>svg{display:none}.za .zt{padding-inline:0}
+.za{background:none;border-radius:0;margin:0;border-top:1px solid var(--fein)}.kt+.za,.zgk+.za{border-top:0}.za .zn{padding-left:0}.za .zn>svg{display:none}.za .zt{padding-inline:0}.za .zt>button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;background:var(--bg);border:2px solid var(--line);font-size:16px}.zt>button svg{width:19px;height:19px;flex:none;color:var(--soft)}.za .zt>.ck{margin-top:4px}
 .zgk h3{font:700 19px/1.2 "Alegreya Sans",system-ui,sans-serif}.zp.wk{background:none;color:var(--ink);font-weight:400;padding-right:4px}.zp.wk.mt_{opacity:.45}
 .vbz button{min-height:44px;padding:0 4px;background:none;color:var(--soft);text-decoration:underline;text-underline-offset:3px;font-weight:400}
 .plu svg{width:25px;height:25px}.addl.leis_{border:0;color:var(--soft)}
@@ -286,7 +286,7 @@ dialog:has(.ans){margin:auto 0 0;width:100%;max-width:100%;border-radius:18px 18
 <dialog id="tour" aria-labelledby="tt_"><div id="tl"></div><div id="tk_"><button id="tb" class="x" aria-label="Führung beenden">×</button><h2 id="tt_"></h2><div id="tx" aria-live="polite"></div><div class="tf"><span id="tn"></span><button id="tz"></button><button id="tw" class="go"></button></div></div></dialog>
 <dialog id="dlg"><div id="dc"></div></dialog>
 <div id="toast" role="status" hidden></div>
-<script src="firebase-app-compat.js"></script><script src="firebase-firestore-compat.js"></script><script src="config.js"></script><script src="adapter.js?v=09da4aeafffb"></script>
+<script src="firebase-app-compat.js"></script><script src="firebase-firestore-compat.js"></script><script src="config.js"></script><script src="adapter.js?v=4a4a9af2a257"></script>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -808,7 +808,7 @@ function heldH(){const h=bogH();if(!wer()||!fremd()||me==='dm'&&!BG.get(wer()))r
  q('.held')[0]?.classList.add('nur');return t.innerHTML}
 function bogH(){const v=vorH();if(v)return v;const id=wer(),c=holder(id),d=BG.get(id);
  if(!d)return`<div class="one start"><h2>${esc(c.name)} hat noch keinen Bogen</h2><p class="nurich">Trag Klasse, Stufe, Trefferpunkte und Attribute ein. Den Rest rechnet die App aus oder du ergänzt ihn später.</p><button class="go" data-a="bogneu">Charakterbogen anlegen</button></div>`;
- const m=d.tpm||0,tp=Math.min(d.tp??m,m),P=plaetze(d),zu=Object.keys(d.zu||{}).filter(k=>d.zu[k]),za=kla(d)[3]||d.zat,er=d.er||0,tw=d.st||1,au=auto_(d),M=merk(d),mz=x=>`<article class="za${x.s>tw?' zu_':''}"><button class="zn" data-a="open" data-i="${esc(x.k)}" aria-expanded="${open.has(x.k)}"><span><b>${esc(x.n)}</b><small>${esc([`${x.s>tw?'ab ':''}Stufe ${x.s}`].join(''))}</small></span>${STI}</button>${open.has(x.k)?`<div class="zt"><div class="rt">${blks(x.t||'')}</div>${x.e!=null?`<button data-a="emd" data-i="${x.e}">Merkmal ändern</button>`:''}</div>`:''}</article>`;
+ const m=d.tpm||0,tp=Math.min(d.tp??m,m),P=plaetze(d),zu=Object.keys(d.zu||{}).filter(k=>d.zu[k]),za=kla(d)[3]||d.zat,er=d.er||0,tw=d.st||1,au=auto_(d),M=merk(d),mz=x=>`<article class="za${x.s>tw?' zu_':''}"><button class="zn" data-a="open" data-i="${esc(x.k)}" aria-expanded="${open.has(x.k)}"><span><b>${esc(x.n)}</b><small>${esc([`${x.s>tw?'ab ':''}Stufe ${x.s}`].join(''))}</small></span>${STI}</button>${open.has(x.k)?`<div class="zt"><div class="rt">${blks(x.t||'')}</div>${x.e!=null?`<button data-a="emd" data-i="${x.e}">${PEN}Merkmal ändern</button>`:''}</div>`:''}</article>`;
  /* Kommendes zeigt erst der Aufstieg. Selbst Eingetragenes bleibt immer stehen, sonst ließe es sich nicht mehr ändern */
  const mL=l=>l.filter(x=>x.s<=tw||x.e!=null).map(mz).join('');
  const f=t=>esc(t).replace(/\n/g,'<br>');
@@ -1051,7 +1051,7 @@ const erkl=(k,n)=>{const s=slug(n);if(k==='mrk')return DAT?.t?.find(x=>slug(x.n)
  let r=s,l=(DAT?.g||[]).filter(x=>{const R=new RegExp(`(^|-)(${x.k})(?=-|$)`);if(!R.test(r))return false;r=r.replace(R,'');return true});const w=l.filter(x=>x.n!=='Handwerkszeug');if(w.length)l=w;
  return l.length===1?l[0].t:l.map(x=>`**${x.n}**\n${x.t}`).join('\n')};
 const liK=(k,x,i)=>{const key=`l:${k}:${i==null?'a':'e'}${slug(x.n)}`,o=open.has(key),t=x.t||erkl(k,x.n);
- return`<article class="za"><button class="zn" data-a="open" data-i="${esc(key)}" aria-expanded="${o}"><span><b>${esc(x.n)}</b>${x.z?`<small>${esc(x.z)}</small>`:''}</span>${STI}</button>${o?`<div class="zt"><div class="rt">${t?blks(t):fremd()?'<p class="sub">Ohne Beschreibung</p>':''}</div>${i==null?'':`<button${t?'':' class="addl"'} data-a="led" data-x="${k}" data-i="${i}">${t?'Ändern':'Beschreibung hinzufügen'}</button>`}</div>`:''}</article>`};
+ return`<article class="za"><button class="zn" data-a="open" data-i="${esc(key)}" aria-expanded="${o}"><span><b>${esc(x.n)}</b>${x.z?`<small>${esc(x.z)}</small>`:''}</span>${STI}</button>${o?`<div class="zt"><div class="rt">${t?blks(t):fremd()?'<p class="sub">Ohne Beschreibung</p>':''}</div>${i==null?'':`<button${t?'':' class="addl"'} data-a="led" data-x="${k}" data-i="${i}">${t?PEN+'Ändern':'Beschreibung hinzufügen'}</button>`}</div>`:''}</article>`};
 /* Stehen Sprachen schon einzeln da, wäre der allgemeine Eintrag „Sprachen“ des Volks doppelt */
 const SPR=/(^|-)(gemeinsprache|handelssprache|diebessprache|zwergisch|elfisch|gnomisch|halblingisch|orkisch|riesisch|goblinisch|drakonisch|celestisch|himmlisch|infernalisch|abyssisch|urtuemlich|sylvanisch|tiefensprache|unterirdisch|druidisch|sprachen?)(-|$)/;
 const liDa=(d,k)=>liL(d,k).length>0||k!=='nt'&&volkM(d).some(x=>(k==='uebg')===/sprache/i.test(x.n));
