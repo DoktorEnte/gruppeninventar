@@ -11,7 +11,7 @@ const liZ=(k,txt)=>{const L=(txt||'').split('\n').map(x=>x.trimEnd()),voll=L.fil
 const liE=(k,l)=>{const i=l.findIndex(z=>z.trim()),n=l[i].trim();return n.length<=60&&!/^[-•]/.test(n)?{n:n.replace(/^#+\s*/,''),z:'',t:l.slice(i+1).join('\n').trim()}:{n:k==='nt'?'Notizen':'Merkmal',z:'',t:l.join('\n').trim()}};
 const liL=(d,k)=>d.li?.[k]||liZ(k,d[k]);
 /* Volk am Namen erkannt, auch Unterarten wie Hochelf */
-const volkM=d=>{const s=slug(d.volk||'');if(!s)return[];const hat=k=>k==='drachenbluetig'?/drachenblu(e?)t/.test(s):new RegExp(`(^|-)${/^(elf|zwerg|gnom|halbling)$/.test(k)?'[a-z]*':''}${k}(-|$)`).test(s);
+const volkM=d=>{const s=slug(d.volk||'');if(!s)return[];const hat=k=>k==='drachenbluetig'?/drachen(blue?t|geboren)/.test(s):new RegExp(`(^|-)${/^(elf|zwerg|gnom|halbling)$/.test(k)?'[a-z]*':''}${k}(-|$)`).test(s);
  for(const v of DAT?.v||[]){const u=v.u?.find(x=>[].concat(x.k).some(k=>s.includes(k)));if(u||v.k.some(hat))return[...(u?u.m.map(x=>({...x,z:u.n})):[]),...v.m.filter(x=>!u?.x?.includes(x.n)).map(x=>({...x,z:v.n}))]}return[]};
 /* Was ein Volk an Attributen und Bewegung mitbringt (Regeln 2014, SRD 5.1). Unterarten aus Paketen bringen ab und bew selbst mit */
 const VAB={Drachenblütiger:'Stärke +2, Charisma +1',Elf:'Geschicklichkeit +2',Hochelf:'Geschicklichkeit +2, Intelligenz +1',Gnom:'Intelligenz +2',Felsengnom:'Intelligenz +2, Konstitution +1',Halbelf:'Charisma +2, zwei andere Attribute je +1',Halbling:'Geschicklichkeit +2','Leichtfuß-Halbling':'Geschicklichkeit +2, Charisma +1',Halbork:'Stärke +2, Konstitution +1',Mensch:'alle Attribute +1',Tiefling:'Charisma +2, Intelligenz +1',Zwerg:'Konstitution +2',Hügelzwerg:'Konstitution +2, Weisheit +1'};

@@ -45,7 +45,7 @@ const DOMN={kleriker:'Domänenzauber',paladin:'Schwurzauber',druide:'Zirkelzaube
 /* Fähigkeiten mit Anzahl, die sich aus Klasse und Stufe ergeben: Schlüssel, Name, Anzahl, auch nach kurzer Rast */
 const st_=(s,...l)=>l.filter(x=>x<=s).length;
 const ARF={barbar:(s)=>[['kr','Kampfrausch',s>19?0:2+st_(s,3,6,12,17),0]],barde:(s,d)=>[['bi','Bardische Inspiration',Math.max(1,ma(d,'cha')),s>4]],druide:s=>[['tg','Tiergestalt',s>1&&s<20?2:0,1]],kaempfer:s=>[['ds','Durchschnaufen',1,1],['td','Tatendrang',st_(s,2,17),1],['ub','Unbeugsamkeit',st_(s,9,13,17),0]],kleriker:s=>[['gm','Göttliche Macht fokussieren',st_(s,2,6,18),1]],magier:()=>[['ae','Arkane Erholung',1,0]],moench:s=>[['ki','Ki-Punkte',s>1?s:0,1]],paladin:s=>[['ha','Handauflegen (Punkte)',5*s,0],['gm','Göttliche Macht fokussieren',s>2?1:0,1]],zauberer:s=>[['zp','Zaubereipunkte',s>1?s:0,0]]};
-const auto_=d=>[...(ARF[d.kl]?.(d.st||1,d)||[]).filter(x=>x[2]&&!(d.res||[]).some(r=>slug(r.n)===slug(x[1]))),...pakR(d)].map(([k,n,m,s])=>({k,n,m,s,u:Math.min(m,d.aru?.[k]||0)}));
+const auto_=d=>[...(ARF[d.kl]?.(d.st||1,d)||[]).filter(x=>x[2]&&!(d.res||[]).some(r=>slug(r.n)===slug(x[1]))),...(odX(d)&&!(d.res||[]).some(r=>/odem/i.test(r.n))?[['od','Odemwaffe',R24()?ueb(d):1,R24()?0:1]]:[]),...pakR(d)].map(([k,n,m,s])=>({k,n,m,s,u:Math.min(m,d.aru?.[k]||0)}));
 /* Zauberplätze: aus der Klassentabelle oder selbst eingetragen */
 const plaetze=d=>{const l=d.slo?Array.from({length:9},(_,i)=>d.slm?.[i+1]||0):plT(d);return l.map((m,i)=>({g:i+1,m,u:Math.min(m,d.slu?.[i+1]||0)})).filter(x=>x.m)};
 const pips=(m,u,a,i,n)=>{const f=m-u,k=(d,z,t,aus)=>`<button data-a="${a}" data-i="${i}" data-d="${d}" aria-label="${n}: ${t}"${aus?' disabled':''}>${z}</button>`;
