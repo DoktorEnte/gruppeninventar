@@ -99,13 +99,15 @@ document.addEventListener('pointermove',e=>{if(!nz||nz.touch||e.pointerId!==nz.p
 for(const x of['pointerup','pointercancel'])document.addEventListener(x,e=>{if(nz&&!nz.touch&&e.pointerId===nz.p)nzEnde(x!=='pointerup')});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')nzEnde(true)});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)nzEnde(true)});
-/* Entwurf: Getipptes bleibt auf dem Gerät, bis gespeichert ist */
+/* Entwurf: Getipptes bleibt auf dem Gerät, falls die App mittendrin neu startet. Wer das Fenster schließt, bricht ab und verwirft es */
 const nEk=()=>LS('gi-ne')+':'+(mode.a==='m'?me:'')+mode.a+(mode.i||''),nFeld=()=>({t:$('nt')?.value,x:$('nx').value,o:$('no')?.value,ks:$('nk')?.value});
 dc.addEventListener('input',()=>{if(mode?.k==='note')try{localStorage.setItem(nEk(),JSON.stringify({...nFeld(),at:mode.at}))}catch{}});
 const nWeg=k=>{try{localStorage.removeItem(k)}catch{}};
+dlg.addEventListener('close',()=>{if(dlg.open||mode?.k!=='note'||mode.fertig)return;const m=mode,k=nEk(),f=nFeld(),o=m.start,neu=m.pbn||Object.keys(f).some(x=>(f[x]??'')!==(o[x]??''));nWeg(k);if(!neu)return;
+ setTimeout(()=>toast('Änderungen verworfen',()=>{nv=m.a;try{localStorage.setItem(k,JSON.stringify({...f,at:m.at}))}catch{}nEdit(m.i);if(m.pb&&mode?.k==='note'){mode.pb=m.pb;mode.b1=m.b1;mode.pbn=m.pbn;npbN()}}),50)},true);
 function nEdit(i){const a=nv,alt=i?nGet(a,i):null;if(i&&!alt)return;const m={k:'note',a,i,at:alt?.at||0};let x=alt||{t:a==='s'?SN(S()):'',ks:a==='p'?ksS():''},e=null;mode=m;try{e=JSON.parse(localStorage.getItem(nEk())||'null')}catch{}if(e&&e.at===m.at)x={...x,...e};else e=null;
  if(a==='p'){m.pb=nBil(x).map(p=>({...p}));m.b1=!!x.b1;m.t0=x.t}
- show(i?'Bearbeiten':NA[a][1],`${a==='p'?`<div id="npb"></div>`:''}<label class="f">${a==='p'?'Name':'Titel'}<input id="nt" maxlength="100" value="${esc(x.t)}"></label>${a==='p'?`<label class="f">Ort oder Rolle<input id="no" maxlength="100" placeholder="Zum Beispiel Händler in Vallaki" value="${esc(x.o)}"></label><label class="f">Kennengelernt in Session<input id="nk" maxlength="40" autocomplete="off" placeholder="Zum Beispiel 12" value="${esc(x.ks??(ksN(x)||''))}"></label>`:''}<label class="f">Text<textarea id="nx" class="gross" maxlength="30000" placeholder="${NA[a][2]}">${esc(x.x)}</textarea></label><button class="go" data-a="nsave">Speichern</button>${i?'<button class="bad" data-a="ndel">Löschen</button>':''}`,m);if(e)toast('Dein angefangener Text ist noch da.');npbN()}
+ show(i?'Bearbeiten':NA[a][1],`${a==='p'?`<div id="npb"></div>`:''}<label class="f">${a==='p'?'Name':'Titel'}<input id="nt" maxlength="100" value="${esc(x.t)}"></label>${a==='p'?`<label class="f">Ort oder Rolle<input id="no" maxlength="100" placeholder="Zum Beispiel Händler in Vallaki" value="${esc(x.o)}"></label><label class="f">Kennengelernt in Session<input id="nk" maxlength="40" autocomplete="off" placeholder="Zum Beispiel 12" value="${esc(x.ks??(ksN(x)||''))}"></label>`:''}<label class="f">Text<textarea id="nx" class="gross" maxlength="30000" placeholder="${NA[a][2]}">${esc(x.x)}</textarea></label><button class="go" data-a="nsave">Speichern</button>${i?'<button class="bad" data-a="ndel">Löschen</button>':''}`,m);const r=alt||{t:a==='s'?SN(S()):'',ks:a==='p'?ksS():''};m.start={t:r.t,x:r.x,o:a==='p'?r.o:undefined,ks:a==='p'?r.ks??String(ksN(r)||''):undefined};if(e)toast('Dein angefangener Text ist noch da.');npbN()}
 /* Haltung und Stern ändern nur ihr Feld und nicht den Zeitstempel, damit niemand beim Schreiben gestört wird */
 const nMark=(i,p)=>{NO.set(i,{...NO.get(i),...p});render();db.notizMark(i,p).catch(nF)};
 const nSet=(a,i,d)=>(a==='m'?db.privatSet(me,i,d):db.notizSet(i,d)).catch(nF);
@@ -119,18 +121,18 @@ Object.assign(A,{
  nwf:()=>{npW=!npW;render()},
  ned:d=>nEdit(d.i),
  nsave:()=>{const{a,i,at}=mode,f=nFeld(),t=f.t.trim(),alt=i?nGet(a,i):null;if(!t)return toast(a==='p'?'Trag einen Namen ein.':'Gib der Notiz einen Titel.');if(i&&alt&&alt.at!==at)return toast('Jemand hat das gerade geändert. Kopiere deinen Text und öffne die Notiz neu.');
-  const k=nEk(),n=i||uid(),akt=a==='p'&&NO?.get(i),d={c:Date.now(),s:S(),...alt,...(akt?.h!=null?{h:akt.h}:{}),...(akt?.w!=null?{w:akt.w}:{}),a,t,x:f.x.trim(),...(a==='p'?{o:f.o.trim(),ks:f.ks.trim(),...npbP(t)}:{}),at:Date.now(),by:by()};nWeg(k);dlg.close();open.add('n:'+n);nSet(a,n,d);
+  const k=nEk(),n=i||uid(),akt=a==='p'&&NO?.get(i),d={c:Date.now(),s:S(),...alt,...(akt?.h!=null?{h:akt.h}:{}),...(akt?.w!=null?{w:akt.w}:{}),a,t,x:f.x.trim(),...(a==='p'?{o:f.o.trim(),ks:f.ks.trim(),...npbP(t)}:{}),at:Date.now(),by:by()};mode.fertig=1;nWeg(k);dlg.close();open.add('n:'+n);nSet(a,n,d);
   toast('Gespeichert',()=>{nSet(a,n,alt);toast('Rückgängig gemacht')})},
- ndel:()=>{const{a,i}=mode,alt=nGet(a,i);nWeg(nEk());dlg.close();if(!alt)return;nSet(a,i,null);toast(`„${alt.t}“ gelöscht`,()=>{nSet(a,i,alt);toast('Rückgängig gemacht')})},
+ ndel:()=>{const{a,i}=mode,alt=nGet(a,i);mode.fertig=1;nWeg(nEk());dlg.close();if(!alt)return;nSet(a,i,null);toast(`„${alt.t}“ gelöscht`,()=>{nSet(a,i,alt);toast('Rückgängig gemacht')})},
  qd:d=>{const x=NO?.get(d.i);if(!x)return;show(x.t,`<div class="qw" role="group" aria-label="Stand der Quest">${[0,1,2].map(n=>`<button data-a="qw" data-i="${n}" class="${QS[n][1]}" aria-pressed="${n===qz(x)}"><i>${qS(n)}</i>${QS[n][0]}</button>`).join('')}</div><label class="f">Wie ist es gelaufen?<textarea id="qk" maxlength="3000" placeholder="Zum Beispiel, warum es geklappt hat oder nicht">${esc(x.k)}</textarea></label><button class="go" data-a="qs">Speichern</button>`,{k:'quest',i:d.i,z:qz(x),at:x.at})},
  qw:d=>{mode.z=+d.i;for(const b of dc.querySelectorAll('.qw button'))b.setAttribute('aria-pressed',b.dataset.i===d.i)},
  qs:()=>{const{i,z,at}=mode,x=NO.get(i),k=$('qk').value.trim();if(!x)return dlg.close();if(x.at!==at)return toast('Jemand hat das gerade geändert. Kopiere deinen Text und öffne die Quest neu.');
   dlg.close();if(z===qz(x)&&k===(x.k||''))return;nSet('q',i,{...x,z,k,at:Date.now(),by:by()});toast(z===qz(x)?'Gespeichert':`„${x.t}“: ${QS[z][0]}`,()=>{nSet('q',i,x);toast('Rückgängig gemacht')})},
  nteil:d=>show('Mit der Gruppe teilen',`<p>Danach können alle die Notiz lesen und bearbeiten, auch die Spielleitung. Wo soll sie stehen?</p><div class="wsl">${['s','p','q'].map(k=>`<button data-a="nteils" data-x="${k}">${NA[k][0]}</button>`).join('')}</div>`,{k:'nteil',i:d.i}),
  nteils:d=>{const{i}=mode,x=NP.get(me)?.get(i),w=me;dlg.close();if(!x)return;const n=uid(),y={...x,a:d.x,s:S(),at:Date.now(),by:by()};db.privatTeil(w,i,n,y).catch(nF);nv=d.x;open.add('n:'+n);render();toast(`Geteilt unter „${NA[d.x][0]}“`,()=>{Promise.all([db.privatSet(w,i,x),db.notizSet(n,null)]).catch(nF);toast('Wieder nur für dich')})},
- npx:d=>{mode.pb[+d.i]={};npbN()},
+ npx:d=>{mode.pbn=1;mode.pb[+d.i]={};npbN()},
  nlk:d=>{if(d.x==='i'){const x=get('items/'+d.i);if(x)show(x.name,`<div class="det">${big(x)}${x.desc?`<div class="dt"><p>${esc(x.desc)}</p></div>`:`<p class="sub">${TY[x.type]}, noch ohne Beschreibung</p>`}</div>`,{k:'nlk'});return}const x=NO?.get(d.i);if(x)show(x.t,`${x.o?`<p class="sub">${esc(x.o)}</p>`:''}${x.a==='q'?`<div class="qa ${QS[qz(x)][1]}"><b>${QS[qz(x)][0]}</b>${x.k?`<div>${nTxt(x.k,d.i)}</div>`:''}</div>`:''}${nLeib(d.i,x)}`,{k:'nlk'})}
 });
 dc.addEventListener('input',e=>{if(e.target.id==='nt'&&mode?.pb)npbN()});
-dc.addEventListener('change',async e=>{if(e.target.id==='nb1'&&mode?.pb){mode.b1=e.target.checked;return npbN()}const i=e.target.dataset?.npb;if(i==null)return;const f=e.target.files[0],m=mode;if(!f)return;let k;try{k=await ladB(f)}catch{return toast('Dieses Bild lässt sich nicht öffnen.')}finally{e.target.value=''}
- const g=await zus(k,2);if(!g||mode!==m)return;m.pb[+i]={img:'b-'+uid(),th:packB(g(96),5000),big:packB(g(400),90000)};npbN()});
+dc.addEventListener('change',async e=>{if(e.target.id==='nb1'&&mode?.pb){mode.pbn=1;mode.b1=e.target.checked;return npbN()}const i=e.target.dataset?.npb;if(i==null)return;const f=e.target.files[0],m=mode;if(!f)return;let k;try{k=await ladB(f)}catch{return toast('Dieses Bild lässt sich nicht öffnen.')}finally{e.target.value=''}
+ const g=await zus(k,2);if(!g||mode!==m)return;m.pbn=1;m.pb[+i]={img:'b-'+uid(),th:packB(g(96),5000),big:packB(g(400),90000)};npbN()});
