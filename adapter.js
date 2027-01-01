@@ -53,11 +53,11 @@ if(/^[A-Za-z0-9]{20,}$/.test(code)&&window.GI_CONFIG?.projectId){
   /* Streng bekannt: erst anmelden, dann lesen. Noch nie gefragt: einmal kurz nachsehen */
   torVor=(async()=>{if(!firebase.auth)return;if(!store(TK)){const d=await Promise.race([T_.get({source:'server'}).catch(()=>null),new Promise(r=>setTimeout(r,3000))]);if(d){streng=d.data()?.streng===true;store(TK,streng?'1':'0')}}
     if(streng){const o=await Promise.race([zutr().catch(e=>{console.warn(e.code||e.message);store('gi-zt'+gz,'');return sch?'?':false}),new Promise(r=>setTimeout(()=>r('?'),8000))]);if(!o)window.GI.zu=1}})();
-  /* Direkt nach dem Eintragen in zutritt kann die erste Abfrage noch abgelehnt werden. Bevor die App das als falschen Link meldet,
-     fragt sie einmal nach: Ist jetzt alles lesbar, lädt sie neu (höchstens einmal in der Minute) */
-  let nmP=null;nochm=()=>nmP||(nmP=(async()=>{if(!streng||!sch||Date.now()-ses('gi-noch')<6e4)return false;
-    for(const ms of[400,1000,2000]){await new Promise(r=>setTimeout(r,ms));const d=await Promise.race([root.collection('meta').doc('kampagnen').get({source:'server'}).then(()=>'ja',e=>e.code),new Promise(r=>setTimeout(()=>r('Zeit'),2500))]);
-      console.info('Zugang noch einmal geprüft:',d);if(d==='ja'){ses('gi-noch',Date.now());location.reload();return true}}return false})());
+  /* Ein Gerät, das vom Einschalten noch nichts weiß, liest zuerst ohne Schlüssel und wird abgelehnt. Bevor die App das als falschen Link meldet,
+     sieht sie nach, ob jetzt streng gilt, trägt den Schlüssel ein und lädt neu, sobald alles lesbar ist (höchstens einmal in der Minute) */
+  let nmP=null;nochm=()=>nmP||(nmP=(async()=>{const zeit=(p,ms)=>Promise.race([p.catch(()=>false),new Promise(r=>setTimeout(()=>r(false),ms))]);
+    if(!firebase.auth||Date.now()-ses('gi-noch')<6e4||!await zeit(T_.get({source:'server'}).then(d=>d.data()?.streng===true),3000)||!await zeit(zutr(),6000))return false;
+    for(const ms of[100,1000,2000]){await new Promise(r=>setTimeout(r,ms));if(await zeit(root.collection('meta').doc('kampagnen').get({source:'server'}).then(()=>true),2500)){ses('gi-noch',Date.now());store(TK,'1');location.reload();return true}}return false})());
   /* Umschalten während die App offen ist */
   torW=()=>{if(!firebase.auth)return;let erst=true;T_.onSnapshot({includeMetadataChanges:true},async d=>{if(d.metadata.fromCache)return;const n=d.data()?.streng===true,vor=streng;torOk=true;
       if(n!==vor||erst){const drin=!vor&&await zutr().catch(()=>false);zuK?.();streng=n;store(TK,n?'1':'0');if(n!==vor&&(n?!drin:window.GI.zu)&&Date.now()-ses('gi-torr')>2e4){ses('gi-torr',Date.now());location.reload();return}}
