@@ -12,7 +12,7 @@
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--tpf:#5fd0d8;--tpb:#5fd0d8;--tpo:#06262a;--bg:#15100e;--ink:#f4e9da;--soft:#c4af9c;--slot:#241b18;--line:#48362e;--red:#57101b;--deep:#33080f;--act:#dcb064;--onact:#2a1800;--bad:#ff9189;--ok:#82cb8d;--am:#f0b650;--bagc:#cbaef2;--bagb:#2e233a;--icon:#dcb064}}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-html{-webkit-text-size-adjust:100%;overscroll-behavior-y:none}html.fed{overscroll-behavior-y:auto}html:has(dialog[open]){overflow:hidden}
+html{-webkit-text-size-adjust:100%;overscroll-behavior-y:none}html:has(dialog[open]){overflow:hidden}
 button,label,.it{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 var(--ft);overflow-x:clip}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -567,8 +567,16 @@ $('kq').addEventListener('input',sift);$('kq').addEventListener('keydown',e=>{if
    geht der Klick verloren. Darum wartet das Neuzeichnen, solange ein Finger aufliegt und kurz danach. */
 let raf=0,down=false,quiet=0,wait=0;
 function draw(){if(raf||wait)return;const ms=down?120:quiet-Date.now();if(ms>0){wait=setTimeout(()=>{wait=0;draw()},ms);return}raf=requestAnimationFrame(()=>{raf=0;if(down||Date.now()<quiet)draw();else render()})}
-/* Am Seitenende federt das Gerät von selbst. Oben bleibt das aus, sonst klafft über der Kopfleiste ein heller Streifen und Android lädt neu */
-addEventListener('scroll',()=>{document.documentElement.classList.toggle('fed',scrollY>60)},{passive:true});
+/* Am Seitenende federt nur der Inhalt, Kopfleiste und untere Leiste bleiben stehen. Das Federn des Geräts würde alles mitnehmen und ist darum aus (overscroll-behavior).
+   Zwei Fälle: mit dem Finger über das Ende hinaus ziehen, oder mit Schwung unten ankommen. */
+{const M=document.querySelector('main'),W=document.documentElement,max=()=>W.scrollHeight-innerHeight,ende=()=>scrollY>=max()-2,ruhig=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;let f=null,zug=0,an=null,ab=0,ly=0,lt=0,v=0;
+ const los=()=>{if(!zug)return;const z=zug;zug=0;M.style.transform='';an=M.animate([{transform:`translateY(${-z}px)`},{transform:'none'}],{duration:420,easing:'cubic-bezier(.2,.9,.3,1)'})};
+ document.addEventListener('touchstart',e=>{los();f=null;ab=0;if(e.touches.length>1||ruhig()||!e.target.closest?.('main')||document.querySelector('dialog[open]')||e.target.closest('canvas,input,textarea'))return;const t=e.touches[0];f={x:t.clientX,y:t.clientY,b:null}},{passive:true});
+ document.addEventListener('touchmove',e=>{if(!f)return;if(e.touches.length>1||drag?.on||nz?.on){f=null;return los()}if(!ende()){f.b=null;return los()}const t=e.touches[0];if(f.b===null){if(Math.abs(t.clientX-f.x)>Math.abs(t.clientY-f.y))return;f.b=t.clientY}
+  const p=f.b-t.clientY;if(p<=0){f.b=t.clientY;if(zug){zug=0;M.style.transform=''}return}const h=max()<60?22:130;an?.cancel();zug=h*(1-1/(p*.45/h+1));M.style.transform=`translateY(${-zug}px)`},{passive:true});
+ for(const x of['touchend','touchcancel'])document.addEventListener(x,()=>{if(f)ab=Date.now();f=null;los()},{passive:true});
+ addEventListener('scroll',()=>{const t=performance.now(),d=scrollY-ly;v=t-lt<80&&t>lt?d/(t-lt):0;ly=scrollY;lt=t;if(d<=0||f||!ab||Date.now()-ab>4000||v<.25||max()<60||!ende())return;ab=0;
+  const z=Math.min(26,6+v*9);an?.cancel();an=M.animate([{transform:'none',easing:'cubic-bezier(.1,.7,.4,1)'},{transform:`translateY(${-z}px)`,offset:.3,easing:'cubic-bezier(.4,0,.3,1)'},{transform:'none'}],{duration:460})},{passive:true})}
 document.addEventListener('touchstart',()=>{down=true},{passive:true,capture:true});
 for(const x of['touchend','touchcancel'])document.addEventListener(x,e=>{if(!e.touches.length){down=false;quiet=Date.now()+400}},{passive:true,capture:true});
 document.addEventListener('click',e=>{if(!e.isTrusted)return;down=false;quiet=0;clearTimeout(wait);if(wait){wait=0;queueMicrotask(draw)}},true);
