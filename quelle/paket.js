@@ -1,6 +1,7 @@
 /* Zusatzpakete: Inhalte aus eigenen Büchern, die nur in der Datenbank der Gruppe liegen und nie in diesem Verzeichnis.
    meta/pak-<Kürzel> = {pak:1,n:Name,r:''|'24',t:JSON}, JSON = {u:{<Klasse>:{<Unterklasse>:{m:[{n,s,t,p}],z,x,r,zw}}},z:[Zauber wie in zauber.json, dazu p],
      g:[[Regelkapitel,Platz (null = vorhandenes Kapitel),[[Titel,Seite,nach welchem Eintrag,Text],…]],…]],
+     h:[Hintergründe {n,t,p,k:[andere Namen]}], t:[Talente {n,t,p}],
      v:[{v:Volk,n,k:[Erkennung],x:[ersetzte Merkmale],ab:Attributsboni,bew,m:[{n,t,p}]}]}
      p Seite, z immer vorbereitete Zauber je Stufe, x erweiterte Zauberliste, zw Zauberliste einer Klasse mit einem Drittel Zauberstufe,
      r Anwendungen: [Schlüssel, Name, ab Stufe, Anzahl ('wei' = Modifikator, [[Stufe,Anzahl],…]), auch nach kurzer Rast]
@@ -15,6 +16,7 @@ const pakM=()=>{let neu=false;if(DAT)for(const[i,{d}]of Object.entries(PAK)){if(
   const q=x=>({...x,t:`${x.t}\n\nMehr dazu: ${d.n}, Seite ${x.p}`});neu=DAT['pk_'+i]=true;
   for(const[k,U]of Object.entries(T.u||{}))for(const[n,x]of Object.entries(U))if(DAT.m[k]&&!DAT.m[k].u[n])DAT.m[k].u[n]={...x,m:x.m.map(q),pk:i};
   for(const x of T.v||[]){const b=DAT.v.find(y=>y.n===x.v);if(b&&!b.u?.some(y=>y.n===x.n))(b.u||=[]).push({...x,m:x.m.map(q),pk:i})}
+  for(const[a,l]of[['h',T.h],['t',T.t]])for(const x of l||[])if(!(DAT[a]||=[]).some(y=>y.n===x.n))DAT[a].push({...q(x),pk:i});
   DAT.z.push(...(T.z||[]).filter(z=>!DAT.z.some(y=>y.id===z.id)).map(z=>({...z,pk:i})))}return neu};
 /* Offizielle Regeln um die Regeln der eingeschalteten Pakete ergänzen */
 let pkRK=null,pkRj='';
@@ -37,5 +39,5 @@ const zaA=d=>kla(d)[3]||d.zat||(uk(d)?.zw&&(d.st||1)>2?'int':'');
 const UKX={'Der Unhold':['brennende-haende','befehl','blindheit-taubheit','sengender-strahl','feuerball','stinkende-wolke','feuerschild','feuerwand','flammenschlag','weihen']},ukX=d=>uk(d)?.x||UKX[ukG(d.kl,d.ukl)]||[];
 /* Fenster „Aussehen und Regeln“: nur, wenn die Gruppe Pakete hat */
 const pakB=()=>PKL?.length?`<h3>Bücher</h3><p class="sub">Inhalte aus deinen eigenen Büchern. Nur deine Gruppe sieht sie.</p>${PKL.map(p=>{const an=pkO(p.i),geht=(p.r||'')===(R24()?'24':'');return`<label class="ck buch"><input type="checkbox" data-a="pak" data-i="${esc(p.i)}"${an?' checked':''}${geht?'':' disabled'}><span>${esc(p.n)}<small>${geht?esc(p.x):`Gilt nur mit den Regeln von ${p.r?2024:2014}`}</small></span></label>`}).join('')}<p class="sub">Ausgeschaltet kann niemand mehr etwas daraus neu wählen. Was Charaktere schon benutzen, bleibt auf ihren Bögen.</p>`:'';
-const pakA=async()=>{if(PKL||!db?.paks)return;try{PKL=(await db.paks()).map(([i,d])=>{let T={};try{T=JSON.parse(d.t)}catch{}const u=Object.values(T.u||{}).reduce((n,x)=>n+Object.keys(x).length,0),z=(T.z||[]).length,v=(T.v||[]).length,g=(T.g||[]).reduce((n,x)=>n+x[2].length,0);return{i,n:d.n,r:d.r,x:[u&&`${u} Unterklassen`,v&&`${v} Völker`,z&&`${z} Zauber`,g&&`${g} Regeln`].filter(Boolean).join(', ')}})}catch{return}if(PKL.length&&mode?.k==='einst'&&dlg.open)einD()};
+const pakA=async()=>{if(PKL||!db?.paks)return;try{PKL=(await db.paks()).map(([i,d])=>{let T={};try{T=JSON.parse(d.t)}catch{}const u=Object.values(T.u||{}).reduce((n,x)=>n+Object.keys(x).length,0),z=(T.z||[]).length,v=(T.v||[]).length,h=(T.h||[]).length,ta=(T.t||[]).length,g=(T.g||[]).reduce((n,x)=>n+x[2].length,0);return{i,n:d.n,r:d.r,x:[u&&`${u} Unterklassen`,v&&`${v} Völker`,h&&`${h} Hintergründe`,ta&&`${ta} Talente`,z&&`${z} Zauber`,g&&`${g} Regeln`].filter(Boolean).join(', ')}})}catch{return}if(PKL.length&&mode?.k==='einst'&&dlg.open)einD()};
 A.pak=d=>{const p=PKL?.find(x=>x.i===d.i);if(p){const an=!pkO(p.i);einS({pk:{...pkF(),[p.i]:an?1:0}},`${p.n} ist ${an?'eingeschaltet':'ausgeschaltet'}`)}};
