@@ -23,21 +23,30 @@ const app=navigator.standalone===true||matchMedia('(display-mode: standalone)').
 if(frisch){store('gi-code',c);if(ein)adr(ein);else store('gi-link',location.hash);if(who&&who!=='neu')store(je('gi-me'),who)}
 addEventListener('hashchange',()=>location.reload());
 const link=id=>location.origin+location.pathname+'#'+code+(kamp?'~'+kamp:'')+(id?'.'+id:'');
-let db=null,fs0=null,da=false,nkMit=()=>{};const H=new Map,N=new Map;
+let db=null,fs0=null,da=false,nkMit=()=>{},aktA=()=>{};const H=new Map,N=new Map;
 if(/^[A-Za-z0-9]{20,}$/.test(code)&&window.GI_CONFIG?.projectId){
   firebase.initializeApp(GI_CONFIG);const fs=fs0=firebase.firestore();
   /* Hing die Verbindung zuletzt, nimmt die App einen Tag lang den einfacheren Übertragungsweg */
   if(Date.now()-store('gi-lp')<864e5)try{fs.settings({experimentalForceLongPolling:true,experimentalAutoDetectLongPolling:false,merge:true})}catch(e){console.warn(e.message)}
   if(GI_CONFIG.emulator)fs.useEmulator('127.0.0.1',GI_CONFIG.emulator);
   const root=fs.collection('runden').doc(code);
+  /* Verbrauch grob mitzählen (gelesene und geschriebene Dokumente). Steht mit dem letzten Tag je Charakter in meta/akt = {l:{<Charakter>:Tag},v:{<Tag>:{r,w}}},
+     geschrieben höchstens einmal je Öffnen und danach alle 15 Minuten. Nur die Übersicht des Anbieters liest es */
+  const FV=firebase.firestore.FieldValue,TG=(n=0)=>{const d=new Date(Date.now()-n*864e5);return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`},VB={r:0,w:0};
+  for(const[n,l]of[['DocumentReference',['set','update','delete']],['WriteBatch',['set','update','delete']],['DocumentReference',['get']],['Query',['get']]]){const P=firebase.firestore[n]?.prototype;
+    if(P)for(const k of l){const f=P[k];P[k]=function(...a){const e=f.apply(this,a);if(k==='get')e.then(s=>{VB.r+=Math.max(1,s.docs?.length||0)}).catch(()=>{});else VB.w++;return e}}}
+  const vbN=()=>{const o={r:VB.r,w:VB.w};VB.r=VB.w=0;return o},vbK=je('gi-vb'),vbM=()=>{const n=vbN();if(!n.r&&!n.w)return;let a;try{a=JSON.parse(store(vbK)||'null')}catch{}store(vbK,JSON.stringify({d:TG(),r:n.r+(a?.d===TG()?a.r:0),w:n.w+(a?.d===TG()?a.w:0)}))};
+  const vbS=()=>{const w=store(je('gi-me'));if(!w||!FV.increment||document.hidden||!navigator.onLine)return;vbM();let a;try{a=JSON.parse(store(vbK)||'null')}catch{}if(!a)return;store(vbK,'');
+    const v={};for(let i=8;i<36;i++)v[TG(i)]=FV.delete();if(a.d>=TG(7))v[a.d]={r:FV.increment(a.r),w:FV.increment(a.w+1)};meta.doc('akt').set({l:{[w]:TG()},v},{merge:true}).catch(()=>{});VB.w=0};
+  aktA=()=>{setTimeout(vbS,2e4);setInterval(vbS,9e5);document.addEventListener('visibilitychange',()=>{if(document.hidden)vbM()})};
   /* Weitere Kampagnen liegen in denselben Sammlungen, ihre Kennungen beginnen mit ~kampagne~. Jede Abfrage bleibt in ihrem Bereich,
      nach außen sind die Kennungen immer ohne diesen Vorsatz. */
   const kz=kamp?'~'+kamp+'~':'',NAME=firebase.firestore.FieldPath.documentId();
   const rng=q=>kz?q.where(NAME,'>=',kz).where(NAME,'<',kz+'\uf8ff'):q.where(NAME,'<','~');
-  const ohne=s=>({metadata:s.metadata,docs:s.docs.map(d=>({id:d.id.slice(kz.length),ref:d.ref,data:()=>d.data()}))});
+  const ohne=s=>({metadata:s.metadata,neu:s.docChanges?.().length||0,docs:s.docs.map(d=>({id:d.id.slice(kz.length),ref:d.ref,data:()=>d.data()}))});
   const Q=q=>({where:(...a)=>Q(q.where(...a)),get:async()=>ohne(await rng(q).get()),onSnapshot:(o,n,e)=>rng(q).onSnapshot(o,s=>n(ohne(s)),e)});
   const samm=n=>{const c=root.collection(n);return{...Q(c),neu:()=>c.doc().id,doc:i=>c.doc(kz+i)}};
-  const listen=(q,next,err)=>q.onSnapshot({includeMetadataChanges:true},next,err);
+  const listen=(q,next,err)=>{let erst=true;return q.onSnapshot({includeMetadataChanges:true},s=>{if(!s.metadata.fromCache){VB.r+=erst?Math.max(1,s.docs?.length||0):s.docs?s.neu??(s.docChanges?.().length||0):1;erst=false}next(s)},err)};
   /* Geheime Gegenstände liegen verschlüsselt (AES-GCM) samt großem Bild in meta/g-<zufällig> = {g:1,v}.
      Für die App sind es normale Einträge in items mit dem Merkmal geh. Sie entscheidet über geh, geschrieben wird hier:
      mit geh nur verschlüsselt, ohne geh offen, und die jeweils andere Fassung verschwindet im selben Schritt. */
@@ -133,7 +142,7 @@ if(/^[A-Za-z0-9]{20,}$/.test(code)&&window.GI_CONFIG?.projectId){
     charWeg:async id=>{const nk=await meta.doc('nk-'+id).get(),b=fs.batch(),K=[...new Set([...Object.keys(nk.data()?.nk||{}).filter(k=>nkR.test(k)),...nks(id)])];
       for(const k of K)for(const d of(await meta.where('pn','==',(await nkA(k)).i).get()).docs)b.delete(d.ref);
       for(const[,x]of await ppLies(id,(await meta.doc('pp-'+id).get()).data()?.l))if(x.img)b.delete(meta.doc('pb-'+x.img));b.delete(meta.doc('pp-'+id));
-      b.delete(meta.doc('bogen-'+id));b.delete(meta.doc('nk-'+id));b.set(...pkW('chars',id));await b.commit()},
+      b.delete(meta.doc('bogen-'+id));b.delete(meta.doc('nk-'+id));b.set(meta.doc('akt'),{l:{[id]:WEG}},{merge:true});b.set(...pkW('chars',id));await b.commit()},
     zauber:(n,e)=>listen(meta.where('z','==',1),s=>n(new Map(s.docs.map(d=>[d.id.slice(2),d.data()]))),e),
     zauberSet:(id,d)=>d?meta.doc('z-'+id).set(d):meta.doc('z-'+id).delete(),
     regeln:(n,e)=>listen(meta.doc('regeln'),d=>n(d.data()?.t||'',d.metadata.fromCache),e),
@@ -158,7 +167,7 @@ if(/^[A-Za-z0-9]{20,}$/.test(code)&&window.GI_CONFIG?.projectId){
   /* Sicherung der offenen Kampagne: alle Dokumente aus meta (auch die Pakete). Die Schlüssel der privaten Notizen (nk-…) kommen nur mit dem
      Schlüssel der Spielleitung verschlüsselt in die Datei. g erkennt die Kampagne, ohne den Gruppencode zu verraten */
   if(dmk){const kg=async()=>b64(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('sicherung:'+code+':'+kz)))).slice(0,22),
-    alles=async()=>{const s=await rng(root.collection('meta')).get({source:'server'});return Object.fromEntries(s.docs.map(d=>[d.id.slice(kz.length),d.data()]))},
+    alles=async()=>{const s=await rng(root.collection('meta')).get({source:'server'});return Object.fromEntries(s.docs.map(d=>[d.id.slice(kz.length),d.data()]).filter(([i])=>i!=='akt'))},
     /* Firestore ordnet Felder um, für den Vergleich zählt die Reihenfolge nicht */
     fest=x=>Array.isArray(x)?'['+x.map(fest).join()+']':x&&typeof x==='object'?'{'+Object.keys(x).sort().map(k=>JSON.stringify(k)+':'+fest(x[k])).join()+'}':JSON.stringify(x),
     fehler=t=>Object.assign(new Error(t),{sicher:t});
@@ -181,7 +190,12 @@ if(/^[A-Za-z0-9]{20,}$/.test(code)&&window.GI_CONFIG?.projectId){
   if(dmk&&!kamp){const ort=crypto.subtle.digest('SHA-256',new TextEncoder().encode('verwaltung:'+dmk)).then(h=>fs.collection('verwaltung').doc([...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('')).collection('plaetze'));
     Object.assign(db,{platze:(n,e)=>ort.then(o=>listen(o,s=>n(s.docs.map(d=>[d.id,d.data()]).sort((a,b)=>a[1].at-b[1].at)),e)),
       platzNeu:async(n,t)=>{const c=zuf(28,'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789');await(await ort).doc(c).set({n,an:true,at:Date.now()});if(t)await fs.collection('runden').doc(c).collection('meta').doc('vorlage').set({t})},
-      platzSet:async(c,d)=>(await ort).doc(c).update(d),platzLink:c=>location.origin+location.pathname+'#'+c+'.neu'})}
+      platzSet:async(c,d)=>(await ort).doc(c).update(d),
+      /* Nur Zahlen für die Übersicht: je Kampagne Spieler und wie viele davon in den letzten 7 Tagen da waren, dazu der Verbrauch je Tag */
+      platzZahl:async c=>{const R=fs.collection('runden').doc(c||code).collection('meta'),k=(await R.doc('kampagnen').get()).data()?.l||{};if(c&&!k.haupt)return{leer:1};const V={},ab=TG(6);
+        const K=await Promise.all(['haupt',...Object.keys(k).filter(i=>i!=='haupt'&&!k[i].weg)].map(async i=>{const z=i==='haupt'?'':`~${i}~`,[ch,ak]=await Promise.all(['pk-chars-0','akt'].map(async n=>(await R.doc(z+n).get()).data()||{})),l=ak.l||{};
+          for(const[t,x]of Object.entries(ak.v||{}))if(t>=ab){const y=V[t]||(V[t]={r:0,w:0});y.r+=x.r||0;y.w+=x.w||0}
+          const s=Object.entries(ch.l||{}).filter(([h,j])=>h!=='truhe'&&!h.startsWith('truhe-')&&!JSON.parse(j).weg).map(x=>x[0]);return{n:s.length,a:s.filter(h=>l[h]>=ab).length,dm:l.dm>=ab}}));return{K,V,tag:TG()}},platzLink:c=>location.origin+location.pathname+'#'+c+'.neu'})}
 }
 const zuf=(n,z)=>Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>z[b%z.length]).join('');
 const nkGen=()=>zuf(22,'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_').slice(0,21)+'A';
@@ -200,7 +214,7 @@ let busy=null;const neu=()=>fs0?busy||(busy=fs0.disableNetwork().then(()=>fs0.en
 const ses=(k,v)=>{try{return v===undefined?sessionStorage.getItem(k)||'':sessionStorage.setItem(k,v)}catch{return v===undefined?String(Date.now()):''}};
 let w1,w2;const wach=()=>{if(!fs0||da)return;clearTimeout(w1);clearTimeout(w2);w1=setTimeout(()=>{if(!da&&!document.hidden)neu()},5000);
   w2=setTimeout(()=>{if(da||document.hidden||!navigator.onLine||Date.now()-ses('gi-neu')<60000)return;ses('gi-neu',Date.now());store('gi-lp',Date.now());location.reload()},12000)};
-window.GI.da=()=>{da=true;nkMit();clearTimeout(w1);clearTimeout(w2)};wach();
+window.GI.da=()=>{if(!da)aktA();da=true;nkMit();clearTimeout(w1);clearTimeout(w2)};wach();
 /* Neue Fassung holen: Der Stand steht in der Seite selbst, so fällt auch eine veraltete Kopie im Zwischenspeicher auf */
 let ver=document.querySelector('meta[name=fassung]')?.content||null;
 const check=async()=>{try{const v=(await(await fetch('version.json',{cache:'no-store'})).json()).v;if(!ver){ver=v;return}

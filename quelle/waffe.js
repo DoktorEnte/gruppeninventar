@@ -25,8 +25,11 @@ const waAt=(d,s)=>{if(ABN[s.a])return s.a;if(waE(s,'fern')&&!waE(s,'fin'))return
 const wuerf=(w,n)=>w+(n?(n<0?'−':'+')+Math.abs(n):'');
 /* Womit jemand mit dieser Waffe angreift: a Attribut, m sein Bonus, gu geübt, u Übungsbonus, bo Waffenbonus */
 const waR=(d,s,v)=>{const a=waAt(d,s),gu=v.gu?v.gu>0:waGe(d,s);return{a,m:ma(d,a),gu,u:gu?ueb(d):0,bo:+s.bo||0}};
+/* Die stärkste Waffe zuerst: höchster Angriff, bei Gleichstand mehr Schaden im Schnitt, dann der Name. Ohne Schaden auf der Karte ganz unten */
+const wMit=t=>[...String(t||'').matchAll(/(\d*)W(\d+)|(\d+)/g)].reduce((n,x)=>n+(x[2]?(+x[1]||1)*(+x[2]+1)/2:+x[3]),0);
+const atkW=(d,{i,v})=>{const s=waS(i);if(!s?.d)return[-99,0];const r=waR(d,s,v);return[r.m+r.u+r.bo,wMit(s.d)+wMit(s.z)+r.m+r.bo]};
 /* Angriffe auf dem Bogen: alle Waffen aus der Tasche, ohne die im Beutel. Antippen zeigt dieselben Angaben wie auf der Karte */
-function atkH(d,h){if(privSieht(h)&&db?.privAn)privStart();const L=[...bag(h).filter(([,v])=>!inB(v)).map(([id,v])=>({id,v,i:cat(v.item,v)})),...privL(h).map(([id,v])=>({id,v,i:v,p:true}))].filter(x=>istW(x.i)).sort((a,b)=>a.i.name.localeCompare(b.i.name,'de'));if(!L.length)return'';
+function atkH(d,h){if(privSieht(h)&&db?.privAn)privStart();const L=[...bag(h).filter(([,v])=>!inB(v)).map(([id,v])=>({id,v,i:cat(v.item,v)})),...privL(h).map(([id,v])=>({id,v,i:v,p:true}))].filter(x=>istW(x.i)).map(x=>({...x,w:atkW(d,x)})).sort((a,b)=>b.w[0]-a.w[0]||b.w[1]-a.w[1]||a.i.name.localeCompare(b.i.name,'de'));if(!L.length)return'';
  return`<h4>Angriffe</h4><div class="atk">${L.map(({id,v,i,p})=>{const s=waS(i),k='atk:'+id,n=`<b>${esc(i.name)}${v.qty>1?` ×${v.qty}`:''}</b>`;if(!s?.d)return`<div class="ak"><span>${n}<small>Schaden steht noch nicht auf der Karte</small></span></div>`;
   const r=waR(d,s,v),x=r.m+r.bo,o=open.has(k);return`<button class="ak" data-a="open" data-i="${esc(k)}" aria-expanded="${o}"><span>${n}<small>${[`${wuerf(esc(s.d),x)} ${esc(s.t||'')}`+(s.z?` + ${esc(s.z)}`:''),s.v&&!+d.sc&&`beidhändig ${wuerf(esc(s.v),x)}`,s.r&&`${esc(s.r)}\u00a0m`,!r.gu&&'nicht geübt'].filter(Boolean).join(', ')}</small></span><b class="akz">${vz(r.m+r.u+r.bo)}</b></button>${o?wafH(i,{h,v,p,id}):''}`}).join('')}</div>`}
 /* wh: {h:Charakter,v:Eintrag mit gu,p:privat,id} oder leer, dann ohne die Werte eines Charakters */
