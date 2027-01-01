@@ -17,7 +17,7 @@ const abw=(d,a)=>Math.max(1,(d.ab?.[a]||10)+moS(d,a));
 const mf=(id,n,v)=>`<label class="f">${n}<input id="${id}" type="text" inputmode="decimal" maxlength="5" autocomplete="off" value="${kz(+v||9)}"></label>`,meter=(id,s)=>{const n=parseFloat($(id).value.replace(',','.'));return n>=0?Math.min(60,Math.round(n*10)/10):s};
 const kz=n=>n.toLocaleString('de-DE',{maximumFractionDigits:1}),vk=n=>(n<0?'−':'+')+kz(Math.abs(n));
 /* Name, Teile [Wodurch, Zahl, vorübergehend, Zusatz], Summe, Einheit, mit Vorzeichen */
-function wert(d,k){const A_=(a,m=99)=>[ABN[a],Math.min(m,ma(d,a)),moT(d,a),ma(d,a)>m?`höchstens ${vz(m)} bei dieser Rüstung`:`Wert ${abw(d,a)}`],U=(n=1)=>[n>1?'Expertise':'Übungsbonus',n*ueb(d)],UG=()=>{const x=grad(d,k);return x.g?[[...U(x.g),!!x.t,x.n?'durch '+x.n:'']]:[]},za=kla(d)[3]||d.zat;let n='',T=[],v=1,e='';
+function wert(d,k){const A_=(a,m=99)=>[ABN[a],Math.min(m,ma(d,a)),moT(d,a),ma(d,a)>m?`höchstens ${vz(m)} bei dieser Rüstung`:`Wert ${abw(d,a)}`],U=(n=1)=>[n>1?'Expertise':'Übungsbonus',n*ueb(d)],UG=()=>{const x=grad(d,k);return x.g?[[...U(x.g),!!x.t,x.n?'durch '+x.n:'']]:[]},za=zaA(d);let n='',T=[],v=1,e='';
  if(k==='rk'){const r=raK(d),[rn,b,at,m]=RUE[r];n='Rüstungsklasse';v=0;T=r==='fest'?[['Eingetragener Gesamtwert',d.rk||10]]:[[rn,b,r==='magier'],...at.split(' ').filter(Boolean).map(a=>A_(a,a==='ges'?m:99))];if(d.sc)T.push([SCN(d.sc),+d.sc+1])}
  else if(k==='ini'){n='Initiative';T=[A_('ges')]}
  else if(k==='bew'){n='Bewegung';v=0;e='\u00a0m';T=[['Grundwert',d.bew||9]]}
@@ -41,9 +41,9 @@ const zeitL=d=>[...(d.ra==='magier'&&!d.ro?[['rk',-1,{n:'Magierrüstung'}]]:[]),
 const zeitA=d=>Object.keys(d.mo||{}).sort().flatMap(k=>k==='rwa'||wert_(k)?(d.mo[k]||[]).map((x,i)=>[k,i,x]).filter(x=>x[2].t):[]);
 const wert_=k=>/^(rk|ini|bew|pw|sg|za)$/.test(k)||!!ABN[k]||k[1]==='-'&&(k[0]==='r'?!!ABN[k.slice(2)]:FK.some(f=>f[0]===k.slice(2)));
 /* Vorübergehendes an anderer Stelle, das hier hineinspielt, zum Beispiel ein Zauber auf Geschicklichkeit bei der Rüstungsklasse */
-const zuW=(d,k)=>{const a=k==='rk'?RUE[raK(d)][2].split(' '):k==='ini'?['ges']:k==='pw'?['f-wah','wei']:k==='sg'||k==='za'?[kla(d)[3]||d.zat]:k[1]!=='-'?[]:k[0]==='r'?['rwa',k.slice(2)]:[FK.find(f=>f[0]===k.slice(2))[2]];return zeitA(d).filter(([x])=>x!==k&&a.includes(x))};
+const zuW=(d,k)=>{const a=k==='rk'?RUE[raK(d)][2].split(' '):k==='ini'?['ges']:k==='pw'?['f-wah','wei']:k==='sg'||k==='za'?[zaA(d)]:k[1]!=='-'?[]:k[0]==='r'?['rwa',k.slice(2)]:[FK.find(f=>f[0]===k.slice(2))[2]];return zeitA(d).filter(([x])=>x!==k&&a.includes(x))};
 /* Oben auf dem Bogen sieht man nur die Kampfwerte und Attribute, für alles andere trägt der Reiter „Werte“ die Uhr */
-const zeitW=d=>zeitL(d).some(([k])=>!ABN[k]&&!['rk','ini','bew',kla(d)[3]||d.zat?'sg':'pw'].includes(k));
+const zeitW=d=>zeitL(d).some(([k])=>!ABN[k]&&!['rk','ini','bew',zaA(d)?'sg':'pw'].includes(k));
 /* Fenster: oben die Zahl, darunter eine einzige Liste. Alles, was man an- und ausziehen oder beenden kann, hat denselben Schalter (o:1, sa, ro = zählt gerade nicht).
    Antippen klappt eine Zeile zum Ändern auf. Jede Änderung gilt sofort, das Fenster bleibt offen.
    mode.auf = aufgeklappte Zeile: ra, sc, bew, Stelle in der Liste oder 'neu' (mode.neu, noch nicht gespeichert) */

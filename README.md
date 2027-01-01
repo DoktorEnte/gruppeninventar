@@ -19,3 +19,5 @@ Gemeinsames Inventar für eine D&D-Runde. Die Daten liegen in Firestore, nicht i
 `zauber-2024.json` enthält dasselbe für die Regeln von 2024 und entsteht mit `quelle/srd2024.py`. Dieses Werk enthält Material aus dem Systemreferenzdokument 5.2.1 („SRD 5.2.1“) von Wizards of the Coast LLC, verfügbar unter https://www.dndbeyond.com/srd. Das SRD 5.2.1 ist lizenziert gemäß Creative Commons Namensnennung 4.0 International Public License (verfügbar unter https://creativecommons.org/licenses/by/4.0/legalcode.de). Die Schriften in `schrift/` stehen unter der SIL Open Font License, die Texte liegen daneben.
 
 `regeln-2014.json` und `regeln-2024.json` enthalten die Regelkapitel aus SRD 5.1 und SRD 5.2.1 in umformatierter Form und entstehen mit `quelle/srdregeln.py`. Dafür gelten dieselben Quellenangaben und Lizenzen (CC-BY-4.0).
+
+Zusatzpakete aus eigenen Büchern gehören nicht in dieses Verzeichnis. Sie liegen nur in der Datenbank der jeweiligen Gruppe (`meta/pak-…`), Aufbau und Schalter stehen in `quelle/paket.js`.

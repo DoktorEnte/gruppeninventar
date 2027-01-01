@@ -35,7 +35,7 @@ const wmN=(d,s)=>s?.b&&wmL(d).includes(s.b)?WAM[s.b]:'';
 const erM=d=>R24()?-2*(d.er||0):0,erT=er=>!R24()?ERS.slice(0,er).join(', '):er>5?'Tod':`−${2*er} auf alle Würfe mit dem W20, Bewegung ${kz(1.5*er)}\u00a0m weniger`;
 /* Dieselbe Unterklasse heißt in beiden Regelwerken manchmal anders */
 const UKA=[['Der Unhold','Unhold-Schutzherr'],['Schule der Hervorrufungsmagie','Hervorrufer'],['Weg der Offenen Hand','Krieger der Offenen Hand'],['Drakonische Blutlinie','Drakonische Zauberei'],['Zirkel des Landes','Zirkel des Landes (Gemäßigt)']];
-const ukG=(kl,n)=>{const u=DAT?.m[kl]?.u||{};if(!n||u[n])return n;for(const[a,b]of UKA){if(n===a&&u[b])return b;if((n===b||n.startsWith(a+' ('))&&u[a])return a}return n};
+const ukG=(kl,n)=>{const u=DAT?.m[kl]?.u||{};if(!n||u[n])return n;for(const[a,b]of UKA){if(n===a&&u[b])return b;if((n===b||n.startsWith(a+' ('))&&u[a])return a}return pakG(u,n)};
 const regE=()=>{const r=kFeld('r','gi-reg')==='24'?'24':'';try{r?localStorage.setItem(LS('gi-reg'),r):localStorage.removeItem(LS('gi-reg'))}catch{}if(r===rJetzt)return false;rJetzt=r;DAT=null;
  for(const[T,alt,neu]of REG){if(Array.isArray(T)){T.splice(0,T.length,...(r?neu:alt));continue}
   for(const k of Object.keys(neu)){const v=!r?alt[k]:T===WAF?{...alt[k],...neu[k]}:neu[k];if(v===undefined)delete T[k];else T[k]=v}}
@@ -73,7 +73,7 @@ const optE=()=>{const a=kFeld('o','gi-ok'),k=OPT[a]?a:'';try{k?localStorage.setI
 const opF=()=>document.querySelector('meta[name=theme-color]')?.setAttribute('content',getComputedStyle(document.documentElement).getPropertyValue('--red').trim());
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',opF);
 /* Nach jeder Änderung der Kampagnenliste */
-const regN=()=>{optE();if(regE()){datLad();if(dlg.open&&mode?.k!=='einst')return draw();render()}if(mode?.k==='einst'&&dlg.open)einD()};
+const regN=()=>{optE();const r=regE(),p=pakE();if(r||p){datLad();if(dlg.open&&mode?.k!=='einst')return draw();render()}if(mode?.k==='einst'&&dlg.open)einD()};
 const einT=()=>`${OPT[kFeld('o','gi-ok')]?.n||OPT[''].n}, D&amp;D-Regeln ${R24()?'2024':'2014'}`;
 const einB=()=>me==='dm'&&db?.kampSet&&KL?mzB('einst',`<span>Aussehen und Regeln<small>${einT()}</small></span>`,'M4 7h9M17 7h3M4 17h3M11 17h9M15 4.500v5M9 14.500v5'):'';
 /* Auswahlkacheln, auch beim Anlegen einer Kampagne */
@@ -81,9 +81,9 @@ const opB=(o,a='opt')=>`<div class="opts" role="group" aria-label="Aussehen">${O
 const rgB=(r,a='regw')=>`<div class="regs" role="group" aria-label="Regeln">${[['','D&amp;D 5e','Regeln von 2014'],['24','D&amp;D 5.5e','Regeln von 2024']].map(([k,n,t])=>`<button data-a="${a}" data-g="r" data-i="${k}" aria-pressed="${k===r}"><b>${n}</b><small>${t}</small></button>`).join('')}</div>`;
 const wahlB=()=>`<h3>Aussehen</h3>${opB('','wahl')}<h3>Regeln</h3>${rgB('','wahl')}`,wahlO=()=>Object.fromEntries([['o','.opts'],['r','.regs']].map(([k,q])=>[k,dc.querySelector(q+' [aria-pressed=true]')?.dataset.i]).filter(x=>x[1]));
 const einD=()=>{const o=OPT[kFeld('o','gi-ok')]?kFeld('o','gi-ok'):'',r=kFeld('r','gi-reg')==='24'?'24':'',y=dc.scrollTop;
- show('Einstellungen',`<p class="sub">Gilt für alle in „${esc(kN(kId()))}“ und sofort auf jedem Gerät.</p><h3>Aussehen</h3>${opB(o)}<h3>Regeln</h3>${rgB(r)}<p class="sub">Beim Wechsel bleiben alle Bögen erhalten, und du kannst jederzeit zurück. Zauber, Klassenmerkmale, Waffen und Zustände zeigen dann die gewählten Regeln.</p>`,{k:'einst'});dc.scrollTop=y};
+ show('Einstellungen',`<p class="sub">Gilt für alle in „${esc(kN(kId()))}“ und sofort auf jedem Gerät.</p><h3>Aussehen</h3>${opB(o)}<h3>Regeln</h3>${rgB(r)}<p class="sub">Beim Wechsel bleiben alle Bögen erhalten, und du kannst jederzeit zurück. Zauber, Klassenmerkmale, Waffen und Zustände zeigen dann die gewählten Regeln.</p>${pakB()}`,{k:'einst'});dc.scrollTop=y};
 const einS=(p,t)=>{const i=kId(),alt=KL?.[i]||{};KL={...KL,[i]:{...alt,...p}};regN();db.kampSet(i,p).then(()=>toast(t)).catch(()=>{KL={...KL,[i]:alt};regN();toast('Nicht gespeichert. Prüfe die Verbindung und versuch es noch einmal.')})};
-Object.assign(A,{einst:()=>einD(),
+Object.assign(A,{einst:()=>{einD();pakA()},
  wahl:d=>{for(const x of dc.querySelectorAll((d.g==='r'?'.regs':'.opts')+' [data-a=wahl]'))x.setAttribute('aria-pressed',x.dataset.i===d.i)},
  opt:d=>{if((kFeld('o','gi-ok')||'')!==d.i)einS({o:d.i},`Aussehen: ${OPT[d.i].n}`)},
  regw:d=>{if((R24()?'24':'')!==d.i)einS({r:d.i},d.i?'Es gelten die Regeln von 2024':'Es gelten die Regeln von 2014')},

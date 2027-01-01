@@ -221,12 +221,15 @@ if(/^[A-Za-z0-9]{20,}$/.test(code)&&window.GI_CONFIG?.projectId){
     stand:(n,e)=>listen(meta.doc('stand'),d=>n(d.data()?.l),e),standSet:l=>meta.doc('stand').set({l},{merge:true}),
     kamps:(n,e)=>listen(root.collection('meta').doc('kampagnen'),d=>n(d.data()?.l,d.metadata.fromCache),e),
     belegt:async()=>!!(await root.collection('meta').doc('kampagnen').get({source:'server'})).data()?.l?.haupt,
+    /* Zusatzpakete der Gruppe (siehe paket.js) gelten für alle ihre Kampagnen */
+    pak:(i,n,e)=>listen(root.collection('meta').doc('pak-'+i),d=>n(d.data()||null,d.metadata.fromCache),e),
+    paks:async()=>(await root.collection('meta').where('pak','==',1).get()).docs.map(d=>[d.id.slice(4),d.data()]),
     vorlage:async()=>(await root.collection('meta').doc('vorlage').get()).data()?.t||'',
     kampSet:(i,d)=>root.collection('meta').doc('kampagnen').set({l:{[i]:d}},{merge:true})};
   /* Sicherung der offenen Kampagne: alle Dokumente aus meta (auch die Pakete). Die Schlüssel der privaten Notizen (nk-…) kommen nur mit dem
      Schlüssel der Spielleitung verschlüsselt in die Datei. g erkennt die Kampagne, ohne den Gruppencode zu verraten */
   if(dmk){const kg=async()=>b64(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('sicherung:'+code+':'+kz)))).slice(0,22),
-    alles=async()=>{const s=await rng(root.collection('meta')).get({source:'server'});return Object.fromEntries(s.docs.map(d=>[d.id.slice(kz.length),d.data()]).filter(([i])=>i!=='akt'&&i!=='zu'))},
+    alles=async()=>{const s=await rng(root.collection('meta')).get({source:'server'});return Object.fromEntries(s.docs.map(d=>[d.id.slice(kz.length),d.data()]).filter(([i])=>i!=='akt'&&i!=='zu'&&!i.startsWith('pak-')))},
     /* Firestore ordnet Felder um, für den Vergleich zählt die Reihenfolge nicht */
     fest=x=>Array.isArray(x)?'['+x.map(fest).join()+']':x&&typeof x==='object'?'{'+Object.keys(x).sort().map(k=>JSON.stringify(k)+':'+fest(x[k])).join()+'}':JSON.stringify(x),
     fehler=t=>Object.assign(new Error(t),{sicher:t});
