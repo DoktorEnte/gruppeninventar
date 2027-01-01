@@ -21,7 +21,7 @@ function wert(d,k){const A_=(a,m=99)=>[ABN[a],Math.min(m,ma(d,a)),moT(d,a),ma(d,
  if(k==='rk'){const r=raK(d),[rn,b,at,m]=RUE[r];n='Rüstungsklasse';v=0;T=r==='fest'?[['Eingetragener Gesamtwert',d.rk||10]]:[[rn,b,r==='magier'],...at.split(' ').filter(Boolean).map(a=>A_(a,a==='ges'?m:99))];if(d.sc)T.push([SCN(d.sc),+d.sc+1])}
  else if(k==='ini'){n='Initiative';T=[A_('ges')]}
  else if(k==='bew'){n='Bewegung';v=0;e='\u00a0m';T=[['Grundwert',d.bew||9]]}
- else if(k==='pw'){n='Passive Wahrnehmung';v=0;const w=wert(d,'f-wah');T=[['Grundwert',10],['Wahrnehmung',w.s,w.tz],...(w.v?[[VT(w.v)+' auf Wahrnehmung',5*w.v,vorL(d,'f-wah').some(x=>x.t)]]:[])]}
+ else if(k==='pw'){n='Passive Wahrnehmung';v=0;const w=wert(d,'f-wah');T=[['Grundwert',10],['Wahrnehmung',w.s-erM(d),w.tz],...(w.v?[[VT(w.v)+' auf Wahrnehmung',5*w.v,vorL(d,'f-wah').some(x=>x.t)]]:[])]}
  else if(k==='sg'){n='Zauber-SG';v=0;T=[['Grundwert',8],U(),A_(za)]}
  else if(k==='za'){n='Zauberangriff';T=[U(),A_(za)]}
  else if(k==='ueb'){n='Übungsbonus';T=[[`Stufe ${d.st||1}`,ueb(d)]]}
@@ -29,6 +29,7 @@ function wert(d,k){const A_=(a,m=99)=>[ABN[a],Math.min(m,ma(d,a)),moT(d,a),ma(d,
  else if(ABN[k]){n=ABN[k];v=0;T=[['Grundwert',d.ab?.[k]||10]]}
  else if(k[0]==='r'){const a=k.slice(2);n='Rettungswurf '+ABN[a];T=[A_(a),...UG(),...moL(d,'rwa').filter(x=>!x.v).map(x=>[x.n,+x.w,!!x.t,'gilt für alle Rettungswürfe'])]}
  else{const f=FK.find(x=>x[0]===k.slice(2));n=f[1];T=[A_(f[2]),...UG()]}
+ const er=erM(d);if(er){if(k==='bew')T.push(['Erschöpfung',-Math.min(.75*-er,d.bew||9)]);else if(k==='ini'||k==='za'||k[1]==='-')T.push(['Erschöpfung',er])}
  const s=T.reduce((s,x)=>s+x[1],0)+moS(d,k),fm=x=>(v?vk(x):kz(x))+e;return{n,T,s,fm,z:fm(s),v:vor(d,k),tz:T.some(x=>x[2])||moL(d,k).some(x=>x.t&&x.w),t:T.some(x=>x[2])||moT(d,k)||vorL(d,k).some(x=>x.t)}}
 const vtH=w=>w.v?`<em class="vt${w.v<0?' vn':''}">${VT(w.v)}</em>`:'';
 const UHR='<svg class="uhr" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7.500V12l3 2"/></svg>';

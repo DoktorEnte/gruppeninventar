@@ -13,6 +13,8 @@ const liL=(d,k)=>d.li?.[k]||liZ(k,d[k]);
 /* Volk am Namen erkannt, auch Unterarten wie Hochelf */
 const volkM=d=>{const s=slug(d.volk||'');if(!s)return[];const hat=k=>k==='drachenbluetig'?/drachenblu(e?)t/.test(s):new RegExp(`(^|-)${/^(elf|zwerg|gnom|halbling)$/.test(k)?'[a-z]*':''}${k}(-|$)`).test(s);
  for(const v of DAT?.v||[]){const u=v.u?.find(x=>s.includes(x.k));if(u||v.k.some(hat))return[...(u?u.m.map(x=>({...x,z:u.n})):[]),...v.m.map(x=>({...x,z:v.n}))]}return[]};
+/* 2024 bringt auch der Hintergrund etwas mit */
+const hgM=d=>(DAT?.h||[]).filter(x=>slug(x.n)===slug(d.hg||'')).map(x=>({...x,n:'Hintergrund: '+x.n,z:'Hintergrund'}));
 /* Erklärung zu einer Übung, einer Sprache oder einem Talent */
 const erkl=(k,n)=>{const s=slug(n);if(k==='mrk')return DAT?.t?.find(x=>slug(x.n)===s)?.t||'';if(k!=='uebg')return'';
  let r=s,l=(DAT?.g||[]).filter(x=>{const R=new RegExp(`(^|-)(${x.k})(?=-|$)`);if(!R.test(r))return false;r=r.replace(R,'');return true});const w=l.filter(x=>x.n!=='Handwerkszeug');if(w.length)l=w;
@@ -21,8 +23,8 @@ const liK=(k,x,i)=>{const key=`l:${k}:${i==null?'a':'e'}${slug(x.n)}`,o=open.has
  return`<article class="za"><button class="zn" data-a="open" data-i="${esc(key)}" aria-expanded="${o}"><span><b>${esc(x.n)}</b>${x.z?`<small>${esc(x.z)}</small>`:''}</span>${STI}</button>${o?`<div class="zt"><div class="rt">${t?blks(t):fremd()?'<p class="sub">Ohne Beschreibung</p>':''}</div>${i==null?'':`<button${t?'':' class="addl"'} data-a="led" data-x="${k}" data-i="${i}">${t?PEN+'Ändern':'Beschreibung hinzufügen'}</button>`}</div>`:''}</article>`};
 /* Stehen Sprachen schon einzeln da, wäre der allgemeine Eintrag „Sprachen“ des Volks doppelt */
 const SPR=/(^|-)(gemeinsprache|handelssprache|diebessprache|zwergisch|elfisch|gnomisch|halblingisch|orkisch|riesisch|goblinisch|drakonisch|celestisch|himmlisch|infernalisch|abyssisch|urtuemlich|sylvanisch|tiefensprache|unterirdisch|druidisch|sprachen?)(-|$)/;
-const liDa=(d,k)=>liL(d,k).length>0||k!=='nt'&&volkM(d).some(x=>(k==='uebg')===/sprache/i.test(x.n));
-const liH=(d,k)=>{if(!liDa(d,k))return'';const L=liL(d,k),eig=new Set(L.map(x=>slug(x.n))),V=k==='nt'?[]:volkM(d).filter(x=>(k==='uebg')===/sprache/i.test(x.n)&&!eig.has(slug(x.n))&&!(k==='uebg'&&L.some(y=>SPR.test(slug(y.n)))));
+const liDa=(d,k)=>liL(d,k).length>0||k!=='nt'&&[...volkM(d),...hgM(d)].some(x=>(k==='uebg')===/sprache/i.test(x.n));
+const liH=(d,k)=>{if(!liDa(d,k))return'';const L=liL(d,k),eig=new Set(L.map(x=>slug(x.n))),V=k==='nt'?[]:[...volkM(d),...hgM(d)].filter(x=>(k==='uebg')===/sprache/i.test(x.n)&&!eig.has(slug(x.n))&&!(k==='uebg'&&L.some(y=>SPR.test(slug(y.n)))));
  return`<section class="bag mk" data-l="${k}"><div class="kt"><h3>${LT[k][0]}</h3>${plu('led',LT[k][1],` data-x="${k}" data-i=""`)}</div>${L.map((x,i)=>k==='uebg'&&!(x.t||'').trim()&&ugT(x.n).length?'':liK(k,x,i)).join('')}${V.map(x=>liK(k,x)).join('')}</section>`};
 Object.assign(A,{
  led:d=>{const k=d.x,neu=d.i==='',x=neu?{}:liL(bog(),k)[+d.i];if(!x)return;const e=neu?'':erkl(k,x.n);

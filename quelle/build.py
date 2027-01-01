@@ -4,7 +4,7 @@ R=pathlib.Path(__file__).parent;s=(R/'index.html').read_text()
 def r(a,b):
     global s
     assert s.count(a)==1,(s.count(a),a[:100]); s=s.replace(a,b)
-r('/*HELD*/',(R/'held.js').read_text()+(R/'werte.js').read_text()+(R/'liste.js').read_text());r('/*WAFFE*/',(R/'waffe.js').read_text()+(R/'uebung.js').read_text());r('/*EIGEN*/',(R/'eigen.js').read_text());r('/*KAMPAGNE*/',(R/'kampagne.js').read_text());r('/*BILD*/',(R/'bild.js').read_text())
+r('/*HELD*/',(R/'held.js').read_text()+(R/'werte.js').read_text()+(R/'liste.js').read_text());r('/*WAFFE*/',(R/'waffe.js').read_text()+(R/'uebung.js').read_text());r('/*EIGEN*/',(R/'eigen.js').read_text());r('/*KAMPAGNE*/',(R/'kampagne.js').read_text()+(R/'regel.js').read_text());r('/*BILD*/',(R/'bild.js').read_text())
 for f in('symbole','notiz','mini','neu','tour','platz','sicher','klang','glanz','tablett','wuerfel'):r(f'/*{f.upper()}*/',(R/f'{f}.js').read_text())
 # Startseite: dasselbe Buch wie im App-Symbol, ohne roten Grund
 r('<!--BUCH-->',re.sub(r'<rect[^>]*/>','',(R/'icon.svg').read_text().strip()).replace('viewBox="0 0 180 180"','viewBox="12 14 156 146" aria-hidden="true"'))
@@ -39,9 +39,11 @@ const A={
  send1:async d=>{if(d.i!=='dm'&&dmOn()&&db?.schl&&!SL)await slHol();const url=GI.link(d.i),n=d.i==='dm'?'Spielleitung':nm(d.i);try{if(navigator.share)return void await navigator.share({title:'Abenteuerbuch',text:`Dein Abenteuerbuch: ${n}`,url})}catch(e){if(e.name==='AbortError')return}try{await navigator.clipboard.writeText(url);toast(`Link für ${n} kopiert`)}catch{toast(url)}},
 """)
 # Schriften liegen beim Projekt, das spart beim ersten Öffnen zwei fremde Server
-s,k=re.subn(r'<link href="https://fonts.googleapis[^>]*>',lambda m:'<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>'+''.join(f'<link rel="preload" href="schrift/{f}.woff2" as="font" type="font/woff2" crossorigin>' for f in('alegreya-sans-400','grenze-gotisch-600'))+'<style>'+''.join(f'@font-face{{font-family:"{n}";font-weight:{w};font-display:swap;src:url(schrift/{n.lower().replace(" ","-")}-{w}.woff2) format("woff2")}}' for n,w in(('Alegreya Sans',400),('Alegreya Sans',500),('Alegreya Sans',700),('Grenze Gotisch',600)))+'</style>',s);assert k==1
+# Schriften der anderen Designs: laden erst, wenn sie gebraucht werden. size-adjust gleicht die Breite an, damit alles in die Zeilen passt
+SCHR=(('Almendra',700,92),('Alegreya',400,95),('Alegreya',700,95),('IM Fell DW Pica',400,94),('Fondamento',400,92),('Overlock',400,97),('Overlock',700,97),('Cinzel',600,74),('Cabin',400,91),('Cabin',700,91))
+s,k=re.subn(r'<link href="https://fonts.googleapis[^>]*>',lambda m:'<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>'+''.join(f'<link rel="preload" href="schrift/{f}.woff2" as="font" type="font/woff2" crossorigin>' for f in('alegreya-sans-400','grenze-gotisch-600'))+'<style>'+''.join(f'@font-face{{font-family:"{n}";font-weight:{w};font-display:swap;src:url(schrift/{n.lower().replace(" ","-")}-{w}.woff2) format("woff2")}}' for n,w in(('Alegreya Sans',400),('Alegreya Sans',500),('Alegreya Sans',700),('Grenze Gotisch',600)))+''.join(f'@font-face{{font-family:"{n}";font-weight:{w};font-display:swap;size-adjust:{g}%;src:url(schrift/{n.lower().replace(" ","-")}-{w}.woff2) format("woff2")}}' for n,w,g in SCHR)+'</style><script>try{const c=localStorage.getItem("gi-opt");if(c){const e=document.createElement("style");e.id="opt";e.textContent=c;document.head.append(e)}}catch{}</script>',s);assert k==1
 s=re.sub(r'<link[^>]*fonts\.gstatic[^>]*>','',s)
-W=R.parent;ad=(R/'adapter.js').read_text();h=hashlib.sha256((s+ad+(W/'zauber.json').read_text()).encode()).hexdigest()[:12]
+W=R.parent;ad=(R/'adapter.js').read_text();h=hashlib.sha256((s+ad+(W/'zauber.json').read_text()+(W/'zauber-2024.json').read_text()).encode()).hexdigest()[:12]
 r('src="adapter.js"',f'src="adapter.js?v={h}"');r('<meta name="robots"',f'<meta name="fassung" content="{h}"><meta name="robots"')
 # Datum und Uhrzeit gehören zur Fassung: gleiche Fassung, gleicher Stand
 import datetime,zoneinfo

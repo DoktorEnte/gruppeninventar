@@ -27,7 +27,7 @@ function wuR(){const q=s=>wuD.querySelector(s),n=Object.keys(wP).length,e=wE,E=q
  for(const b of wuD.querySelectorAll('[data-w=v]')){b.disabled=!wVf();b.setAttribute('aria-pressed',+b.dataset.i===(wVf()?wV:0))}
  for(const b of wuD.querySelectorAll('[data-w=w]')){const z=wP[b.dataset.i]||0;b.setAttribute('aria-pressed',!!z);b.lastChild.textContent=z>1?z+'×':'';b.setAttribute('aria-label',`W${b.dataset.i}${z?`, ${z} gewählt`:''}`)}
  q('.wbo b').textContent=wB?wBo(wB).trim().replace(' ',''):'0';const L=q('[data-w=los]');L.disabled=!n;L.textContent=n?`${wF(wP)}${wBo(wB)} würfeln`:'Würfel wählen';
- q('.wli').innerHTML=wL.length>1||wL.length&&!e?wL.slice(e?1:0,e?4:3).map((w,i)=>`<button data-w="alt" data-i="${i+(e?1:0)}" aria-label="${wTxt(w)} noch einmal, zuletzt ${w.sum}"><span>${wTxt(w)}</span><b>${w.sum}</b></button>`).reverse().join(''):''}
+ q('.wli').innerHTML=wL.length>1||wL.length&&!e?wL.slice(e?1:0,e?4:3).map(w=>`<div><span>${wTxt(w)}</span><b>${w.sum}</b></div>`).reverse().join(''):''}
 const wRu=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 /* Ergebnis zeigen. Läuft noch etwas, springt es ans Ende */
 function wuDa(still){if(!wRo)return;wRo=false;clearTimeout(wT);KLANG.stumm();TAB.ende(wCa());wuR();const E=$('wer');E.classList.add('plopp');if(!still&&wTo&&(!wTab()||wE.z===1||wE.z===20))KLANG.ende(wE.z);$('wsag').textContent=`${wE.sum}, ${wTxt(wE)}`;if(wE.z===20)E.scrollIntoView({block:'nearest'})}
@@ -41,8 +41,7 @@ const WUA={zu:()=>wuD.close(),los:wuLos,los_:()=>{if(wRo)wuDa()},
  art:i=>{wOp=i.i||i;TAB.stil(wOp);try{localStorage.setItem('gi-wa',wOp)}catch{}wuR();if(!wTab())return;if(wE&&!TAB.liegt())TAB.wurf(wCa(),wKor(wE),()=>{},null,true);else TAB.neu(wCa())},
  ton:()=>{wTo=!wTo;try{localStorage.setItem('gi-wt',wTo?'1':'0')}catch{}wuR();if(wTo)KLANG.ende(0);else KLANG.stumm()},neu:()=>{clearTimeout(wT);TAB.leer(wCa());wP={20:1};wB=wV=0;wNeu=true;wE=null;wuR()},
  v:i=>{wV=+i;wuR()},b:i=>wBon(+i),
- w:i=>{if(wNeu){wP={};wNeu=false}wP[i]=Math.min(40,(wP[i]||0)+1);wuR()},
- alt:i=>{const w=wL[i];if(!w)return;wP={...w.P};wB=w.b;wV=w.v;wuLos()}};
+ w:i=>{if(wNeu){wP={};wNeu=false}wP[i]=Math.min(40,(wP[i]||0)+1);wuR()}};
 /* Gedrückt halten zählt beim Bonus weiter */
 let wH=0,wHn=0;const wHs=()=>{clearTimeout(wH);wH=0};
 wuD.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-w=b]');wHn=0;if(!b)return;const f=()=>{wHn++;wBon(+b.dataset.i);wH=setTimeout(f,90)};wH=setTimeout(f,420)});
