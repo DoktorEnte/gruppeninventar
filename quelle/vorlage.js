@@ -1,6 +1,8 @@
 /* Neuer Gegenstand nach einem vorhandenen: Aus dem Fenster „Neuer Gegenstand“ wählt man eine Grundlage, und alles ist ausgefüllt.
    Das neue Stück ist eigenständig und bekommt sein Bild unter eigenem Namen, damit es bleibt, wenn das Original geändert, versteckt oder gelöscht wird. */
 const voB=i=>`<button class="vo" data-a="vo">${i.vo?`<small>Übernommen von</small>${esc(i.vo)}`:'Vorhandenen als Grundlage nehmen'}</button>${i.vo?'<p class="sub">Ändere nur, was anders ist, oder leg ihn gleich so an.</p>':''}`;
+/* Am Handy öffnet sich die Tastatur nicht von selbst, sonst rutscht das Fenster zum Namen und der Knopf für die Grundlage ist weg */
+const voF=i=>{if(!i.vo&&!feT())$(i.name?'idesc':'iname').focus({preventScroll:true});else document.activeElement?.blur?.();dc.scrollTop=0};
 const voD=()=>({name:$('iname').value,type:$('itype').value,desc:$('idesc').value,kg:$('ikg').value,magic:$('imag').checked,att:$('iatt').checked,sy:$('isym')?.value,...wafP(),...($('iqty')?{qty:$('iqty').value}:{}),...($('prno')?{note:$('prno').value}:{})});
 const voAuf=(x,i,pic)=>{x.p?privE(x.h,'',i):newD(x.h,i);mode.pic=pic;mode.vo=i.vo};
 function voH(){const w=slug($('voq').value).split('-').filter(Boolean),l=all('items').filter(([,i])=>(!i.geh||dmOn())&&w.every(x=>slug(i.name+' '+TY[i.type]).includes(x))).sort((a,b)=>a[1].name.localeCompare(b[1].name,'de'));
