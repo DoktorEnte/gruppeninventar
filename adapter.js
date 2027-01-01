@@ -155,6 +155,28 @@ if(/^[A-Za-z0-9]{20,}$/.test(code)&&window.GI_CONFIG?.projectId){
     belegt:async()=>!!(await root.collection('meta').doc('kampagnen').get({source:'server'})).data()?.l?.haupt,
     vorlage:async()=>(await root.collection('meta').doc('vorlage').get()).data()?.t||'',
     kampSet:(i,d)=>root.collection('meta').doc('kampagnen').set({l:{[i]:d}},{merge:true})};
+  /* Sicherung der offenen Kampagne: alle Dokumente aus meta (auch die Pakete). Die Schlüssel der privaten Notizen (nk-…) kommen nur mit dem
+     Schlüssel der Spielleitung verschlüsselt in die Datei. g erkennt die Kampagne, ohne den Gruppencode zu verraten */
+  if(dmk){const kg=async()=>b64(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('sicherung:'+code+':'+kz)))).slice(0,22),
+    alles=async()=>{const s=await rng(root.collection('meta')).get({source:'server'});return Object.fromEntries(s.docs.map(d=>[d.id.slice(kz.length),d.data()]))},
+    /* Firestore ordnet Felder um, für den Vergleich zählt die Reihenfolge nicht */
+    fest=x=>Array.isArray(x)?'['+x.map(fest).join()+']':x&&typeof x==='object'?'{'+Object.keys(x).sort().map(k=>JSON.stringify(k)+':'+fest(x[k])).join()+'}':JSON.stringify(x),
+    fehler=t=>Object.assign(new Error(t),{sicher:t});
+    Object.assign(db,{
+      sichern:async()=>{const D=await alles();for(const i in D)if(i.startsWith('nk-'))D[i]={vs:await enc(D[i])};return{abenteuerbuch:1,g:await kg(),at:Date.now(),d:D}},
+      /* Was müsste sich ändern? ops: [[Kennung, Dokument oder null]], alt macht genau das rückgängig */
+      sicherPlan:async o=>{const gut=x=>x&&typeof x==='object'&&!Array.isArray(x);
+        if(o?.abenteuerbuch!==1||!gut(o.d)||!o.d['pk-da']||!Object.entries(o.d).every(([i,x])=>/^[^/~][^/]*$/.test(i)&&!/^\.\.?$|^__.*__$/.test(i)&&gut(x)))throw fehler('Diese Datei ist keine vollständige Sicherung aus dem Abenteuerbuch.');
+        if(o.g!==await kg())throw fehler('Diese Sicherung gehört zu einer anderen Kampagne. Öffne zuerst die richtige.');
+        const D={};for(const[i,x]of Object.entries(o.d))if(i.startsWith('nk-')){try{D[i]=await dec(x.vs)}catch{throw fehler('Die Sicherung passt nicht zu deinem Schlüssel als Spielleitung.')}}else D[i]=x;
+        const jetzt=await alles(),ops=[],nurNeu=i=>/^(p-|nk-)/.test(i)||i==='kampagnen';
+        for(const[i,x]of Object.entries(D))if(!(i in jetzt)||!nurNeu(i)&&fest(x)!==fest(jetzt[i]))ops.push([i,x]);
+        for(const i in jetzt)if(!(i in D)&&!nurNeu(i))ops.push([i,null]);
+        return{ops,jetzt,alt:ops.map(([i])=>[i,jetzt[i]||null])}},
+      /* In Häppchen, Bilder zuerst und Löschen zuletzt: Bricht es ab, fehlt nichts, und ein zweiter Versuch setzt es fort */
+      sicherSchreib:async(ops,f)=>{const r=([i,x])=>x?/^(bild|pb)-/.test(i)?0:1:2,l=[...ops].sort((a,b)=>r(a)-r(b));let b=fs.batch(),n=0,g=0,t=0;
+        const ab=async()=>{if(!n)return;await Promise.race([b.commit(),new Promise((_,x)=>setTimeout(()=>x(new Error('Zeit')),6e4))]);t+=n;f(t,l.length);b=fs.batch();n=g=0};
+        for(const[i,x]of l){const s=x?JSON.stringify(x).length:0;if(n>=400||g+s>4e6)await ab();x?b.set(meta.doc(i),x):b.delete(meta.doc(i));n++;g+=s}await ab()}})}
   /* Verwaltung der Plätze: Der Ort leitet sich aus dem Schlüssel der Spielleitung ab, nur der richtige ist in den Regeln freigegeben */
   if(dmk&&!kamp){const ort=crypto.subtle.digest('SHA-256',new TextEncoder().encode('verwaltung:'+dmk)).then(h=>fs.collection('verwaltung').doc([...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join('')).collection('plaetze'));
     Object.assign(db,{platze:(n,e)=>ort.then(o=>listen(o,s=>n(s.docs.map(d=>[d.id,d.data()]).sort((a,b)=>a[1].at-b[1].at)),e)),
