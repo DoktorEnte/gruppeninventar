@@ -182,7 +182,7 @@ function ukF(v){const k=$('bkl').value;v=ukG(k,v);const UL=DAT?.m[k]?.u||{},L=Ob
 const twR=d=>R24()?d.st||1:Math.max(1,Math.floor((d.st||1)/2));
 const rast=(p,d,k)=>{for(const x of plaetze(d))if(!k||d.kl==='hexenmeister')p.slu={...p.slu,[x.g]:0};for(const x of auto_(d))if(!k||x.s)p.aru={...p.aru,[x.k]:k&&x.s===2?Math.max(0,x.u-1):0};if(d.res)p.res=d.res.map(r=>!k||r.k?{...r,u:0}:r);if(d.ef)p.ef=efL(d).filter(x=>!efW(x,k));return p};
 Object.assign(A,{
- area:d=>{grp_(false);const gl=area===d.i;if(!gl)BL[area]=scrollY;area=d.i;if(!['held','zaub'].includes(area))hEd='';try{localStorage.setItem('gi-ar',area)}catch{}render();scrollTo(0,gl?0:BL[area]||0)},werd:()=>werD(),
+ area:d=>{grp_(false);const gl=area===d.i;if(!gl)BL[area]=rY();area=d.i;if(!['held','zaub'].includes(area))hEd='';try{localStorage.setItem('gi-ar',area)}catch{}render();rTo(0,gl?0:BL[area]||0)},werd:()=>werD(),
  hedit:()=>{hEd=fremd()?wer():'';render()},
  bt:d=>{bt=d.i;render()},zfr:()=>{zfr=!zfr;render()},zfk:()=>{zfk=!zfk;render()},
  hwahl:d=>{if(held!==d.i){hEd='';BL={}}held=d.i;if(holders().includes(d.i)){if(selT!=='all')selT=d.i;if(get('chars/'+sel)&&!isT(sel))sel=d.i}zk='';render()},

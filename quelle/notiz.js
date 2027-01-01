@@ -92,17 +92,17 @@ let nz=null;
 /* s = Karte, k = Griff, ohne = hier nicht, wenn = gerade erlaubt, leg = neue Reihenfolge übernehmen */
 const NZ=[{s:'.nk_[data-n]',k:'.nk_[data-n] h3',ohne:'.qb',wenn:()=>area==='not',leg:nLeg},{s:'.gr[data-n]',k:'.gr[data-n]',ohne:'.eye',wenn:()=>!alsS,leg:chLeg}];
 const nzAn=(e,x,y,o)=>{const t=e.target;if(!ready||dlg.open||!t.closest)return null;const z=NZ.find(z=>t.closest(z.k));if(!z||t.closest(z.ohne)||!z.wenn()||document.querySelectorAll(z.s).length<2)return null;return{z,el:t.closest(z.s),x,y,cx:x,cy:y,...o}};
-function nzHeb(){const d=nz;clearTimeout(d.t0);d.el.classList.remove('press');const v=d.el.getBoundingClientRect();d.griff=d.y-v.top;d.gx=d.x-v.left;document.body.classList.add('nzz');scrollBy(0,d.el.getBoundingClientRect().top-v.top);d.on=1;
- d.l=[...document.querySelectorAll(d.z.s)];d.von=d.zu=d.l.indexOf(d.el);d.m=d.l.map(e=>{const r=e.getBoundingClientRect();return[r.top+scrollY,r.height,r.left,r.width]});d.netz=d.m.some(m=>m[2]!==d.m[0][2]);d.h=d.m[1][0]-d.m[0][0]-d.m[0][1]+d.m[d.von][1];d.el.classList.add('hebt');$('toast').hidden=true;nzZieh();d.raf=requestAnimationFrame(nzAuto)}
-function nzZieh(){const d=nz,[t,h,li]=d.m[d.von],e=d.m.length-1,ob=Math.max(d.m[0][0]-20,Math.min(d.m[e][0]+d.m[e][1]-h+20,d.cy-d.griff+scrollY)),x=d.netz?d.cx-d.gx-li:0;d.el.style.transform=`translate(${x}px,${ob-t}px)`;
+function nzHeb(){const d=nz;clearTimeout(d.t0);d.el.classList.remove('press');const v=d.el.getBoundingClientRect();d.griff=d.y-v.top;d.gx=d.x-v.left;document.body.classList.add('nzz');rBy(0,d.el.getBoundingClientRect().top-v.top);d.on=1;
+ d.l=[...document.querySelectorAll(d.z.s)];d.von=d.zu=d.l.indexOf(d.el);d.m=d.l.map(e=>{const r=e.getBoundingClientRect();return[r.top+rY(),r.height,r.left,r.width]});d.netz=d.m.some(m=>m[2]!==d.m[0][2]);d.h=d.m[1][0]-d.m[0][0]-d.m[0][1]+d.m[d.von][1];d.el.classList.add('hebt');$('toast').hidden=true;nzZieh();d.raf=requestAnimationFrame(nzAuto)}
+function nzZieh(){const d=nz,[t,h,li]=d.m[d.von],e=d.m.length-1,ob=Math.max(d.m[0][0]-20,Math.min(d.m[e][0]+d.m[e][1]-h+20,d.cy-d.griff+rY())),x=d.netz?d.cx-d.gx-li:0;d.el.style.transform=`translate(${x}px,${ob-t}px)`;
  let z=d.von;if(d.netz){let b=1e9;d.m.forEach((m,j)=>{const w=Math.hypot(m[0]-ob,m[2]-li-x);if(w<b){b=w;z=j}})}else d.m.forEach(([a,b],j)=>{const m=a+b/2;if(j>d.von&&ob+h>m)z=Math.max(z,j);if(j<d.von&&ob<m)z=Math.min(z,j)});if(z===d.zu)return;d.zu=z;
  d.l.forEach((x,j)=>{if(j===d.von)return;const r=j>d.von&&j<=z?-1:j<d.von&&j>=z?1:0;x.style.transform=!r?'':d.netz?`translate(${d.m[j+r][2]-d.m[j][2]}px,${d.m[j+r][0]-d.m[j][0]}px)`:`translateY(${r*d.h}px)`})}
 function nzAuto(n){const d=nz;if(!d?.on)return;const dt=Math.min(50,n-(d.tl||n)),u=$('fuss').getBoundingClientRect().top,o=70,y=d.cy;d.tl=n;const s=y<o?-(o-y)/o:y>u-o?Math.min(1,(y-u+o)/o):0;
- if(s){d.sy=(d.sy||0)+s*600*dt/1000;const k=Math.trunc(d.sy);if(k){d.sy-=k;scrollBy(0,k);nzZieh()}}d.raf=requestAnimationFrame(nzAuto)}
+ if(s){d.sy=(d.sy||0)+s*600*dt/1000;const k=Math.trunc(d.sy);if(k){d.sy-=k;rBy(0,k);nzZieh()}}d.raf=requestAnimationFrame(nzAuto)}
 function nzEnde(ab){const d=nz;nz=null;if(!d)return;clearTimeout(d.t0);cancelAnimationFrame(d.raf);d.el.classList.remove('press');if(!d.on)return;quiet=0;noClick=true;setTimeout(()=>noClick=false,80);
  const y=d.el.getBoundingClientRect().top;document.body.classList.remove('nzz');d.el.classList.remove('hebt');for(const e of d.l)e.style.transform='';const i=d.el.dataset.n;
  if(ab||d.von===d.zu)render();else{const ids=d.l.map(e=>e.dataset.n);ids.splice(d.zu,0,ids.splice(d.von,1)[0]);d.z.leg(ids,i)}
- const e=document.querySelector(`${d.z.s.slice(0,-1)}="${CSS.escape(i)}"]`);if(e)scrollBy(0,e.getBoundingClientRect().top-y)}
+ const e=document.querySelector(`${d.z.s.slice(0,-1)}="${CSS.escape(i)}"]`);if(e)rBy(0,e.getBoundingClientRect().top-y)}
 document.addEventListener('touchstart',e=>{if(e.touches.length>1)return nzEnde(true);nzEnde(true);const t=e.touches[0],d=nzAn(e,t.clientX,t.clientY,{touch:1});if(!d)return;nz=d;d.el.classList.add('press');d.t0=setTimeout(()=>{if(nz===d)nzHeb()},HOLD)},{passive:true});
 document.addEventListener('touchmove',e=>{if(!nz?.touch)return;const t=e.touches[0];if(!nz.on){if(Math.hypot(t.clientX-nz.x,t.clientY-nz.y)>9)nzEnde(true);return}if(e.cancelable)e.preventDefault();nz.cx=t.clientX;nz.cy=t.clientY;nzZieh()},{passive:false});
 document.addEventListener('touchend',e=>{if(!nz?.touch)return;if(nz.on&&e.cancelable)e.preventDefault();nzEnde()},{passive:false});
@@ -125,7 +125,7 @@ function nEdit(i){const a=nv,alt=i?nGet(a,i):null;if(i&&!alt)return;const m={k:'
 const nMark=(i,p)=>{NO.set(i,{...NO.get(i),...p});render();db.notizMark(i,p).catch(nF)};
 const nSet=(a,i,d)=>(a==='m'?db.privatSet(me,i,d):db.notizSet(i,d)).catch(nF);
 Object.assign(A,{
- nv:d=>{nv=d.i;try{localStorage.setItem('gi-nv',nv)}catch{}render();scrollTo(0,0)},
+ nv:d=>{nv=d.i;try{localStorage.setItem('gi-nv',nv)}catch{}render();rTo(0,0)},
  nsu:()=>{nsOn=!nsOn;$('nq').value='';render();if(nsOn)$('nq').focus()},
  nans:()=>npAns(),
  nps:d=>{if(d.i!==nps)nps=d.i;else if(nps==='s')npAuf=!npAuf;else npZ=!npZ;npMerk();render();npAns()},

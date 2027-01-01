@@ -13,6 +13,8 @@
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%;overscroll-behavior-y:none}html:has(dialog[open]){overflow:hidden}
+/* iPhone und iPad als App: body rollt statt der ganzen Seite. So federt nur der Inhalt, feste Leisten bleiben stehen. Oben rot, unten Seitenfarbe, falls der Inhalt beim Federn abhebt */
+html.rol{overflow:hidden;height:100%;background:linear-gradient(var(--red) 50%,var(--bg) 50%)}html.rol body{height:100dvh;overflow:hidden auto;background:none}html.rol:has(dialog[open]) body{overflow:hidden}html.rol main{background:var(--bg);min-height:50dvh}
 button,label,.it{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 var(--ft);overflow-x:clip}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -333,6 +335,10 @@ html[data-o=see] h1,html[data-o=see] h2,html[data-o=see] h3,html[data-o=wald] h1
 <div id="toast" role="status" hidden></div>
 <script>
 {
+/* Was rollt: normal das Fenster, auf iPhone und iPad als App (Startbildschirm oder eingebettet) body. Im Safari-Fenster bleibt es beim Fenster, sonst klappt die Adressleiste nicht mehr ein */
+const ROL=(/iP(hone|ad|od)/.test(navigator.userAgent)||/^Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1)&&(navigator.standalone||matchMedia('(display-mode:standalone)').matches||self!==top)?document.body:null;
+if(ROL)document.documentElement.classList.add('rol');
+const rY=()=>ROL?ROL.scrollTop:window.scrollY,rTo=(...a)=>(ROL||window).scrollTo(...a),rBy=(...a)=>(ROL||window).scrollBy(...a);
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const TY={waffe:'Waffe',ruestung:'Rüstung',trank:'Trank',rolle:'Schriftrolle',magie:'Magischer Gegenstand',werkzeug:'Werkzeug',ausruestung:'Ausrüstung',schatz:'Schatz',verbrauch:'Verbrauchsgegenstand',sonst:'Krimskrams'};
@@ -567,16 +573,6 @@ $('kq').addEventListener('input',sift);$('kq').addEventListener('keydown',e=>{if
    geht der Klick verloren. Darum wartet das Neuzeichnen, solange ein Finger aufliegt und kurz danach. */
 let raf=0,down=false,quiet=0,wait=0;
 function draw(){if(raf||wait)return;const ms=down?120:quiet-Date.now();if(ms>0){wait=setTimeout(()=>{wait=0;draw()},ms);return}raf=requestAnimationFrame(()=>{raf=0;if(down||Date.now()<quiet)draw();else render()})}
-/* Am Seitenende federt nur der Inhalt, Kopfleiste und untere Leiste bleiben stehen. Das Federn des Geräts würde alles mitnehmen und ist darum aus (overscroll-behavior).
-   Zwei Fälle: mit dem Finger über das Ende hinaus ziehen, oder mit Schwung unten ankommen. */
-{const M=document.querySelector('main'),W=document.documentElement,max=()=>W.scrollHeight-innerHeight,ende=()=>scrollY>=max()-2,ruhig=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;let f=null,zug=0,an=null,ab=0,ly=0,lt=0,v=0;
- const los=()=>{if(!zug)return;const z=zug;zug=0;M.style.transform='';an=M.animate([{transform:`translateY(${-z}px)`},{transform:'none'}],{duration:420,easing:'cubic-bezier(.2,.9,.3,1)'})};
- document.addEventListener('touchstart',e=>{los();f=null;ab=0;if(e.touches.length>1||ruhig()||!e.target.closest?.('main')||document.querySelector('dialog[open]')||e.target.closest('canvas,input,textarea'))return;const t=e.touches[0];f={x:t.clientX,y:t.clientY,b:null}},{passive:true});
- document.addEventListener('touchmove',e=>{if(!f)return;if(e.touches.length>1||drag?.on||nz?.on){f=null;return los()}if(!ende()){f.b=null;return los()}const t=e.touches[0];if(f.b===null){if(Math.abs(t.clientX-f.x)>Math.abs(t.clientY-f.y))return;f.b=t.clientY}
-  const p=f.b-t.clientY;if(p<=0){f.b=t.clientY;if(zug){zug=0;M.style.transform=''}return}const h=max()<60?22:130;an?.cancel();zug=h*(1-1/(p*.45/h+1));M.style.transform=`translateY(${-zug}px)`},{passive:true});
- for(const x of['touchend','touchcancel'])document.addEventListener(x,()=>{if(f)ab=Date.now();f=null;los()},{passive:true});
- addEventListener('scroll',()=>{const t=performance.now(),d=scrollY-ly;v=t-lt<80&&t>lt?d/(t-lt):0;ly=scrollY;lt=t;if(d<=0||f||!ab||Date.now()-ab>4000||v<.25||max()<60||!ende())return;ab=0;
-  const z=Math.min(26,6+v*9);an?.cancel();an=M.animate([{transform:'none',easing:'cubic-bezier(.1,.7,.4,1)'},{transform:`translateY(${-z}px)`,offset:.3,easing:'cubic-bezier(.4,0,.3,1)'},{transform:'none'}],{duration:460})},{passive:true})}
 document.addEventListener('touchstart',()=>{down=true},{passive:true,capture:true});
 for(const x of['touchend','touchcancel'])document.addEventListener(x,e=>{if(!e.touches.length){down=false;quiet=Date.now()+400}},{passive:true,capture:true});
 document.addEventListener('click',e=>{if(!e.isTrusted)return;down=false;quiet=0;clearTimeout(wait);if(wait){wait=0;queueMicrotask(draw)}},true);
@@ -691,7 +687,7 @@ const A={
  open:d=>{const zu=open.has(d.i);zu?open.delete(d.i):open.add(d.i);render();if(zu)return;
   /* Aufgeklapptes unter der unteren Leiste hervorholen, die Überschrift bleibt dabei sichtbar */
   const b=[...document.querySelectorAll('main [aria-expanded=true]')].find(x=>x.dataset.i===d.i),e=b?.closest('.prz,.pri,.it,.kom,.za,section,article');if(!e)return;
-  const r=e.getBoundingClientRect(),n=document.querySelector('nav'),o=(n.hidden?0:(n.querySelector('.tc')||n).offsetHeight)+8,y=Math.min(r.bottom-$('fuss').getBoundingClientRect().top+8,r.top-o);if(y>4)scrollBy({top:y,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})},
+  const r=e.getBoundingClientRect(),n=document.querySelector('nav'),o=(n.hidden?0:(n.querySelector('.tc')||n).offsetHeight)+8,y=Math.min(r.bottom-$('fuss').getBoundingClientRect().top+8,r.top-o);if(y>4)rBy({top:y,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})},
  tune:d=>{const v=get('inv/'+d.i);if(!v)return;const c=cat(v.item,v),on=!v.tuned,n=tunedN(v.h)+(on?1:-1);act(on?`${nm(v.h)} ist auf ${c.name} eingestimmt${n>3?`. Das sind ${n}, üblich sind höchstens 3.`:''}`:`Nicht mehr auf ${c.name} eingestimmt`,[['inv/'+d.i,{...v,tuned:on}]])},
  ask:d=>askD(d.i,mode.h,$('q').value),
  no:()=>{const{to,q}=mode;q===undefined?dlg.close():addD(to,q)},
@@ -708,7 +704,7 @@ const A={
  trs:()=>{const h=mode.h||'truhe-'+uid(),name=$('trn').value.trim(),player=$('tro').value.trim(),o=mode.h?mode.h==='truhe'?get('chars/truhe')||{at:0,coins:{}}:get('chars/'+h):{at:Date.now(),coins:{},color:(f=>f.length?f[0]:truhen().length%8)([...COL.keys()].filter(i=>!truhen().some(t=>t!=='truhe'&&holder(t).color===i)))};if(!o)return dlg.close();if(!name)return toast('Gib der Truhe einen Namen.');const neu=!mode.h;dlg.close();act(neu?`${name} angelegt`:`${name} gespeichert`,[['chars/'+h,{...o,name,player}]])},
  trf:()=>{const h=mode.h,c=get('chars/'+h),n=bag(h).length,m=COIN.some(([k])=>c?.coins?.[k]);if(!c||h==='truhe')return dlg.close();show(`${c.name} löschen?`,`<p>Die Truhe verschwindet bei allen.${n||m?` ${[n&&(n===1?'Der Gegenstand':`Die ${n} Gegenstände`),m&&(n?'die Münzen':'Die Münzen')].filter(Boolean).join(' und ')} ${n===1&&!m?'kommt':'kommen'} ${inT('truhe',1)}, es geht nichts verloren.`:' Sie ist leer.'}</p><div class="row"><button class="go" data-a="close">Behalten</button><button class="bad" data-a="trx">Ja, löschen</button></div>`,{k:'trx',h})},
  trx:()=>{const h=mode.h,c=get('chars/'+h);if(mode.k!=='trx'||!c||h==='truhe')return dlg.close();const u=umT(h,c);dlg.close();if(u.length&&hid.has('truhe'))zeig('truhe',true);act(`${c.name} gelöscht`,[...u,['chars/'+h,null]])},
- auto:d=>{const on=!packs(d.h);act(on?'Neues kommt jetzt direkt in den Beutel':'Neues bleibt jetzt außerhalb vom Beutel',[['chars/'+d.h,{...holder(d.h),auto:on}]])},ans:()=>ansD(),dst:d=>{kurz=d.i==='kurz';miniM(d.i==='mini');try{localStorage.setItem('gi-kurz',kurz?'1':'0')}catch{}render();ansD()},sort:d=>{sort=d.i;try{localStorage.setItem('gi-sort',sort)}catch{}render();if(mode?.k==='ans')ansD()},hinw:()=>{hinw=!hinw;try{localStorage.setItem('gi-hinw',hinw?'1':'0')}catch{}render()},unt:d=>{grpU=!!d.i;render();scrollTo(0,0)},rgm:d=>{if(rgM===d.i)return;rgM=d.i;try{localStorage.setItem('gi-rgm',rgM)}catch{}render()},rsu:()=>{rsOn=!rsOn;$('rq').value='';render();if(rsOn)$('rq').focus()},prot:()=>{grp_(false);if(area!=='inv')A.area({i:'inv'});A.tab({h:'log'})},tas:()=>{if(sel==='kom'||sel==='log')A.tab({h:selT})},kfr:d=>{kkf=d.i==='2';kfrei=d.i==='1';try{localStorage.setItem('gi-frei',kfrei?'1':'')}catch{}render();if(mode?.k==='ans')ansD()},tab:d=>{grp_(false);sel=d.h;if(get('chars/'+sel)&&!isT(sel)&&held!==sel){held=sel;hEd='';BL={}}logS=0;render();scrollTo(0,0)},add:d=>addD(d.h),char:d=>charD(d.h),coins:d=>coinD(d.h),item:d=>itemD(d.i),
+ auto:d=>{const on=!packs(d.h);act(on?'Neues kommt jetzt direkt in den Beutel':'Neues bleibt jetzt außerhalb vom Beutel',[['chars/'+d.h,{...holder(d.h),auto:on}]])},ans:()=>ansD(),dst:d=>{kurz=d.i==='kurz';miniM(d.i==='mini');try{localStorage.setItem('gi-kurz',kurz?'1':'0')}catch{}render();ansD()},sort:d=>{sort=d.i;try{localStorage.setItem('gi-sort',sort)}catch{}render();if(mode?.k==='ans')ansD()},hinw:()=>{hinw=!hinw;try{localStorage.setItem('gi-hinw',hinw?'1':'0')}catch{}render()},unt:d=>{grpU=!!d.i;render();rTo(0,0)},rgm:d=>{if(rgM===d.i)return;rgM=d.i;try{localStorage.setItem('gi-rgm',rgM)}catch{}render()},rsu:()=>{rsOn=!rsOn;$('rq').value='';render();if(rsOn)$('rq').focus()},prot:()=>{grp_(false);if(area!=='inv')A.area({i:'inv'});A.tab({h:'log'})},tas:()=>{if(sel==='kom'||sel==='log')A.tab({h:selT})},kfr:d=>{kkf=d.i==='2';kfrei=d.i==='1';try{localStorage.setItem('gi-frei',kfrei?'1':'')}catch{}render();if(mode?.k==='ans')ansD()},tab:d=>{grp_(false);sel=d.h;if(get('chars/'+sel)&&!isT(sel)&&held!==sel){held=sel;hEd='';BL={}}logS=0;render();rTo(0,0)},add:d=>addD(d.h),char:d=>charD(d.h),coins:d=>coinD(d.h),item:d=>itemD(d.i),
  plus:d=>step(d.i,1),minus:d=>step(d.i,-1),
  done:d=>{const c=holder(d.h),on=c.done===S();act(on?'Häkchen entfernt':`${c.name} ist auf dem neuesten Stand`,[['chars/'+d.h,{...c,done:on?0:S()}]])},
  pick:d=>{if(give(mode.h,{...cat(d.i),id:d.i},1)){const y=$('hits').scrollTop;hits();$('hits').scrollTop=y}},
@@ -751,9 +747,9 @@ function book(id){const v=get('inv/'+id),d=Math.max(-(v?.qty||0),pend.get(id)||0
 let noClick=false;
 document.addEventListener('click',e=>{if(noClick)return;const b=e.target.closest('[data-a]');if(!b||!A[b.dataset.a])return;if(!ready&&!HUBA.has(b.dataset.a)&&!(vorab&&!dead&&SCHAU.has(b.dataset.a)))return toast(vorab&&!dead?'Einen Moment, die Verbindung wird noch aufgebaut.':'Der Speicher ist gerade nicht erreichbar.');A[b.dataset.a](b.dataset)});
 /* Offen füllt das Menü die ganze Seite, darunter kommt nichts mehr. Beim Schließen geht es an derselben Stelle weiter */
-let grpY=0;const grp_=on=>{if(grpU){grpU=false;if(!on)queueMicrotask(draw)}const w=!$('grp').hidden;if(on&&!w)grpY=scrollY;$('grp').hidden=!on;$('gbtn').setAttribute('aria-expanded',on);document.body.classList.toggle('mof',on);if(on!==w)scrollTo(0,on?0:grpY)};
+let grpY=0;const grp_=on=>{if(grpU){grpU=false;if(!on)queueMicrotask(draw)}const w=!$('grp').hidden;if(on&&!w)grpY=rY();$('grp').hidden=!on;$('gbtn').setAttribute('aria-expanded',on);document.body.classList.toggle('mof',on);if(on!==w)rTo(0,on?0:grpY)};
 $('gbtn').onclick=()=>{if(ready)grp_($('grp').hidden)};
-const setMe=v=>{BL={};me=v;held='';hEd='';if(hid.has(me))setHid(me,false);try{localStorage.setItem(LS('gi-me'),me)}catch{}sel=me&&me!=='dm'?me:'all';grp_(false);render();hMerk();scrollTo(0,0)};
+const setMe=v=>{BL={};me=v;held='';hEd='';if(hid.has(me))setHid(me,false);try{localStorage.setItem(LS('gi-me'),me)}catch{}sel=me&&me!=='dm'?me:'all';grp_(false);render();hMerk();rTo(0,0)};
 /* Ohne persönlichen Link weiß die App nicht, wer davor sitzt, und fragt einmal */
 const werD=()=>show('Wer bist du?',`<p>Dann öffnet sich gleich deine Tasche. </p><div class="wer">${chars().filter(([i])=>!ZU[i]).map(([i,c])=>`<button data-a="ich" data-i="${esc(i)}">${crest(i,c)}<b>${esc(c.name)}</b></button>`).join('')}${dmOk()?'<button data-a="ich" data-i="dm"><b>Spielleitung</b></button>':''}</div>${dmOk()?'':'<p class="sub">Leitest du die Runde? Dann öffne deinen Link als Spielleitung.</p>'}`,{k:'wer'});
 $('main').addEventListener('change',e=>{if(e.target.id==='ls'){logS=+e.target.value;render()}});
@@ -781,7 +777,7 @@ const WAITS=500,EDGE=48;
 function auto(now){if(!drag?.on)return;const top=drag.nav().bottom,bot=$('dock').getBoundingClientRect().top,y=drag.cy,dt=Math.min(50,now-(drag.tl||now));drag.tl=now;
  const z=drag.k||!drag.far||drag.t?.dataset.drop.startsWith('_in:')?0:y>top&&y<top+EDGE?-(top+EDGE-y)/EDGE:y<bot&&y>bot-EDGE?(y-bot+EDGE)/EDGE:0;
  if(Math.sign(z)!==drag.zs){drag.zs=Math.sign(z);drag.zt=now;drag.sy=0}
- const on=now-drag.zt-WAITS;if(z&&on>0){drag.sy+=z*Math.min(1,on/900)*520*dt/1000;const n=Math.trunc(drag.sy);if(n){drag.sy-=n;scrollBy(0,n);aim()}}
+ const on=now-drag.zt-WAITS;if(z&&on>0){drag.sy+=z*Math.min(1,on/900)*520*dt/1000;const n=Math.trunc(drag.sy);if(n){drag.sy-=n;rBy(0,n);aim()}}
  drag.raf=requestAnimationFrame(auto)}
 function stop(){const d=drag;drag=null;if(!d)return null;clearTimeout(d.t0);cancelAnimationFrame(d.raf);d.row.classList.remove('press','lift');$('ghost')?.remove();$('dock').hidden=true;document.body.classList.remove('drag');d.t?.classList.remove('over');if(d.on)quiet=0;draw();return d}
 function finish(){const d=stop();if(!d?.on)return;noClick=true;setTimeout(()=>noClick=false,80);if(!d.t)return;
