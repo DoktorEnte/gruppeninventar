@@ -12,7 +12,15 @@ const liE=(k,l)=>{const i=l.findIndex(z=>z.trim()),n=l[i].trim();return n.length
 const liL=(d,k)=>d.li?.[k]||liZ(k,d[k]);
 /* Volk am Namen erkannt, auch Unterarten wie Hochelf */
 const volkM=d=>{const s=slug(d.volk||'');if(!s)return[];const hat=k=>k==='drachenbluetig'?/drachenblu(e?)t/.test(s):new RegExp(`(^|-)${/^(elf|zwerg|gnom|halbling)$/.test(k)?'[a-z]*':''}${k}(-|$)`).test(s);
- for(const v of DAT?.v||[]){const u=v.u?.find(x=>s.includes(x.k));if(u||v.k.some(hat))return[...(u?u.m.map(x=>({...x,z:u.n})):[]),...v.m.map(x=>({...x,z:v.n}))]}return[]};
+ for(const v of DAT?.v||[]){const u=v.u?.find(x=>[].concat(x.k).some(k=>s.includes(k)));if(u||v.k.some(hat))return[...(u?u.m.map(x=>({...x,z:u.n})):[]),...v.m.filter(x=>!u?.x?.includes(x.n)).map(x=>({...x,z:v.n}))]}return[]};
+/* Was ein Volk an Attributen und Bewegung mitbringt (Regeln 2014, SRD 5.1). Unterarten aus Paketen bringen ab und bew selbst mit */
+const VAB={Drachenblütiger:'Stärke +2, Charisma +1',Elf:'Geschicklichkeit +2',Hochelf:'Geschicklichkeit +2, Intelligenz +1',Gnom:'Intelligenz +2',Felsengnom:'Intelligenz +2, Konstitution +1',Halbelf:'Charisma +2, zwei andere Attribute je +1',Halbling:'Geschicklichkeit +2','Leichtfuß-Halbling':'Geschicklichkeit +2, Charisma +1',Halbork:'Stärke +2, Konstitution +1',Mensch:'alle Attribute +1',Tiefling:'Charisma +2, Intelligenz +1',Zwerg:'Konstitution +2',Hügelzwerg:'Konstitution +2, Weisheit +1'};
+const volkL=()=>(DAT?.v||[]).slice().sort((a,b)=>a.n.localeCompare(b.n,'de')).flatMap(v=>{const t=v.m.find(x=>x.n==='Bewegungsrate')?.t||'',b=+(t.match(/(\d+(?:,\d+)?) Meter/)?.[1]||'9').replace(',','.');return[v,...(v.u||[])].map(u=>({n:u.n,pk:u.pk,bew:u.bew||b,ab:R24()?'':u.ab||VAB[u.n]||''}))});
+/* Auswahl des Volks im Fenster „Charakter ändern“, aufgebaut wie die Auswahl der Unterklasse */
+function volkF(v,neu){const A_=volkL(),L=A_.filter(x=>!x.pk||pkO(x.pk)||x.n===v),frei=v&&!L.some(x=>x.n===v),opt=l=>l.map(x=>`<option${x.n===v?' selected':''}>${esc(x.n)}</option>`).join('');let auto=kz(9);
+ $('bvo_').innerHTML=`<label class="f">${R24()?'Spezies':'Volk'}<select id="bvs"><option value="">Noch keins</option>${opt(L.filter(x=>!x.pk))}${Object.keys(PAK).map(i=>{const l=L.filter(x=>x.pk===i);return l.length?`<optgroup label="${esc(pkN(i))}">${opt(l)}</optgroup>`:''}).join('')}<option value="-"${frei?' selected':''}>Anderes, selbst eintragen</option></select></label>${tf('bvolk','Name',frei?v:'')}<p class="sub" id="bvh"></p>`;
+ const f=()=>{const w=$('bvs').value,x=L.find(y=>y.n===w),h=$('bvh');$('bvolk').parentElement.hidden=w!=='-';h.hidden=!x||!neu&&w===v;if(x&&!h.hidden)h.textContent=`Bringt ${[x.ab,`${kz(x.bew)}\u00a0m Bewegung`].filter(Boolean).join(' und ')} mit. ${neu?x.ab?'Trag die Attribute schon mit diesen Boni ein.':'':'Werte, die schon auf dem Bogen stehen, ändern sich dadurch nicht.'}`;
+  const b=$('bbew');if(neu&&b&&x&&(!b.value||b.value===auto))b.value=auto=kz(x.bew)};f();$('bvs').onchange=f}
 /* 2024 bringt auch der Hintergrund etwas mit */
 const hgM=d=>(DAT?.h||[]).filter(x=>slug(x.n)===slug(d.hg||'')).map(x=>({...x,n:'Hintergrund: '+x.n,z:'Hintergrund'}));
 /* Erklärung zu einer Übung, einer Sprache oder einem Talent */
