@@ -5,13 +5,13 @@ const TOUR=[
  ['inv','.bag .addl','Etwas gefunden?','Tippe auf „Hinzufügen“ und such den Gegenstand. Gibt es ihn noch nicht, legst du ihn dort neu an.'],
  ['inv','.bag .it','Ansehen und weitergeben','Antippen zeigt, was der Gegenstand kann. Gedrückt halten und ziehen gibt ihn an andere weiter.'],
  ['inv','#ber [data-h=kom]','Alle Gegenstände','Hier steht alles, was es in eurer Welt gibt. Im Ordner „Geheim“ bereitest du Dinge vor, die noch niemand sehen soll.','dm'],
- ['held','#fuss [data-i=held]','Charakter','Oben stehen die Werte für den Kampf, darunter dein Stand: Trefferpunkte, Zustände, Zauberplätze. Er bleibt bis zur nächsten Session gespeichert. „Lange Rast“ füllt alles auf. Oben kannst du dir auch die Bögen der anderen ansehen.','sp'],
+ ['held','#fuss [data-i=held]','Charakter','Oben stehen die Werte für den Kampf, darunter dein Stand: Trefferpunkte, Zustände, Zauberplätze. Tippst du auf einen Punkt, ist er verbraucht oder wieder da. Der Stand bleibt bis zur nächsten Session gespeichert. „Lange Rast“ füllt alles auf. Oben kannst du dir auch die Bögen der anderen ansehen.','sp'],
  ['held','#fuss [data-i=held]','Charakter','Oben wählst du, wessen Bogen du siehst. Hier stehen Kampfwerte, Trefferpunkte und Zauberplätze. Zum Ändern tippst du erst auf „Bearbeiten“.','dm'],
  ['zaub','#fuss [data-i=zaub]','Zauber','Unter „Alle“ sammelst du deine Zauber mit dem Plus. Wer Zauber vorbereitet, hakt sie danach in der eigenen Liste an. „Wirken“ zieht den Zauberplatz gleich ab.'],
  ['not','#fuss [data-i=not]','Notizen','Haltet fest, was passiert ist und wen ihr getroffen habt. Unter „Privat“ liest nur du mit.'],
  ['reg','#fuss [data-i=reg]','Regeln','Eure Hausregeln zum Nachlesen.'],
- ['inv','#gbtn','Menü','Tippe hier auf deinen Charakter, um Name oder Bild zu ändern. Auch diese Führung findest du hier wieder.','sp'],
- ['inv','#gbtn','Menü','Hier legst du neue Charaktere an und verschickst die Links an deine Spieler. Auch diese Führung findest du hier wieder.','dm']];
+ ['inv','#gbtn','Menü','Unter „Charaktere und Truhen“ änderst du Name und Bild deines Charakters. Auch diese Führung findest du hier wieder.','sp'],
+ ['inv','#gbtn','Menü','Unter „Charaktere und Truhen“ legst du neue Charaktere an, und hier verschickst die Links an deine Spieler. Auch diese Führung findest du hier wieder.','dm']];
 /* Allererster Schritt im Handy-Browser: das Buch als Symbol ablegen. Auf dem iPhone hat das Symbol einen eigenen Speicher,
    dort beginnt die Führung also von vorn, dann ohne diesen Schritt. */
 const tIos=/iPhone|iPad|iPod/.test(navigator.userAgent)||/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1,tAnd=/Android/.test(navigator.userAgent),
