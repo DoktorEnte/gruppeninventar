@@ -4,8 +4,8 @@ R=pathlib.Path(__file__).parent;s=(R/'index.html').read_text()
 def r(a,b):
     global s
     assert s.count(a)==1,(s.count(a),a[:100]); s=s.replace(a,b)
-r('/*HELD*/',(R/'held.js').read_text()+(R/'werte.js').read_text()+(R/'liste.js').read_text());r('/*WAFFE*/',(R/'waffe.js').read_text()+(R/'uebung.js').read_text());r('/*EIGEN*/',(R/'eigen.js').read_text());r('/*KAMPAGNE*/',(R/'kampagne.js').read_text()+(R/'regel.js').read_text()+(R/'paket.js').read_text());r('/*BILD*/',(R/'bild.js').read_text())
-for f in('symbole','notiz','mini','neu','tour','platz','sicher','klang','glanz','tablett','wuerfel'):r(f'/*{f.upper()}*/',(R/f'{f}.js').read_text())
+r('/*HELD*/',(R/'held.js').read_text()+(R/'werte.js').read_text()+(R/'liste.js').read_text());r('/*WAFFE*/',(R/'waffe.js').read_text()+(R/'karte.js').read_text()+(R/'uebung.js').read_text());r('/*EIGEN*/',(R/'eigen.js').read_text());r('/*KAMPAGNE*/',(R/'kampagne.js').read_text()+(R/'regel.js').read_text()+(R/'paket.js').read_text());r('/*BILD*/',(R/'bild.js').read_text())
+for f in('symbole','notiz','mini','neu','tour','platz','sicher','klang','glanz','tablett','wuerfel'):r(f'/*{f.upper()}*/',(R/f'{f}.js').read_text()+((R/'nennen.js').read_text()if f=='notiz'else''))
 # Startseite: dasselbe Buch wie im App-Symbol, ohne roten Grund
 r('<!--BUCH-->',re.sub(r'<rect[^>]*/>','',(R/'icon.svg').read_text().strip()).replace('viewBox="0 0 180 180"','viewBox="12 14 156 146" aria-hidden="true"'))
 s=re.sub(r'<meta name="claude:search"[^>]*>\n','',s)
