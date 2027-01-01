@@ -198,7 +198,7 @@ Object.assign(A,{
   const a=Math.min(b.tpt||0,n);bset({tpt:(b.tpt||0)-a,tp:Math.max(0,t-n+a)},`${n} Schaden eingetragen`)},
  tod:d=>bset({[d.i]:Math.max(0,Math.min(3,(bog()[d.i]||0)-(+d.d)))}),
  insp:()=>bset({insp:bog().insp?0:1}),ers:d=>bset({er:+d.d}),
- zustd:()=>{const d=bog();show('Zustand oder Effekt',`<button class="efn" data-a="efneu">${UHR}<span><b>Effekt eintragen</b><small>Zum Beispiel Blindsicht durch einen Trank</small></span>${STI}</button><h4>Erschöpfung</h4><div id="zer">${erB('zuer',d.er||0)}</div><h4>Zustände</h4><div class="cks2">${(DAT?.c||[]).map(({n})=>`<label class="ck"><input type="checkbox" data-zu="${slug(n)}"${d.zu?.[slug(n)]?' checked':''}> ${esc(n)}</label>`).join('')}</div><button class="go" data-a="zusts">Speichern</button>`,{k:'zust',er:d.er||0})},
+ zustd:()=>{const d=bog();show('Zustand oder Effekt',`<button class="efn" data-a="efneu">${UHR}<span><b>Effekt eintragen</b><small>Zum Beispiel Blindsicht</small></span>${STI}</button><h4>Erschöpfung</h4><div id="zer">${erB('zuer',d.er||0)}</div><h4>Zustände</h4><div class="cks2">${(DAT?.c||[]).map(({n})=>`<label class="ck"><input type="checkbox" data-zu="${slug(n)}"${d.zu?.[slug(n)]?' checked':''}> ${esc(n)}</label>`).join('')}</div><button class="go" data-a="zusts">Speichern</button>`,{k:'zust',er:d.er||0})},
  zuer:d=>{mode.er=+d.d;$('zer').innerHTML=erB('zuer',mode.er);$('zer').querySelectorAll('button')[mode.er].focus()},
  efneu:()=>{const p=mode?.k==='zust'&&dlg.open&&zuP();if(p)bset(p);efE({})},
  efed:d=>{const x=efL(bog()).find(x=>x.i===d.i);if(x)efE(x)},
