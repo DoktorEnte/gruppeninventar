@@ -151,4 +151,4 @@ Object.assign(A,{
 });
 dc.addEventListener('input',e=>{if(e.target.id==='nt'&&mode?.pb)npbN()});
 dc.addEventListener('change',async e=>{if(e.target.id==='nb1'&&mode?.pb){mode.pbn=1;mode.b1=e.target.checked;return npbN()}const i=e.target.dataset?.npb;if(i==null)return;const f=e.target.files[0],m=mode;if(!f)return;let k;try{k=await ladB(f)}catch{return toast('Dieses Bild lässt sich nicht öffnen.')}finally{e.target.value=''}
- const g=await zus(k,2);if(!g||mode!==m)return;m.pbn=1;m.pb[+i]={img:'b-'+uid(),th:packB(g(96),5000),big:packB(g(400),90000)};npbN()});
+ const g=await zus(k,2);if(!g||mode!==m)return;m.pbn=1;m.pb[+i]={img:'b-'+uid(),th:packB(g(96),5000),big:packB(g(300),47000)};npbN()});
