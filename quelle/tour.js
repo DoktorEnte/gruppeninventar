@@ -26,7 +26,7 @@ const SZN={
  wurf:()=>`<svg class="sz-w" viewBox="0 0 40 40"><path d="${WUF[20]}"/><path d="M20 11l9 15.500H11zM20 3v8M35 11.500L29 26.500l6 2M5 11.500l6 15-6 2M11 26.500L20 37l9-10.500"/></svg><b class="sz-e">17</b>`,
  zauber:()=>`<span class="sz-r"><b>Heilendes Wort</b><span class="sz-k">Wirken</span></span><small>Grad 1</small>${sP(4)}${sF}`,
  notiz:()=>`<span class="sz-t">${sA(3)}<b>Die Wirtin</b><u></u><u></u><u></u></span>`,
- menu:()=>`<span class="sz-m">${['Charaktere und Truhen',me==='dm'?'Links verschicken':'Was ist neu?','Führung'].map(t=>`<b>${t}</b>`).join('')}</span>`};
+ menu:()=>`<span class="sz-m">${['Charaktere und Truhen',me==='dm'?'Links verschicken':'Changelog','Führung'].map(t=>`<b>${t}</b>`).join('')}</span>`};
 /* Allererster Schritt im Handy-Browser: das Buch als Symbol ablegen. Auf dem iPhone hat das Symbol einen eigenen Speicher,
    dort beginnt die Führung also von vorn, dann ohne diesen Schritt. */
 const tIos=/iPhone|iPad|iPod/.test(navigator.userAgent)||/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1,tAnd=/Android/.test(navigator.userAgent),

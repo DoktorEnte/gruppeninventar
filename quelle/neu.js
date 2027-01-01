@@ -30,14 +30,18 @@ const NEU=[
  ['1.2.0',['Neuer Bereich „Notizen“ mit Sessions, NPCs, Quests und privaten Notizen','Miniaturansicht im Inventar zum Ausprobieren: das Kästchen-Symbol neben „Vereinfacht“','Unter jeder Tasche steht, wann sie zuletzt geändert wurde','Versionsnummer ganz unten auf jeder Seite']],
  ['1.1.0',['Zauber wirken und Zauberplätze mit − und +','Eigene Bilder für Gegenstände und Charaktere','Die App zeigt beim Öffnen sofort den letzten Stand']],
  ['1.0.0',['Inventar, Charakterbogen, Zauber, Hausregeln und Kampagnen']]];
+/* Die drei wichtigsten Neuerungen für das Fenster nach einem Update. Mit jeder größeren Version neu schreiben */
+const NEU3=['Neue Gegenstände legt ihr schneller an, wenn ihr einen vorhandenen als Grundlage nehmt.','Kampfstil, Manöver und Ähnliches wählt ihr jetzt aus. Auf dem Bogen steht nur noch, was ihr habt.','Mit dem Schloss oben in deiner Tasche sperrst du sie für andere Spieler.'];
 const verZ=document.querySelector('meta[name=stand]')?.content||'';
 if(verZ){$('ver').textContent=`Version ${NEU[0][0]} vom ${verZ} Uhr`;$('ver').hidden=false;
  /* Nach einem Update einmal je Gerät ein Fenster. Es wartet, bis alles geladen und nichts anderes offen ist, und bleibt stehen, bis man es bestätigt. Kleine Korrekturen (1.20.1) melden sich nur unten */
  try{const a=localStorage.getItem('gi-ver'),n=NEU[0][0],gr=v=>v.split('.').slice(0,2).join('.'),da=()=>localStorage.setItem('gi-ver',n);
   if(a?a===n:!localStorage.getItem('gi-stand'))da();else{const auf=()=>{if(!ready||document.hidden||document.querySelector('dialog[open]')||!$('toast').hidden||!$('grp').hidden)return setTimeout(auf,800);
    if(a&&gr(a)===gr(n)){da();return toast(`Neue Version ${n}. Was neu ist, steht ganz unten im Menü.`)}
-   show('Neue Version ist da',`<p>Das Abenteuerbuch wurde aktualisiert. Ihr habt jetzt <b>Version ${n}</b>.</p><p>Schau dir gern an, was alles neu ist. Du findest es auch später jederzeit <b>ganz unten im Menü</b>, wenn du dort auf die Version tippst.</p><div class="yn"><button class="go" data-a="neuok">Verstanden</button><button data-a="neuok" data-i="1">Was ist neu?</button></div>`,{k:'neuv'});dc.querySelector('.x').remove()};setTimeout(auf,1200)}}catch{}}
-Object.assign(A,{neuok:d=>{try{localStorage.setItem('gi-ver',NEU[0][0])}catch{}if(d.i)A.neues();else dlg.close()},neues:()=>show('Was ist neu?',NEU.map(([n,l],i)=>`<div><h3>Version ${n}</h3>${i?'':`<p class="sub">vom ${esc(verZ)} Uhr</p>`}<ul class="neul">${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join(''),{k:'vers'})});
+   show('Neue Version ist da',`<p>Ihr habt jetzt <b>Version ${n}</b>. Das ist neu:</p><ul class="neul">${NEU3.map(x=>`<li>${esc(x)}</li>`).join('')}<li>… und vieles mehr</li></ul><p>Mehr Infos stehen im <b>Changelog</b>. Den findest du jederzeit ganz unten im Menü, wenn du auf die Version tippst.</p><div class="yn"><button class="go" data-a="neuok">Verstanden</button><button data-a="neuok" data-i="1">Zum Changelog</button></div>`,{k:'neuv'});dc.querySelector('.x').remove();
+   /* Zweimal Escape oder die Zurück-Geste schließt trotzdem: dann kommt es gleich wieder */
+   const m=mode;m.zu=()=>{if(!m.ok&&!dlg.open){mode=m;dlg.showModal()}else dlg.removeEventListener('close',m.zu)};dlg.addEventListener('close',m.zu)};setTimeout(auf,1200)}}catch{}}
+Object.assign(A,{neuok:d=>{mode.ok=1;try{localStorage.setItem('gi-ver',NEU[0][0])}catch{}if(d.i)A.neues();else dlg.close()},neues:()=>show('Changelog',NEU.map(([n,l],i)=>`<div><h3>Version ${n}</h3>${i?'':`<p class="sub">vom ${esc(verZ)} Uhr</p>`}<ul class="neul">${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join(''),{k:'vers'})});
 
 /* Zuletzt geändert, je Tasche: meta/stand {l:{<Tasche>:{at,by}}}. Ältere Taschen ohne Eintrag zeigen den jüngsten Gegenstand. */
 let ST=null,stOn=false;
