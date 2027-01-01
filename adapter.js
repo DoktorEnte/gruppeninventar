@@ -17,19 +17,48 @@ const nkR=/^[\w-]{22}$/,nks=w=>w==='dm'?(dmk?[dmk]:[]):store(je('gi-nk-'+w)).spl
 /* Der dritte Teil des Links ist bei der Spielleitung ihr Schlüssel, bei einem Charakter der für die privaten Notizen */
 if(nkR.test(k0)&&c===code&&(frisch||kl===kamp)){if(who==='dm')store(je('gi-dm'),k0);else if(who&&frisch)nkDazu(who,k0)}
 const dmk=/^[\w-]{22}$/.test(store(je('gi-dm')))?store(je('gi-dm')):'';
+/* Persönlicher Schlüssel eines Spielers: vierter Teil im Link, als z<22 Zeichen>. Gemerkt als „Charakter Schlüssel“ */
+if(who&&who!=='dm'&&/^z[\w-]{22}$/.test(k0)&&c===code&&frisch)store(je('gi-zs'),who+' '+k0.slice(1));
 /* Im Browser zeigt die Adresse immer die offene Gruppe. Die App vom Home-Bildschirm behält ihren Startlink */
 const app=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches,adr=h=>{if(!app)try{history.replaceState(null,'','#'+h)}catch{}store('gi-link',location.hash)};
 /* Der Charakter aus dem Link gilt beim ersten Öffnen; wer danach oben umstellt, behält seine Wahl */
 if(frisch){store('gi-code',c);if(ein)adr(ein);else store('gi-link',location.hash);if(who&&who!=='neu')store(je('gi-me'),who)}
 addEventListener('hashchange',()=>location.reload());
 const link=id=>location.origin+location.pathname+'#'+code+(kamp?'~'+kamp:'')+(id?'.'+id:'');
-let db=null,fs0=null,da=false,nkMit=()=>{},aktA=()=>{};const H=new Map,N=new Map;
+let db=null,fs0=null,da=false,nkMit=()=>{},aktA=()=>{},torW=null,torVor=null,KS=new Map;const H=new Map,N=new Map;
 if(/^[A-Za-z0-9]{20,}$/.test(code)&&window.GI_CONFIG?.projectId){
   firebase.initializeApp(GI_CONFIG);const fs=fs0=firebase.firestore();
   /* Hing die Verbindung zuletzt, nimmt die App einen Tag lang den einfacheren Übertragungsweg */
   if(Date.now()-store('gi-lp')<864e5)try{fs.settings({experimentalForceLongPolling:true,experimentalAutoDetectLongPolling:false,merge:true})}catch(e){console.warn(e.message)}
   if(GI_CONFIG.emulator)fs.useEmulator('127.0.0.1',GI_CONFIG.emulator);
   const root=fs.collection('runden').doc(code);
+  /* Persönliche Schlüssel (siehe firestore.rules.vorlage). tor/regel.streng: Der Gruppencode allein öffnet nichts mehr. Jedes Gerät meldet sich unsichtbar
+     an (Firebase, ohne Konto) und trägt in zutritt/<Gerät> ein, mit welchem Schlüssel es kommt; schluessel/<k> = {w:<Charakter>,an,d:<Spielleitung>}.
+     Solange die neuen Regeln fehlen, ist tor nicht lesbar und alles bleibt wie vorher. gi-tor: '' unbekannt, 0 offen, 1 streng */
+  const TK='gi-tor'+gz,S_=root.collection('schluessel'),Z_=root.collection('zutritt'),T_=root.collection('tor').doc('regel');
+  let streng=store(TK)==='1',sch=null,torOk=false,zuK=null;
+  const dmS=k=>crypto.subtle.digest('SHA-256',new TextEncoder().encode('zutritt:'+k)).then(h=>btoa(String.fromCharCode(...new Uint8Array(h))).replace(/\+/g,'-').replace(/\//g,'_').slice(0,22));
+  let NU=null;const nutzer=()=>NU||(NU=(async()=>{const au=firebase.auth();if(GI_CONFIG.emuAuth&&!au.emulatorConfig)au.useEmulator('http://127.0.0.1:'+GI_CONFIG.emuAuth,{disableWarnings:true});
+    const u=await new Promise((ok,no)=>{const w=au.onAuthStateChanged(x=>{w();ok(x)},no)});if(u)return u;
+    /* Mit der Anmeldung beginnt eine neue Warteschlange: erst alles Offene abschicken */
+    await fs.waitForPendingWrites();return(await au.signInAnonymously()).user})().catch(e=>{NU=null;throw e}));
+  const kzV=kamp?'~'+kamp+'~':'';
+  const meinS=async()=>{if(dmk)return['dm',await dmS(dmk)];const[w,k]=store(je('gi-zs')).split(' '),m=store(je('gi-me'));if(k&&(streng||w===m))return[w,k];if(streng||!m||m==='dm')return null;
+    const d=(await S_.where('d','==',false).where('w','==',kzV+m).limit(1).get()).docs[0];if(!d)return null;store(je('gi-zs'),m+' '+d.id);return[m,d.id]};
+  const zutr=async()=>{sch=await meinS();if(!sch)return false;zAdr();const u=await nutzer(),m=u.uid+' '+sch[1];if(store('gi-zt'+gz)===m)return true;
+    if(dmk&&!(await S_.doc(sch[1]).get()).exists)await S_.doc(sch[1]).set({w:kzV+'dm',an:true,d:true});
+    await Z_.doc(u.uid).set({k:sch[1]});store('gi-zt'+gz,m);return true};
+  /* Auch die Adresse bekommt den Schlüssel: Ein Symbol auf dem Home-Bildschirm startet mit ihr und hat einen eigenen Speicher */
+  const zAdr=()=>{if(!dmk&&sch&&sch[0]===who&&!k0&&c===code&&kl===kamp)adr(ck+'.'+who+'.z'+sch[1])};
+  /* Streng bekannt: erst anmelden, dann lesen. Noch nie gefragt: einmal kurz nachsehen */
+  torVor=(async()=>{if(!firebase.auth)return;if(!store(TK)){const d=await Promise.race([T_.get({source:'server'}).catch(()=>null),new Promise(r=>setTimeout(r,3000))]);if(d){streng=d.data()?.streng===true;store(TK,streng?'1':'0')}}
+    if(streng){const o=await Promise.race([zutr().catch(e=>{console.warn(e.code||e.message);store('gi-zt'+gz,'');return sch?'?':false}),new Promise(r=>setTimeout(()=>r('?'),8000))]);if(!o)window.GI.zu=1}})();
+  /* Umschalten während die App offen ist */
+  torW=()=>{if(!firebase.auth)return;let erst=true;T_.onSnapshot({includeMetadataChanges:true},async d=>{if(d.metadata.fromCache)return;const n=d.data()?.streng===true,vor=streng;torOk=true;
+      if(n!==vor||erst){const drin=!vor&&await zutr().catch(()=>false);zuK?.();streng=n;store(TK,n?'1':'0');if(n!==vor&&(n?!drin:window.GI.zu)&&Date.now()-ses('gi-torr')>2e4){ses('gi-torr',Date.now());location.reload();return}}
+      erst=false;if(n&&dmk)zahlS()},()=>{})};
+  /* Zahlen für die Übersicht des Anbieters: er liest sonst nichts aus einer strengen Gruppe */
+  const zahlS=()=>{const k='gi-zl'+gz;if(store(k)===TG())return;platzZahl(code).then(o=>root.collection('zahl').doc('haupt').set({t:JSON.stringify(o)})).then(()=>store(k,TG())).catch(()=>{})};
   /* Verbrauch grob mitzählen (gelesene und geschriebene Dokumente). Steht mit dem letzten Tag je Charakter in meta/akt = {l:{<Charakter>:Tag},v:{<Tag>:{r,w}}},
      geschrieben höchstens einmal je Öffnen und danach alle 15 Minuten. Nur die Übersicht des Anbieters liest es */
   const FV=firebase.firestore.FieldValue,TG=(n=0)=>{const d=new Date(Date.now()-n*864e5);return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`},VB={r:0,w:0};
@@ -38,6 +67,10 @@ if(/^[A-Za-z0-9]{20,}$/.test(code)&&window.GI_CONFIG?.projectId){
   const vbN=()=>{const o={r:VB.r,w:VB.w};VB.r=VB.w=0;return o},vbK=je('gi-vb'),vbM=()=>{const n=vbN();if(!n.r&&!n.w)return;let a;try{a=JSON.parse(store(vbK)||'null')}catch{}store(vbK,JSON.stringify({d:TG(),r:n.r+(a?.d===TG()?a.r:0),w:n.w+(a?.d===TG()?a.w:0)}))};
   const vbS=()=>{const w=store(je('gi-me'));if(!w||!FV.increment||document.hidden||!navigator.onLine)return;vbM();let a;try{a=JSON.parse(store(vbK)||'null')}catch{}if(!a)return;store(vbK,'');
     const v={};for(let i=8;i<36;i++)v[TG(i)]=FV.delete();if(a.d>=TG(7))v[a.d]={r:FV.increment(a.r),w:FV.increment(a.w+1)};meta.doc('akt').set({l:{[w]:TG()},v},{merge:true}).catch(()=>{});VB.w=0};
+  const platzZahl=async c=>{const R=fs.collection('runden').doc(c).collection('meta'),k=(await R.doc('kampagnen').get()).data()?.l||{};if(c!==code&&!k.haupt)return{leer:1};const V={},ab=TG(6);
+    const K=await Promise.all(['haupt',...Object.keys(k).filter(i=>i!=='haupt'&&!k[i].weg)].map(async i=>{const z=i==='haupt'?'':`~${i}~`,[ch,ak]=await Promise.all(['pk-chars-0','akt'].map(async n=>(await R.doc(z+n).get()).data()||{})),l=ak.l||{};
+      for(const[t,x]of Object.entries(ak.v||{}))if(t>=ab){const y=V[t]||(V[t]={r:0,w:0});y.r+=x.r||0;y.w+=x.w||0}
+      const s=Object.entries(ch.l||{}).filter(([h,j])=>h!=='truhe'&&!h.startsWith('truhe-')&&!JSON.parse(j).weg).map(x=>x[0]);return{n:s.length,a:s.filter(h=>l[h]>=ab).length,dm:l.dm>=ab}}));return{K,V,tag:TG()}};
   aktA=()=>{setTimeout(vbS,2e4);setInterval(vbS,9e5);document.addEventListener('visibilitychange',()=>{if(document.hidden)vbM()})};
   /* Weitere Kampagnen liegen in denselben Sammlungen, ihre Kennungen beginnen mit ~kampagne~. Jede Abfrage bleibt in ihrem Bereich,
      nach außen sind die Kennungen immer ohne diesen Vorsatz. */
@@ -160,7 +193,26 @@ if(/^[A-Za-z0-9]{20,}$/.test(code)&&window.GI_CONFIG?.projectId){
     privatSet:async(w,id,d)=>{if(!d)return meta.doc('p-'+id).delete();if(!nks(w).length){const k=nkGen();nkDazu(w,k);if(w!=='dm')await nkOben(w,[k])}const k=nks(w)[0],a=await nkA(k);pLies(w,k);return meta.doc('p-'+id).set({pn:a.i,v:await enc(d,a.k)})},
     privatTeil:(w,id,nid,d)=>{const b=fs.batch();b.delete(meta.doc('p-'+id));b.set(meta.doc('n-'+nid),{...d,nb:1});return b.commit()},
     /* Gesperrte Spieler: meta/zu = {l:{<Charakter>:1}}. Die App schließt sich auf deren Geräten, der Gruppencode selbst bleibt gültig */
-    zu:(n,e)=>listen(meta.doc('zu'),d=>n(d.data()?.l||{},d.metadata.fromCache),e),zuSet:(id,an)=>meta.doc('zu').set({l:{[id]:an?1:WEG}},{merge:true}),
+    /* Plötzlich abgelehnt: einmal frisch öffnen, dann steht fest, ob gesperrt ist. Der Abstand verhindert ein Hin und Her */
+    neuAuf:()=>{if(dmk||!streng||!torOk||Date.now()-ses('gi-nauf')<1e4)return;ses('gi-nauf',Date.now());setTimeout(()=>location.reload(),300)},
+    /* Mit persönlichem Schlüssel sagt der selbst, ob er gerade gilt: Ein gesperrtes Gerät darf sonst nichts mehr lesen */
+    zu:(n,e)=>{let a={},b={};const go=c=>n({...a,...b},c);if(dmk||!streng)listen(meta.doc('zu'),d=>{a=d.data()?.l||{};go(d.metadata.fromCache)},()=>{});
+      /* Den Schlüssel bekommt ein Gerät manchmal erst, während die App offen ist */
+      let an=false;zuK=()=>{if(dmk||!sch||an)return;an=true;listen(S_.doc(sch[1]),d=>{b=d.data()?.an===false?{[store(je('gi-me'))]:1,[store(je('gi-zu'))||sch[0]]:1}:{};go(d.metadata.fromCache)},e)};zuK()},zuSet:async(id,an)=>{const b=fs.batch();b.set(meta.doc('zu'),{l:{[id]:an?1:WEG}},{merge:true});if(torOk)for(const d of(await S_.where('d','==',false).where('w','==',kz+id).get()).docs)b.update(d.ref,{an:!an});await b.commit()},
+    /* Alle Schlüssel dieser Kampagne; fehlende entstehen hier. da: wer sich schon gemeldet hat. null: Die Datenbank kann es noch nicht */
+    schl:async ids=>{if(!dmk||!torOk||!await zutr())return null;const[s,z,zd]=await Promise.all([S_.get(),Z_.get(),meta.doc('zu').get()]),W=new Map,G=new Set(z.docs.map(d=>d.data().k)),l=zd.data()?.l||{},da=new Set;
+      for(const d of s.docs){const x=d.data();if(!x.d&&!W.has(x.w))W.set(x.w,d.id)}
+      for(const i of ids)if(!W.has(kz+i)){const k=nkGen();await S_.doc(k).set({w:kz+i,an:!l[i],d:false});W.set(kz+i,k)}
+      KS=new Map(ids.map(i=>[i,W.get(kz+i)]));for(const[i,k]of KS)if(G.has(k))da.add(i);return{streng,da}},
+    /* Für alle Kampagnen der Gruppe zugleich. Vorher bekommt jede ihre Schlüssel, danach verschwinden alle, die hier niemand angelegt hat */
+    torSet:async an=>{if(!dmk||!torOk||!await zutr())throw new Error('Zugang');const neuS=()=>{streng=an;store(TK,an?'1':'0')};if(!an){await T_.set({streng:false});return neuS()}
+      const M=root.collection('meta'),k=(await M.doc('kampagnen').get()).data()?.l||{},s=(await S_.get()).docs,gut=new Set,neu=[];
+      for(const i of['haupt',...Object.keys(k).filter(i=>i!=='haupt'&&!k[i].weg)]){const z=i==='haupt'?'':`~${i}~`,dk=store('gi-dm'+gz+(z?'~'+i:''));if(!nkR.test(dk))throw Object.assign(new Error('Kampagne'),{fehlt:k[i]?.n||'die erste Kampagne'});
+        const ds=await dmS(dk);gut.add(ds);if(!s.some(d=>d.id===ds))neu.push([ds,{w:z+'dm',an:true,d:true}]);
+        const[ch,zu]=await Promise.all(['pk-chars-0','zu'].map(async n=>(await M.doc(z+n).get()).data()?.l||{}));
+        for(const h of Object.keys(ch))if(h!=='truhe'&&!h.startsWith('truhe-')){const d=s.find(d=>!d.data().d&&d.data().w===z+h);if(!d)neu.push([nkGen(),{w:z+h,an:!zu[h],d:false}]);else{gut.add(d.id);if(d.data().an!==!zu[h])await S_.doc(d.id).update({an:!zu[h]})}}}
+      const b=fs.batch();for(const[i,x]of neu)b.set(S_.doc(i),x);for(const d of s)if(!gut.has(d.id))b.delete(d.ref);b.set(T_,{streng:true});await b.commit();neuS();store('gi-zl'+gz,'');zahlS()},
+    torKamp:async k=>{if(streng)await S_.doc(await dmS(k[1])).set({w:`~${k[0]}~dm`,an:true,d:true})},
     stand:(n,e)=>listen(meta.doc('stand'),d=>n(d.data()?.l),e),standSet:l=>meta.doc('stand').set({l},{merge:true}),
     kamps:(n,e)=>listen(root.collection('meta').doc('kampagnen'),d=>n(d.data()?.l,d.metadata.fromCache),e),
     belegt:async()=>!!(await root.collection('meta').doc('kampagnen').get({source:'server'})).data()?.l?.haupt,
@@ -194,10 +246,8 @@ if(/^[A-Za-z0-9]{20,}$/.test(code)&&window.GI_CONFIG?.projectId){
       platzNeu:async(n,t)=>{const c=zuf(28,'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789');await(await ort).doc(c).set({n,an:true,at:Date.now()});if(t)await fs.collection('runden').doc(c).collection('meta').doc('vorlage').set({t})},
       platzSet:async(c,d)=>(await ort).doc(c).update(d),
       /* Nur Zahlen für die Übersicht: je Kampagne Spieler und wie viele davon in den letzten 7 Tagen da waren, dazu der Verbrauch je Tag */
-      platzZahl:async c=>{const R=fs.collection('runden').doc(c||code).collection('meta'),k=(await R.doc('kampagnen').get()).data()?.l||{};if(c&&!k.haupt)return{leer:1};const V={},ab=TG(6);
-        const K=await Promise.all(['haupt',...Object.keys(k).filter(i=>i!=='haupt'&&!k[i].weg)].map(async i=>{const z=i==='haupt'?'':`~${i}~`,[ch,ak]=await Promise.all(['pk-chars-0','akt'].map(async n=>(await R.doc(z+n).get()).data()||{})),l=ak.l||{};
-          for(const[t,x]of Object.entries(ak.v||{}))if(t>=ab){const y=V[t]||(V[t]={r:0,w:0});y.r+=x.r||0;y.w+=x.w||0}
-          const s=Object.entries(ch.l||{}).filter(([h,j])=>h!=='truhe'&&!h.startsWith('truhe-')&&!JSON.parse(j).weg).map(x=>x[0]);return{n:s.length,a:s.filter(h=>l[h]>=ab).length,dm:l.dm>=ab}}));return{K,V,tag:TG()}},platzLink:c=>location.origin+location.pathname+'#'+c+'.neu'})}
+      platzZahl:async c=>{if(!c)return platzZahl(code);try{return await platzZahl(c)}catch(e){if(e.code!=='permission-denied')throw e;const d=(await fs.collection('runden').doc(c).collection('zahl').doc('haupt').get()).data();if(!d)throw e;
+        /* Zahlen vom Tag, an dem die Gruppe zuletzt offen war */const o=JSON.parse(d.t),ab=TG(6);if(o.tag<ab)for(const x of o.K)x.a=x.dm=0;for(const t in o.V)if(t<ab)delete o.V[t];return o}},platzLink:c=>location.origin+location.pathname+'#'+c+'.neu'})}
 }
 const zuf=(n,z)=>Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>z[b%z.length]).join('');
 const nkGen=()=>zuf(22,'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_').slice(0,21)+'A';
@@ -208,8 +258,8 @@ window.GI={code,kamp,sfx,neu:who==='neu'&&c===code,
   geh:async(co,k)=>{const z=co!==store('gi-erst')?'@'+co.slice(0,8):'';store('gi-kamp'+z,k);store('gi-code',co);const m=store('gi-me'+z+(k?'~'+k:''));adr(co+(k?'~'+k:'')+(m?'.'+m:''));await warte();location.reload()},
   ein:async h=>{store('gi-ein',h);await warte();location.reload()},gruenden:()=>{const k=nkGen();store(je('gi-dm'),k);store(je('gi-me'),'dm');return link('dm')+'.'+k},kid:()=>zuf(10,'abcdefghijkmnpqrstuvwxyz23456789'),
   /* Beim Anlegen entsteht der Schlüssel der Spielleitung für die neue Kampagne, er steht nur auf diesem Gerät und in deren Link */
-  wechsel:async(i,neu)=>{if(neu){store('gi-dm'+gz+'~'+i,zuf(22,'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_').slice(0,21)+'A');store('gi-me'+gz+'~'+i,'dm');store('gi-ar','inv')}store('gi-kamp'+gz,i);await warte();location.reload()},link:id=>link(id)+(id==='dm'&&dmk?'.'+dmk:''),dm:!!dmk,bildNeu:(k,d)=>{N.set(k,d)},bild:k=>db?db.bild(k):Promise.reject()};
-window.claude={use:async()=>db};
+  wechsel:async(i,neu)=>{if(neu){const k=nkGen();await db.torKamp(i&&[i,k]);store('gi-dm'+gz+'~'+i,k);store('gi-me'+gz+'~'+i,'dm');store('gi-ar','inv')}store('gi-kamp'+gz,i);await warte();location.reload()},link:id=>{const[w,k]=store(je('gi-zs')).split(' '),z=KS.get(id)||(!dmk&&w===id?k:'');return link(id)+(id==='dm'?dmk&&'.'+dmk:z&&'.z'+z)},dm:!!dmk,bildNeu:(k,d)=>{N.set(k,d)},bild:k=>db?db.bild(k):Promise.reject()};
+window.claude={use:async()=>{await torVor?.catch(()=>{});torW?.();return db}};
 /* Verbindung: iPhones trennen sie im Hintergrund, ohne dass die App es merkt. Darum nach einer Pause frisch verbinden,
    und wenn beim Start nichts kommt, erst neu verbinden, dann einmal neu laden. */
 let busy=null;const neu=()=>fs0?busy||(busy=fs0.disableNetwork().then(()=>fs0.enableNetwork()).catch(()=>{}).finally(()=>{busy=null})):null;

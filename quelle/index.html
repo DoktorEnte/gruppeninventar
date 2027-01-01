@@ -354,8 +354,10 @@ const standLad=()=>{if(!window.GI?.code)return;try{const o=JSON.parse(localStora
 /* Speicher: ein Dokument pro Stapel; over = eigene, noch nicht bestätigte Änderungen */
 let db=null,ready=false,dead=false;
 /* Gesperrt: Das Gerät merkt sich den Charakter (gi-zu), damit ein anderer Spielerlink nicht weiterhilft. Die Spielleitung ist nie gesperrt */
+/* Fehlende persönliche Schlüssel legt das Gerät der Spielleitung beim Öffnen still an, damit sich die Spieler ihren holen können */
+const schlN=()=>{if(!window.GI?.dm||!db.schl)return;setTimeout(()=>{const i=chars().map(c=>c[0]),k=LS('gi-ks');if(i.length&&localStorage.getItem(k)!==i.join())db.schl(i).then(r=>{if(r)localStorage.setItem(k,i.join())}).catch(()=>{})},2500)};
 let ZU={};const zuG=()=>{if(window.GI?.dm)return'';try{return localStorage.getItem(LS('gi-zu'))||''}catch{return''}};
-const zuAn=()=>db.zu?.((l,c)=>{ZU=l;if(window.GI?.dm){if(mode?.k==='links'&&dlg.open){const y=dc.scrollTop;A.links();dc.scrollTop=y}return}const g=zuG();if(c&&g)return;
+const zuAn=()=>db.zu?.((l,c)=>{const g1=o=>Object.keys(o).filter(i=>o[i]).sort().join(),gl=g1(ZU)===g1(l);ZU=l;if(window.GI?.dm){if(!gl&&mode?.k==='links'&&dlg.open){const y=dc.scrollTop;linkD();dc.scrollTop=y}return}const g=zuG();if(c&&g)return;
  try{if(g&&!l[g])localStorage.removeItem(LS('gi-zu'));else if(!g&&me&&me!=='dm'&&l[me]){localStorage.setItem(LS('gi-zu'),me);localStorage.removeItem(LS('gi-stand'))}else return}catch{return}location.reload()},()=>{});
 const base={chars:new Map,items:new Map,inv:new Map,log:new Map,meta:new Map},got=new Set,over=new Map,busy=new Set;
 const roh=p=>{if(over.has(p))return over.get(p);const[c,i]=p.split('/');return base[c].get(i)||null};
@@ -799,12 +801,13 @@ const st=m=>{$('status').textContent=m;$('status').hidden=!m};
  const late=setTimeout(()=>{if(!got.has('*'))st('Der Speicher antwortet noch nicht. Sobald die Verbindung steht, erscheinen die Taschen von selbst.');const b=document.createElement('button');b.textContent='Neu laden';b.style.cssText='display:block;margin-top:12px;background:var(--act);color:var(--onact)';b.onclick=()=>location.reload();$('status').append(b)},10000);
  try{db=await window.claude?.use('db')}catch{}
  if(!db){clearTimeout(late);st('Der gemeinsame Speicher ist hier nicht verfügbar. Melde dich bei Claude an und öffne den Link noch einmal.');return}
+ if(window.GI?.zu&&!zuG()){clearTimeout(late);try{localStorage.removeItem(LS('gi-stand'))}catch{}dead=true;kLad();window.GI.da?.(1);kKopf();return st(`Diese Kampagne öffnet sich nur mit deinem persönlichen Link. Lass ihn dir von deiner Spielleitung noch einmal schicken und öffne ihn hier.${hAnd().length?' Oben kommst du zu deinen anderen Kampagnen.':''}`)}
  if(zuG()){clearTimeout(late);try{localStorage.removeItem(LS('gi-stand'))}catch{}dead=true;kLad();zuAn();window.GI.da?.(1);kKopf();return st(`Dein Zugang zu dieser Kampagne ist gerade gesperrt. Frag deine Spielleitung. Sobald sie dich wieder freigibt, öffnet sich alles von selbst.${hAnd().length?' Oben kommst du zu deinen anderen Kampagnen.':''}`)}
  standLad();kLad();zuAn();
  for(const c of Object.keys(base)){let q=db.collection(c);if(c==='log')q=q.orderBy('at','desc').limit(1000);
   q.onSnapshot(s=>{if(!ready&&vorab&&s.metadata.fromCache)return;base[c]=new Map(s.docs.map(d=>[d.id,d.data()]));if(!s.metadata.fromCache)got.add(c);
-   if(!ready&&got.size===5){ready=true;got.add('*');window.GI?.da?.();clearTimeout(late);st('');document.body.classList.remove('vorab');if(!vorab&&!back?.sel&&me&&me!=='dm'&&get('chars/'+me))sel=me;render();if(back)restore();if(!dlg.open&&chars().length&&me!=='dm'&&!get('chars/'+me))werD();tourNeu()}else if(ready)draw();if(ready){standMerk();hMerk()}},
-  e=>{clearTimeout(late);if(e?.code==='permission-denied'){try{localStorage.removeItem(LS('gi-stand'))}catch{}vorab=false;$('main').innerHTML='';$('tabs').innerHTML='';document.body.classList.remove('vorab')}kKopf();if(!dead){dead=true;ready=false;st(e?.code==='permission-denied'?`Diese Kampagne lässt sich nicht öffnen. Der Link stimmt nicht oder gilt nicht mehr.${hAnd().length?' Oben unter „Meine Kampagnen“ kommst du zurück zu deinen anderen.':''}`:'Die Verbindung zum Speicher ist abgebrochen. Lade die Seite neu, um weiterzumachen.')}})}
+   if(!ready&&got.size===5){ready=true;got.add('*');window.GI?.da?.();schlN();clearTimeout(late);st('');document.body.classList.remove('vorab');if(!vorab&&!back?.sel&&me&&me!=='dm'&&get('chars/'+me))sel=me;render();if(back)restore();if(!dlg.open&&chars().length&&me!=='dm'&&!get('chars/'+me))werD();tourNeu()}else if(ready)draw();if(ready){standMerk();hMerk()}},
+  e=>{clearTimeout(late);if(e?.code==='permission-denied'){if(!dead)db.neuAuf?.();try{localStorage.removeItem(LS('gi-stand'))}catch{}vorab=false;$('main').innerHTML='';$('tabs').innerHTML='';document.body.classList.remove('vorab')}kKopf();if(!dead){dead=true;ready=false;st(e?.code==='permission-denied'?`Diese Kampagne lässt sich nicht öffnen. Der Link stimmt nicht oder gilt nicht mehr.${hAnd().length?' Oben unter „Meine Kampagnen“ kommst du zurück zu deinen anderen.':''}`:'Die Verbindung zum Speicher ist abgebrochen. Lade die Seite neu, um weiterzumachen.')}})}
 })();
 }
 </script></body></html>

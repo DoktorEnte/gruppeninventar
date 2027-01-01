@@ -6,8 +6,47 @@ service cloud.firestore {
       return code == '__CODE__'
         || get(/databases/$(database)/documents/verwaltung/__ORT__/plaetze/$(code)).data.an == true;
     }
-    match /runden/{code}/{collection}/{id} {
-      allow read, write: if collection in ['chars', 'items', 'inv', 'log', 'meta'] && frei(code);
+    // Streng: Der Gruppencode allein reicht nicht mehr, jedes Geraet braucht einen gueltigen persoenlichen Schluessel
+    function streng(code) {
+      return exists(/databases/$(database)/documents/runden/$(code)/tor/regel)
+        && get(/databases/$(database)/documents/runden/$(code)/tor/regel).data.streng == true;
+    }
+    function karte(code) {
+      return get(/databases/$(database)/documents/runden/$(code)/schluessel/$(get(/databases/$(database)/documents/runden/$(code)/zutritt/$(request.auth.uid)).data.k)).data;
+    }
+    function drin(code) { return request.auth != null && karte(code).an == true; }
+    function leitung(code) { return request.auth != null && karte(code).an == true && karte(code).d == true; }
+
+    match /runden/{code} {
+      match /{collection}/{id} {
+        allow read, write: if collection in ['chars', 'items', 'inv', 'log', 'meta'] && frei(code) && (!streng(code) || drin(code));
+      }
+      // Nur Zahlen fuer die Uebersicht des Anbieters
+      match /zahl/{id} {
+        allow read: if frei(code);
+        allow write: if frei(code) && (!streng(code) || drin(code));
+      }
+      // Umschalten auf persoenliche Schluessel: nur die Spielleitung
+      match /tor/regel {
+        allow read: if frei(code);
+        allow create, update: if frei(code) && leitung(code) && request.resource.data.keys().hasOnly(['streng']) && request.resource.data.streng is bool;
+      }
+      // Die Kennung ist der Schluessel selbst. d: Spielleitung, w: Charakter, an: gilt gerade
+      match /schluessel/{k} {
+        allow get: if frei(code);
+        allow list: if frei(code) && (leitung(code) || !streng(code) && resource.data.d == false);
+        allow create: if frei(code) && k.matches('^[A-Za-z0-9_-]{22}$') && request.resource.data.keys().hasOnly(['w', 'an', 'd'])
+          && request.resource.data.w is string && request.resource.data.an is bool && request.resource.data.d is bool
+          && (!streng(code) || leitung(code));
+        allow update: if frei(code) && leitung(code) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['an']) && request.resource.data.an is bool;
+        allow delete: if frei(code) && leitung(code);
+      }
+      // Jedes Geraet traegt ein, mit welchem Schluessel es kommt
+      match /zutritt/{uid} {
+        allow create, update: if frei(code) && request.auth != null && request.auth.uid == uid && request.resource.data.keys().hasOnly(['k'])
+          && exists(/databases/$(database)/documents/runden/$(code)/schluessel/$(request.resource.data.k));
+        allow list: if frei(code) && leitung(code);
+      }
     }
     // Plaetze freigeben und sperren: nur mit dem Schluessel der ersten Spielleitung
     match /verwaltung/__ORT__/plaetze/{code} {
