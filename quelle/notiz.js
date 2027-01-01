@@ -29,8 +29,8 @@ function qKart(i,x){const k='n:'+i,o=open.has(k),n=qz(x),v=nVor(x,1);
  return`<section class="bag nk_ qk ${QS[n][1]}"${n||nqL().length?'':` data-n="${esc(i)}"`}><div class="qz"><button class="qb" data-a="qd" data-i="${esc(i)}" aria-label="${esc(x.t)}: ${QS[n][0]}, Stand ändern"><i>${qS(n)}</i></button><h3><button data-a="open" data-i="${esc(k)}" aria-expanded="${o}"><span>${esc(x.t)}${!o&&v?`<small class="one1">${esc(v)}</small>`:''}</span>${STI}</button></h3></div>${o?`${x.k?`<div class="qa"><b>${n?QS[n][0]:'Bisher'}</b><div>${nTxt(x.k,i)}</div></div>`:''}${nLeib(i,x)}<div class="kx"><button data-a="qd" data-i="${esc(i)}">${n?'Ausgang ändern':'Abschließen'}</button><button data-a="ned" data-i="${esc(i)}">Bearbeiten</button></div>`:''}</section>`}
 /* NPCs: nach Session oder Alphabet. Die Wahl merkt sich das Gerät */
 const NPS=[['s','Session'],['a','A–Z']],NHA=['','Freund','Neutral','Feind'];
-let nps='s',npAuf=false,npW=false;try{const a=(localStorage.getItem('gi-np')||'').split(',');if(NPS.some(x=>x[0]===a[0]))nps=a[0];npAuf=a[1]==='1'}catch{}
-const npMerk=()=>{try{localStorage.setItem('gi-np',nps+','+(npAuf?1:0))}catch{}};
+let nps='s',npAuf=false,npZ=false,npW=false;try{const a=(localStorage.getItem('gi-np')||'').split(',');if(NPS.some(x=>x[0]===a[0]))nps=a[0];npAuf=a[1]==='1';npZ=a[2]==='1'}catch{}
+const npMerk=()=>{try{localStorage.setItem('gi-np',nps+','+(npAuf?1:0)+','+(npZ?1:0))}catch{}};
 const ksN=x=>+((x.ks||(x.s?SN(x.s):'')).match(/\d+/)||[0])[0],ksS=()=>(SN(S()).match(/\d+/)||[''])[0];
 const STERN='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.500l2.900 6.200 6.800.8-5 4.700 1.300 6.700-6-3.300-6 3.300 1.300-6.700-5-4.700 6.800-.8z"/></svg>';
 const TOTK='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M12 2C6.800 2 3 5.600 3 10.300c0 2.900 1.400 5.200 3.600 6.600V20a1.500 1.500 0 0 0 1.500 1.500h1.300V19h1.600v2.500h2V19h1.600v2.500h1.300a1.500 1.500 0 0 0 1.500-1.500v-3.100c2.200-1.400 3.600-3.700 3.600-6.600C21 5.600 17.200 2 12 2zM8.400 9a2.300 2.300 0 1 1 0 4.600 2.300 2.300 0 0 1 0-4.600zm7.200 0a2.300 2.300 0 1 1 0 4.600 2.300 2.300 0 0 1 0-4.600zM12 13.600l1.300 2.600h-2.600z"/></svg>';
@@ -51,14 +51,15 @@ function npG(l){const m=new Map;for(const e of l){const k=ksN(e[1]);m.has(k)||m.
  return K.map(k=>[k,k?'Session '+k:'Ohne Session',m.get(k)])}
 /* Die erste Gruppe ist offen, die übrigen zu. „Offen“ merkt sich hier also die Abweichung davon */
 const npO=(k,n)=>open.has('ng:'+nps+k)!==(n===0);
-function npL(l,su){if(npW)l=l.filter(([,x])=>x.w);if(nps==='a')l.sort((a,b)=>a[1].t.localeCompare(b[1].t,'de'));if(nps==='a')return l.map(([i,x])=>nKart(i,x)).join('');
+function npL(l,su){if(npW)l=l.filter(([,x])=>x.w);if(nps==='a')l.sort((a,b)=>(npZ?-1:1)*a[1].t.localeCompare(b[1].t,'de'));if(nps==='a')return l.map(([i,x])=>nKart(i,x)).join('');
  return npG(l).map(([k,t,L],n)=>{const o=su||npO(k,n);return`<section class="ng"><h4>${su?`<span>${t} <small>${L.length}</small></span>`:`<button data-a="open" data-i="ng:${nps}${k}" aria-expanded="${o}"><span>${t} <small>${L.length}</small></span>${STI}</button>`}</h4>${o?L.map(([i,x])=>nKart(i,x)).join(''):''}</section>`}).join('')}
 function nKart(i,x){if(nv==='q')return qKart(i,x);const priv=nv==='m',k='n:'+i,o=open.has(k),v=nVor(x),su=nqL().length;
  return`<section class="bag nk_${x.a==='p'?` np nh${x.h||0}${x.tot?' tot':''}`:''}"${su||x.a==='p'?'':` data-n="${esc(i)}"`}><h3><button data-a="open" data-i="${esc(k)}" aria-expanded="${o}">${x.a==='p'?porH(x):''}<span>${x.a==='p'&&x.tot?`<i class="ntk" role="img" aria-label="Verstorben:" title="Verstorben">${TOTK}</i>`:''}${esc(x.t)}${x.a==='p'&&x.o?`<small>${esc(x.o)}</small>`:''}${(x.a!=='p'||!x.o||su&&!nTreff({t:x.t,o:x.o},nqL()))&&!o&&v?`<small class="one1">${esc(v)}</small>`:''}</span>${x.a==='p'&&x.w?`<i class="nws" title="Wichtig">${STERN}</i>`:''}${STI}</button></h3>${o?nLeib(i,x,priv)+(x.a==='p'&&!priv?nHalt(i,x):`<div class="kx"><button data-a="ned" data-i="${esc(i)}">Bearbeiten</button>${priv?`<button class="go" data-a="nteil" data-i="${esc(i)}">Mit der Gruppe teilen</button>`:''}</div>`):''}</section>`}
 /* Die Reiter stehen über der Suche, damit sie beim Öffnen nicht verrutschen */
 const notR=()=>`<div class="one"><div class="sort nt" role="group" aria-label="Notizen">${Object.entries(NA).map(([k,[n]])=>`<button data-a="nv" data-i="${k}" aria-pressed="${nv===k}">${n}</button>`).join('')}</div></div>`;
 /* NPCs ordnen und filtern, Blatt von unten wie im Inventar */
-function npAns(){const z=(a,n,l,an)=>`<p class="sub" id="an-${a}">${n}</p><div class="sort" role="group" aria-labelledby="an-${a}">${l.map(([k,t])=>`<button data-a="${a}" data-i="${k}" aria-pressed="${an===k}">${t}</button>`).join('')}</div>`;show('Ansicht',`<div class="ans">${z('nps','Ordnen',[['n','Neueste zuerst'],['o','Älteste zuerst'],['a','A–Z']],nps==='a'?'a':npAuf?'o':'n')}${[...NO||[]].some(([,x])=>x.a==='p'&&x.w)?z('nwf','Zeigen',[['','Alle'],['1','Nur wichtige']],npW?'1':''):''}</div>`,{k:'nans'})}
+const DREH='<svg class="dreh" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" d="M8 20V4M4 8l4-4 4 4M16 4v16M12 16l4 4 4-4"/></svg>';
+function npAns(){const z=(a,n,l,an)=>`<p class="sub" id="an-${a}">${n}</p><div class="sort" role="group" aria-labelledby="an-${a}">${l.map(([k,t])=>`<button data-a="${a}" data-i="${k}" aria-pressed="${an===k}">${t}</button>`).join('')}</div>`;show('Ansicht',`<div class="ans">${z('nps','Ordnen',[['s',(npAuf?'Älteste':'Neueste')+' zuerst'+(nps==='s'?DREH:'')],['a',(npZ?'Z–A':'A–Z')+(nps==='a'?DREH:'')]],nps)}<p class="sub">Noch einmal tippen dreht die Reihenfolge um.</p>${[...NO||[]].some(([,x])=>x.a==='p'&&x.w)?z('nwf','Zeigen',[['','Alle'],['1','Nur wichtige']],npW?'1':''):''}</div>`,{k:'nans'})}
 function notH(){noLad();nlNeu();const priv=nv==='m',ende=h=>`<div class="one reg notz">${h}</div>`;
  if(!db?.notiz)return ende('<p class="empty">Notizen gibt es nur in der Web-Fassung.</p>');
  if(priv){if(!me||me!=='dm'&&!get('chars/'+me))return ende('<p class="empty">Sag der App zuerst, wer du bist.</p><button class="go" data-a="werd">Charakter wählen</button>');
@@ -121,7 +122,7 @@ Object.assign(A,{
  nv:d=>{nv=d.i;try{localStorage.setItem('gi-nv',nv)}catch{}render();scrollTo(0,0)},
  nsu:()=>{nsOn=!nsOn;$('nq').value='';render();if(nsOn)$('nq').focus()},
  nans:()=>npAns(),
- nps:d=>{if(d.i==='a')nps='a';else{nps='s';npAuf=d.i==='o'}npMerk();render();npAns()},
+ nps:d=>{if(d.i!==nps)nps=d.i;else if(nps==='s')npAuf=!npAuf;else npZ=!npZ;npMerk();render();npAns()},
  nha:d=>{const x=NO?.get(d.i);if(!x)return;const h=x.h===+d.x?0:+d.x;open.delete('nh:'+d.i);nMark(d.i,{h})},
  nhz:d=>{const k='nh:'+d.i;open.has(k)?open.delete(k):open.add(k);render()},
  ntot:d=>{const x=NO?.get(d.i);if(x)nMark(d.i,{tot:x.tot?0:1})},
