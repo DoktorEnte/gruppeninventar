@@ -18,7 +18,7 @@ const mf=(id,n,v)=>`<label class="f">${n}<input id="${id}" type="text" inputmode
 const kz=n=>n.toLocaleString('de-DE',{maximumFractionDigits:1}),vk=n=>(n<0?'−':'+')+kz(Math.abs(n));
 /* Name, Teile [Wodurch, Zahl, vorübergehend, Zusatz], Summe, Einheit, mit Vorzeichen */
 function wert(d,k){const A_=(a,m=99)=>[ABN[a],Math.min(m,ma(d,a)),moT(d,a),ma(d,a)>m?`höchstens ${vz(m)} bei dieser Rüstung`:`Wert ${abw(d,a)}`],U=(n=1)=>[n>1?'Expertise':'Übungsbonus',n*ueb(d)],UG=()=>{const x=grad(d,k);return x.g?[[...U(x.g),!!x.t,x.n?'durch '+x.n:'']]:[]},za=zaA(d);let n='',T=[],v=1,e='';
- if(k==='rk'){const r=raK(d),[rn,b,at,m]=RUE[r];n='Rüstungsklasse';v=0;T=r==='fest'?[['Eingetragener Gesamtwert',d.rk||10]]:[[rn,b,r==='magier'],...at.split(' ').filter(Boolean).map(a=>A_(a,a==='ges'?m:99))];if(d.sc)T.push([SCN(d.sc),+d.sc+1])}
+ if(k==='rk'){const r=raK(d),[rn,b,at,m]=RUE[r];n='Rüstungsklasse';v=0;T=r==='fest'?[['Eingetragener Gesamtwert',d.rk||10]]:[[rn,b,r==='magier'],...at.split(' ').filter(Boolean).map(a=>A_(a,a==='ges'?m:99))];if(d.sc)T.push([SCN(d.sc),+d.sc+1]);if(stil(d,'verteidigung')&&!['ohne','fest','barbar','moench','drache','magier'].includes(r))T.push(['Kampfstil Verteidigung',1])}
  else if(k==='ini'){n='Initiative';T=[A_('ges')]}
  else if(k==='bew'){n='Bewegung';v=0;e='\u00a0m';T=[['Grundwert',d.bew||9]]}
  else if(k==='pw'){n='Passive Wahrnehmung';v=0;const w=wert(d,'f-wah');T=[['Grundwert',10],['Wahrnehmung',w.s-erM(d),w.tz],...(w.v?[[VT(w.v)+' auf Wahrnehmung',5*w.v,vorL(d,'f-wah').some(x=>x.t)]]:[])]}

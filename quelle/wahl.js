@@ -1,0 +1,46 @@
+/* Merkmale, bei denen man sich etwas aussucht: Kampfstil, Manöver, Anrufungen, Metamagie … Auf dem Bogen steht dann nur das Gewählte.
+   wa: {Merkmal:{Name:1}}. Je Merkmal, wie viele man auf einer Stufe hat, erst 2014, dann 2024 */
+const WH={kampfstil:[s=>1,s=>1],'schauerliche-anrufungen':[s=>s<2?0:2+st_(s,5,7,9,12,15,18),s=>1+2*st_(s,2,5)+st_(s,7,9,12,15,18)],'segen-des-pakts':[s=>1],metamagie:[s=>2+st_(s,10,17),s=>2+2*st_(s,10,17)],manoever:[s=>3+2*st_(s,7,10,15)],'elementare-disziplinen':[s=>1+st_(s,6,11,17)],totemgeist:[s=>1],tieraspekt:[s=>1],'einklang-mit-dem-totem':[s=>1],'des-jaegers-beute':[s=>1],'defensive-taktiken':[s=>1,s=>1],'jaeger-mehrfachangriff':[s=>1],'ausserordentliche-verteidigung-des-jaegers':[s=>1],'beute-des-jaegers':[,s=>1],'goettliche-ordnung':[,s=>1],'urtuemliche-ordnung':[,s=>1],
+ erzfeind:[s=>1+st_(s,6,14)],'bevorzugtes-gelaende':[s=>1+st_(s,6,10)],drachenvorfahren:[s=>1],'zauber-des-zirkels':[s=>1],'drakonische-abstammung':[s=>1,s=>1],belastbar:[s=>1],'elementarer-adept':[s=>1],'eingeweihter-der-magie':[s=>1],ritualwirker:[s=>1]};
+/* Möglichkeiten, die im Text nur aufgezählt sind */
+const WZ='Barde Druide Hexenmeister Kleriker Magier Zauberer'.split(' '),WL={erzfeind:['Aberrationen','Celestische','Drachen','Elementare','Feenwesen','Konstrukte','Monstrositäten','Pflanzen','Riesen','Schlicke','Tiere','Unholde','Untote','Zwei humanoide Völker'],'bevorzugtes-gelaende':['Arktis','Berge','Grasland','Küste','Sumpf','Wald','Wüste'],
+ drachenvorfahren:['Blau (Blitz)','Bronze (Blitz)','Gold (Feuer)','Grün (Gift)','Kupfer (Säure)','Messing (Feuer)','Rot (Feuer)','Schwarz (Säure)','Silber (Kälte)','Weiß (Kälte)'],belastbar:['Stärke','Geschicklichkeit','Konstitution','Intelligenz','Weisheit','Charisma'],'elementarer-adept':['Blitz','Feuer','Kälte','Säure','Schall'],'eingeweihter-der-magie':WZ,ritualwirker:WZ};
+const waK=x=>{const k=slug(x.n);return k==='mehrfachangriff'&&x.u&&!R24()?'jaeger-mehrfachangriff':k};
+/* Text eines Merkmals in Einleitung und Möglichkeiten zerlegen: Zwischenüberschriften, sonst fett beginnende Absätze, bei der Abstammung die Zeilen der Tabelle */
+const waO=x=>{const k=slug(x.n),l=k==='erzfeind'&&R24()?0:WL[k];if(l)return{e:x.t,l:1,o:l.map(n=>({n,k:slug(n),t:'',s:0}))};
+ const Z=String(x.t||'').split('\n'),g=Z.some(z=>z.startsWith('## ')),tab=k==='drakonische-abstammung',O=[],E=[];for(const z of Z){if(tab){const c=z.split('|').map(y=>y.trim()).filter(Boolean);if(z[0]==='|'){if(c.length>1&&c[0]!=='Drache'&&c[0][0]!=='-')O.push({n:c[0],l:[`- **Schadensart:** ${c[1]}`,...(c[2]?[`- **Odemwaffe:** ${c[2]}`]:[])]})}else if(!/^\*\*/.test(z))E.push(z);continue}
+  const m=g?z.match(/^## (.+)$/):z.match(/^\*\*(.+?)[:.]?\*\*(\*?)\s*(\([^)]*\))?\s*[:.]?\s*(.*)$/);if(m){const q=g?null:m[1].match(/^(.+?)\s*(\(.*\))$/);O.push({n:q?.[1]||m[1],l:g?[]:[[m[3]||q?.[2],m[4]+(m[2]?' (Würfel auch zum Schaden)':'')].filter(Boolean).join(' ')]})}else(O.length?O[O.length-1].l:E).push(z)}
+ if(R24()&&k==='kampfstil')for(const t of DAT?.t||[])if(/^Kampfstil-Talent/.test(t.t))O.push({n:t.n,l:t.t.split('\n').slice(1)});
+ return{e:E.join('\n'),o:O.map(o=>{const t=o.l.join('\n'),v=t.slice(0,160).match(/Voraussetzung:[^\n]*?(\d+)\. (?:Hexenmeisters|S)tufe|^\(ab Stufe (\d+)/);return{n:o.n,k:slug(o.n),t,s:+(v?.[1]||v?.[2]||0)}}).sort((a,b)=>a.n.localeCompare(b.n,'de'))}};
+/* Wie viele man hat, 0: nichts auszusuchen */
+const waN=(d,x)=>{if(x.e!=null||x.s>(d.st||1))return 0;const k=waK(x),n=WH[k]?.[+R24()]?.(d.st||1)||0;return n&&n+(k==='kampfstil'&&merk(d).some(y=>y.n==='Weiterer Kampfstil'&&y.s<=(d.st||1))?1:0)};
+const waG=(d,x)=>{const g=d.wa?.[waK(x)]||{};return waO(x).o.filter(o=>g[o.k])};
+/* Auf dem Bogen: eins steht gleich im Namen, mehrere in der Zeile darunter. Offen zeigt das Merkmal nur, was gewählt ist */
+const waY=(d,x)=>{const g=waN(d,x)===1?waG(d,x)[0]:null;return g?`${x.n}: ${g.n}`:x.n};
+const waZ=(d,x)=>{const n=waN(d,x),g=n?waG(d,x):[];return!n||n===1&&g.length?'':!g.length?'noch nichts gewählt':(g.length<n?`${g.length} von ${n} gewählt: `:'')+g.map(y=>y.n).join(', ')};
+const waT=(d,x)=>{const n=waN(d,x);if(!n)return blks(x.t||'');const g=waG(d,x),{e,o,l}=waO(x);return l?(g.length?`<p><b>Gewählt: ${esc(g.map(y=>y.n).join(', '))}</b></p>`:'')+blks(e):g.length?g.map(y=>(n>1?`<h4>${esc(y.n)}</h4>`:'')+blks(y.t)).join(''):blks([e,o.map(y=>y.n).join(', ')].filter(Boolean).join('\n'))};
+const waB=(d,x,li)=>{const n=waN(d,x);if(!n||fremd())return'';const g=waG(d,x).length;return`<button data-a="waus" data-i="${esc(li||x.k)}"${g<n?' class="go"':''}>${g?`${PEN}Auswahl ändern`:'Auswählen'}</button>`};
+/* Kampfstile, die immer gleich rechnen */
+const stil=(d,k)=>['kaempfer','paladin','waldlaeufer'].includes(d?.kl)&&!!d.wa?.kampfstil?.[k]&&!mwW(d,d.kl+'-kampfstil');
+const waX=()=>{const{n}=mode,v=dc.querySelectorAll('[data-wa][aria-pressed=true]').length;$('waz').textContent=`${v} von ${n} gewählt`};
+/* Vorgegebenes anpassen: Klasse und Volk liefern ihre Merkmale selbst. mw: {Merkmal:1} blendet eins aus, ein eigener Eintrag mit v:Merkmal ersetzt es. Gelöscht ist er, gilt wieder das Original */
+const mwK=(d,x)=>x.s==null?'v-'+slug(x.n):`${d.kl}-${x.k.slice(2)}`,mwW=(d,k)=>!!d.mw?.[k]||(d.em||[]).some(e=>e.v===k)||(d.li?.mrk||[]).some(e=>e.v===k)||(d.li?.uebg||[]).some(e=>e.v===k);
+/* „Wähle deinen Archetyp“ sagt nichts mehr, wenn er gewählt ist, und der zweite Kampfstil steht beim ersten */
+const ARCH=/^(urtuemlicher-pfad|bardenschule|druidenzirkel|ausserweltlicher-schutzherr|kampfarchetypen|arkane-tradition|klostertradition|schurkenarchetyp|waldlaeuferarchetyp|ursprung-der-zauberei|weiterer-kampfstil)$/;
+const merS=d=>merk(d).filter(x=>x.e!=null||!mwW(d,mwK(d,x))&&!(ARCH.test(slug(x.n))&&(slug(x.n)==='weiterer-kampfstil'||d.ukl)));
+const mwA=(d,x)=>fremd()?'':`<button class="mwa" data-a="mwd" data-i="${esc(mwK(d,x))}">Anpassen</button>`;
+const mwQ=(d,k)=>k.startsWith('v-')?[...volkM(d),...hgM(d)].find(x=>mwK(d,x)===k):merk(d).find(x=>x.e==null&&mwK(d,x)===k);
+const mwL=d=>Object.keys(d.mw||{}).filter(k=>d.mw[k]&&mwQ(d,k)),mwH=d=>{const n=mwL(d).length;return n&&!fremd()?`<button class="mwa" data-a="mwz">${n===1?'1 Merkmal':n+' Merkmale'} ausgeblendet</button>`:''};
+Object.assign(A,{
+ waus:_=>{const d=bog(),x=_.i[0]==='v'?volkM(d).find(y=>mwK(d,y)===_.i):_.i[0]==='t'?{n:_.i.slice(2),t:erkl('mrk',_.i.slice(2))}:merk(d).find(y=>y.k===_.i);if(!x)return;const n=waN(d,x),g=d.wa?.[waK(x)]||{},{o}=waO(x),st=d.st||1;
+  show(x.n,`<p class="sub" id="waz" role="status"></p><div class="wal">${o.map(y=>`<button data-a="waust" data-wa="${esc(y.k)}" aria-pressed="${!!g[y.k]}"${y.s>st&&!g[y.k]?' disabled':''}><b>${esc(y.n)}${y.s>st?`<small>ab Stufe ${y.s}</small>`:''}</b>${y.t?`<span class="rt">${blks(y.t)}</span>`:''}</button>`).join('')}</div><button class="go" data-a="wauss">Fertig</button>`,{k:'wahl',auto:'wauss',n,w:waK(x),t:x.n});waX()},
+ /* Nur eins: Das Neue ersetzt das Alte. Mehrere: an- und abwählen */
+ waust:_=>{const b=[...dc.querySelectorAll('[data-wa]')].find(x=>x.dataset.wa===_.wa);if(!b)return;const an=b.getAttribute('aria-pressed')!=='true',l=[...dc.querySelectorAll('[data-wa][aria-pressed=true]')];if(an&&mode.n===1)l.forEach(x=>x.setAttribute('aria-pressed','false'));else if(an&&l.length>=mode.n)return toast(`Du hast schon ${mode.n} gewählt. Tippe zuerst eins an, das weg soll.`);b.setAttribute('aria-pressed',an);waX()},
+ wauss:()=>{const g={},k=mode.w,t=mode.t;for(const b of dc.querySelectorAll('[data-wa]')){const an=b.getAttribute('aria-pressed')==='true';if(an||bog().wa?.[k]?.[b.dataset.wa])g[b.dataset.wa]=an?1:0}dlg.close();if(Object.keys(g).length)bset({wa:{[k]:g}},`${t} gespeichert`)},
+ mwd:_=>{const d=bog(),x=mwQ(d,_.i);if(!x)return;const g=waN(d,x)?waG(d,x):[],t=g.length&&!waO(x).l?g.map(y=>`## ${y.n}\n${y.t}`).join('\n'):x.t||'';
+  show('Merkmal anpassen',`<p class="sub">Für Absprachen mit der Spielleitung. Gilt nur auf diesem Bogen, und das Original lässt sich jederzeit zurückholen.</p><label class="f">Name<input id="mwn" maxlength="80" value="${esc(x.n)}"></label><label class="f">Was macht es?<textarea id="mwt" class="gross" maxlength="6000">${esc(t)}</textarea></label><button class="go" data-a="mws">Speichern</button><button class="bad" data-a="mwx">Merkmal ausblenden</button>`,{k:'mw',v:_.i,alt:x.n+'\n'+t})},
+ mws:()=>{const d=bog(),k=mode.v,x=mwQ(d,k),n=$('mwn').value.trim(),t=$('mwt').value.trim();if(!n)return toast('Gib dem Merkmal einen Namen.');if(!x||n+'\n'+$('mwt').value===mode.alt)return dlg.close();dlg.close();
+  if(x.s==null){const l=/sprache/i.test(x.n)?'uebg':'mrk';open.add(`l:${l}:e${slug(n)}`);bset({li:{[l]:[...liL(d,l),{n,z:x.z||'',t,v:k}]}},`${n} gespeichert`)}else{open.add('m:'+(d.em||[]).length+slug(n));bset({em:[...(d.em||[]),{n,s:x.s,t,v:k,...(ukM(x)?{a:1}:{})}]},`${n} gespeichert`)}},
+ mwx:()=>{const k=mode.v,n=mwQ(bog(),k)?.n;dlg.close();bset({mw:{[k]:1}},`„${n}“ ausgeblendet`)},
+ mwz:()=>{const d=bog();show('Ausgeblendete Merkmale',`<div class="wal">${mwL(d).map(k=>`<button data-a="mwr" data-i="${esc(k)}"><b>${esc(mwQ(d,k).n)}<small>Wieder zeigen</small></b></button>`).join('')}</div>`,{k:'mwz'})},
+ mwr:(_,e)=>{bset({mw:{[_.i]:0}},'Wieder auf dem Bogen');if(mwL(bog()).length)A.mwz();else dlg.close()}});
